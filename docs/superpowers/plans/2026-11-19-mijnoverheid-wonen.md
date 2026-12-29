@@ -1471,6 +1471,9 @@ width below 768 px only, as the spec says (Part 4 had it full width at every wid
 - [x] **Step 2:** Record the part in `docs/runbook.md` and update `CLAUDE.md`, "Current work".
 - [ ] **Step 3:** The release and the promotion to `main` follow Task 31, Step 3: `main` is still at
       2026.11.0 and has no consent pages yet.
+      Release 2026.12.1 was cut on `acc` on 29 December 2026, at the owner's request: Part 5,
+      the follow-ups below and #77, API 1.10.0, with both SBOMs. The promotion to `main` follows
+      it and also takes 2026.12.0 there.
 
 Notes, 29 December 2026: the owner approved the walkthrough of #72 (Step 1).
 

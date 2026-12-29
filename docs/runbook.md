@@ -53,7 +53,7 @@ a small pull request into `acc` before the promotion:
 3. **Set it by hand in the root only**: `version` in `package.json`, and in
    `package-lock.json` both the top-level `version` and `packages[""].version`. Never
    `npm version`: it coerces the number to strict SemVer and writes `2026.08.3` as
-   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.7.0 today),
+   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.10.0 today),
    which the `API-Version` header sends and `npm run test:api` ties to `api/openapi.yaml`'s
    `info.version`. It follows its own SemVer policy (`api/README.md`, "Versiebeleid") and
    moves only with a change to the contract. The header shows the root's version.
@@ -341,15 +341,20 @@ tot`, and 8b restyled after wireframe 2b when the first build followed only the 
   side menu and follows the consent pages of the GBO demo, so a resident who uses both services
   meets one function under one name. Spec "Part 5, 29 December 2026" and sections 1, 3, 8b, 8c
   and 10; reference designs in `docs/designs/part-5/`; plan Tasks 32 to 36.
-- **Part 5 built (29 December 2026):** on `feat/toestemmingen`, awaiting its pull request into
-  `acc`: API 1.9.0 with the group, use and history of a consent (Task 32), Toestemmingen in the
+- **Part 5 built (29 December 2026):** on `feat/toestemmingen`, merged into `acc` as #72 after
+  the owner's walkthrough of the preview: API 1.9.0 with the group, use and history of a consent (Task 32), Toestemmingen in the
   side menu, with the old addresses redirecting (Task 33), `Mijn toestemmingen` with its tabs,
   the consent and withdrawing it (Task 34), and the consent screen and its confirmation after the
   GBO demo (Task 35). Decided while building and recorded under Tasks 32 to 35.
-- **Next:** the promotion of 2026.12.0 to `main`, when the owner says so (Task 31, Step 3).
-  Task 23a Step 7 follows on `main`.
-- **Built:** Parts 1b to 4 (Tasks 11 to 30b), on `acc` since 1 December 2026; `main` has Parts
-  1b to 2b.
+- **Follow-ups (29 December 2026):** #73, API 1.10.0: an expired energy label is marked, in
+  RVO's wording, and Regenboogweg 9 has one in `Drie woningen` (#45); language negotiation after
+  RFC 4647 and an explicit development host (#40). #77: the daily dependency audit no longer
+  counts a run that could not finish as clean (#70), and takes a list of accepted advisories
+  (#69).
+- **Release 2026.12.1 cut on `acc` (29 December 2026):** Part 5 and the follow-ups, API 1.10.0,
+  at the owner's request; the promotion to `main` follows it, taking 2026.12.0 with it.
+- **Built:** Parts 1b to 5 (Tasks 11 to 35), on `acc`; `main` has Parts 1b to 2b until the
+  promotion.
 
 ### Iteration 1 — started 19 November 2026
 
