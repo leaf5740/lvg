@@ -153,6 +153,65 @@ describe('StandInFrame', () => {
   });
 });
 
+// Part 5: Toestemmingen is its own item, right under Lopende zaken; the active item follows from
+// the path (spec, "Stand-in frame and scenario switch").
+describe('the side menu (Part 5)', () => {
+  const menu = () => screen.getByRole('navigation', { name: 'Menu MijnOverheid' });
+  const actief = () =>
+    within(menu())
+      .getAllByRole('link')
+      .filter((link) => link.hasAttribute('aria-current'));
+
+  it('has Toestemmingen right after Lopende zaken, leading to /nl/toestemmingen', async () => {
+    toon();
+
+    await screen.findByText('Inhoud');
+    expect(screen.getAllByRole('navigation', { name: 'Menu MijnOverheid' })).toHaveLength(1);
+    const items = within(menu())
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(items.indexOf('Toestemmingen')).toBe(items.indexOf('Lopende zaken') + 1);
+    expect(within(menu()).getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
+      'href',
+      '/nl/toestemmingen'
+    );
+    expect(within(menu()).getByRole('link', { name: 'Wonen' })).toHaveAttribute(
+      'href',
+      '/nl/wonen'
+    );
+    expect(within(menu()).getAllByRole('link')).toHaveLength(2);
+  });
+
+  it.each([
+    ['/nl/toestemmingen', 'Toestemmingen'],
+    ['/nl/toestemmingen?tab=verlopen', 'Toestemmingen'],
+    ['/nl/toestemmingen/TS-2026-1126-9003', 'Toestemmingen'],
+    ['/nl/toestemmingen/TS-2026-1126-9003/intrekken', 'Toestemmingen'],
+    ['/nl/wonen', 'Wonen'],
+    ['/nl/wonen/koopwoningen/w-7f3a', 'Wonen'],
+    // 8b and 8c: the resident starts and ends in Dakisolatie, so Wonen stays active.
+    ['/nl/wonen/koopwoningen/w-7f3a/energielabel/dakisolatie/toestemming', 'Wonen'],
+    [
+      '/nl/wonen/koopwoningen/w-7f3a/energielabel/dakisolatie/toestemming/TS-2026-1126-9003',
+      'Wonen',
+    ],
+  ])('marks only the current item at %s: %s', async (pad, item) => {
+    toon(pad);
+
+    await screen.findByText('Inhoud');
+    expect(actief()).toHaveLength(1);
+    expect(actief()[0]).toHaveAccessibleName(item);
+    expect(actief()[0]).toHaveAttribute('aria-current', 'page');
+  });
+
+  it.each(['/nl/wonen', '/nl/toestemmingen'])('has no axe violations at %s', async (pad) => {
+    toon(pad);
+
+    await screen.findByText('Inhoud');
+    await expectNoAxeViolations(document.body);
+  });
+});
+
 describe('Opnieuw beginnen (Task 30a)', () => {
   it('sits next to the scenario switch', async () => {
     toon('/nl/wonen', true);
@@ -165,7 +224,7 @@ describe('Opnieuw beginnen (Task 30a)', () => {
   it('starts a new sandbox session and goes to Wonen, reloading the content', async () => {
     const user = userEvent.setup();
     opgeslagen.set(SESSIE_SLEUTEL, '3f2b8c1e-5d4a-4b7e-9c2f-0a1b2c3d4e5f');
-    const router = toon('/nl/wonen/beheer-gegevens', true);
+    const router = toon('/nl/toestemmingen', true);
     const knop = await screen.findByRole('button', { name: 'Opnieuw beginnen' });
     const geladen = inhoudLoader.mock.calls.length;
 
@@ -191,6 +250,9 @@ describe('Feedback in the band (acc only)', () => {
   const laadFrame = async (vlag: string | undefined) => {
     vi.stubEnv('VITE_FEEDBACK', vlag);
     vi.resetModules();
+    // resetModules empties the module cache, so the button's lazy import would load cold during
+    // the render; under a parallel run that can outlast findByRole's timeout. Load it here.
+    if (vlag === 'aan') await import('./feedback/FeedbackKnop');
     return (await import('./StandInFrame')).StandInFrame;
   };
 

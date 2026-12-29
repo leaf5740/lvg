@@ -127,9 +127,9 @@ $inhoud-breedte: 70rem;
   padding-inline: var(--lux-space-200);
 }
 
-// The side menu: icons, groups with space between them, Wonen as a light blue pill.
+// The side menu: icons, groups with space between them, the active item as a light blue pill.
+// Below 768 px it is one row with only its two links (see the end of this file).
 .menu {
-  display: none;
   padding-block: var(--lux-space-300);
 }
 
@@ -145,9 +145,9 @@ $menu-regel: 2.5rem;
   list-style: none;
 }
 
-// .menu .actief.actief: two classes win over LUX's link layout in the dev server too.
+// .menu .menuLink.menuLink: two classes win over LUX's link layout in the dev server too.
 .menuItem,
-.menu .actief.actief {
+.menu .menuLink.menuLink {
   box-sizing: border-box;
   display: flex;
   gap: var(--lux-space-150);
@@ -160,14 +160,22 @@ $menu-regel: 2.5rem;
 
 // LUX puts the icon in its own slot (lux-link-icon--start); give it the same gap and size as
 // the inert items.
-.menu .actief.actief {
+.menu .menuLink.menuLink {
   --lux-link-column-gap: var(--lux-space-150);
 }
 
-.menu .actief.actief:any-link {
+// A live item reads like the others; the pointer and the underline on hover say it is a link.
+.menu .menuLink.menuLink:any-link {
   color: var(--lux-color-foreground-default);
-  font-weight: var(--lux-font-weight-bold);
   text-decoration-line: none;
+}
+
+.menu .menuLink.menuLink:hover {
+  text-decoration-line: underline;
+}
+
+.menu .menuLink.actief:any-link {
+  font-weight: var(--lux-font-weight-bold);
   background-color: var(--lux-color-lichtblauw-100);
 }
 
@@ -283,6 +291,29 @@ $menu-regel: 2.5rem;
   .gebruiker {
     flex-wrap: wrap;
     gap: var(--lux-space-100) var(--lux-space-200);
+  }
+
+  // Part 5: the menu was hidden here, which left Toestemmingen without an entrance on a phone.
+  // It is now one white row above the content with only its two links, Toestemmingen and Wonen:
+  // the inert items and the groups without a link are hidden. One nav, rendered once, so no
+  // link is doubled for a screen reader or the tests.
+  .menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lux-space-100);
+    margin-inline: calc(-1 * var(--lux-space-200));
+    padding: var(--lux-space-150) var(--lux-space-200);
+    background-color: var(--lux-color-background-default);
+    border-block-end: 1px solid var(--lux-color-grijs-300);
+  }
+
+  .menuGroep:not(.metLink),
+  .inert {
+    display: none;
+  }
+
+  .menuGroep.metLink {
+    display: flex;
   }
 }
 

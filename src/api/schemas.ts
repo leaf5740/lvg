@@ -303,9 +303,13 @@ export type ToestemmingAanvraag = {
   termijnDagen: number;
 };
 
-// Beheer gegevens (API 1.6.0). The API decides the status; the page never derives it.
+// Toestemmingen (API 1.6.0). The API decides the status; the page never derives it.
 export const ToestemmingStatus = z.enum(['actief', 'opgehaald', 'verlopen', 'ingetrokken']);
 export type ToestemmingStatus = z.infer<typeof ToestemmingStatus>;
+
+// The tab a consent belongs under (API 1.9.0).
+export const ToestemmingGroep = z.enum(['actief', 'verlopen']);
+export type ToestemmingGroep = z.infer<typeof ToestemmingGroep>;
 
 export const ToestemmingDatum = z.object({ label: z.string(), waarde: datum });
 export type ToestemmingDatum = z.infer<typeof ToestemmingDatum>;
@@ -334,6 +338,10 @@ export const Toestemming = z.object({
   gegevenOp: moment,
   ingetrokkenOp: moment.optional(),
   logboek: z.array(Logregel),
+  groep: ToestemmingGroep,
+  onderwerp: z.string(),
+  gebruik: z.array(Logregel),
+  geschiedenis: z.array(Logregel),
   opgehaaldeGegevens: OpgehaaldeGegevens.optional(),
   acties: z.array(Actie),
 });
@@ -347,12 +355,16 @@ export const ToestemmingInLijst = z.object({
   status: ToestemmingStatus,
   statusTekst: z.string(),
   datum: ToestemmingDatum,
+  groep: ToestemmingGroep,
+  onderwerp: z.string(),
+  gebruikTekst: z.string(),
 });
 export type ToestemmingInLijst = z.infer<typeof ToestemmingInLijst>;
 
 export const ToestemmingenOverzicht = z.object({
   toestemmingen: z.array(ToestemmingInLijst),
   acties: z.array(Actie),
+  veelgesteldeVragen: VeelgesteldeVragen,
 });
 export type ToestemmingenOverzicht = z.infer<typeof ToestemmingenOverzicht>;
 export type Toestemming = z.infer<typeof Toestemming>;

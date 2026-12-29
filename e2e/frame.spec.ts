@@ -20,6 +20,7 @@ for (const pad of [
   '/nl/wonen/koopwoningen/w-7f3a',
   '/nl/wonen/koopwoningen/w-7f3a/kadaster',
   '/nl/wonen/koopwoningen/w-7f3a/energielabel',
+  '/nl/toestemmingen',
 ]) {
   test(`${pad} is no wider than the viewport`, async ({ page }) => {
     await page.goto(pad);

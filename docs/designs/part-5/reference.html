@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>LVG Part 5 — reference designs</title>
+<!--
+  Reference designs for plan Part 5 (spec sections 1, 8 and 10). Static mock-ups in the look of
+  the deployed pages (LUX tokens approximated); not production code. The spec's text is leading
+  where this file differs. Each screen's id matches its PNG in this folder (render-png.py).
+-->
+<style>
+  :root {
+    --tekst: #282828; --gedempt: #696969; --link: #01689b; --primair: #007bc7;
+    --primair-donker: #005a91; --rand: #d8d8d8; --licht: #f3f3f3; --wit: #fff;
+    --ok-bg: #e1eddb; --ok: #39870c; --info-bg: #e5f0f9; --fout-bg: #f9dfdd;
+    --geel-bg: #fdf6e3; --geel-rand: #e9d8a6;
+    --tag-blauw: #dbe9f6; --tag-blauw-t: #154273; --tag-groen: #dcefd3; --tag-groen-t: #275e09;
+    --tag-grijs: #e6e6e6; --tag-grijs-t: #3d3d3d; --tag-rood: #f6d8d5; --tag-rood-t: #8b1d12;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6e0; font: 16px/1.5 Arial, Helvetica, sans-serif; color: var(--tekst); }
+  .uitleg { max-width: 1200px; margin: 32px auto 8px; padding: 0 24px; }
+  .uitleg h1 { font-size: 26px; margin: 0 0 6px; }
+  .uitleg p { margin: 0 0 6px; color: #444; font-size: 14px; }
+  .rij { display: flex; flex-wrap: wrap; gap: 32px; max-width: 1400px; margin: 0 auto; padding: 16px 24px 40px; align-items: flex-start; }
+  .label { font: 700 12px/1 Arial; letter-spacing: .04em; text-transform: uppercase; color: #7a5b1e; margin: 0 0 8px; }
+  .noot { font: italic 13px/1.4 Arial; color: #7a5b1e; background: #fff7e8; border: 1px dashed #e0b96a; border-radius: 6px; padding: 8px 10px; margin-top: 10px; }
+  .noot b { font-style: normal; }
+
+  /* A screen: the content column of MijnOverheid on its grey background. */
+  .scherm { background: var(--licht); padding: 24px 32px 32px; border: 1px solid #cfcac0; }
+  .desktop { width: 820px; }
+  .mobiel { width: 375px; padding: 16px 16px 24px; }
+  .kruimel { font-size: 13px; margin: 0 0 12px; color: var(--tekst); }
+  .kruimel a { color: var(--link); }
+  .kruimel span.sep { margin: 0 6px; color: var(--gedempt); }
+  .terug { font-size: 15px; margin: 0 0 12px; }
+  .terug a { color: var(--link); }
+  h1.titel { font: 400 36px/1.2 Arial; margin: 0 0 24px; }
+  .mobiel h1.titel { font-size: 30px; }
+  .kaart { background: var(--wit); border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.12); padding: 24px; margin-bottom: 16px; }
+  .mobiel .kaart { padding: 20px 16px; }
+  .kaart h2 { font: 400 24px/1.25 Arial; margin: 0 0 16px; }
+  .kaart h3 { font: 700 16px/1.3 Arial; margin: 20px 0 8px; }
+  .kaart h3:first-child { margin-top: 0; }
+  p { margin: 0 0 12px; }
+  .klein { font-size: 14px; }
+  .gedempt { color: var(--gedempt); }
+  a { color: var(--link); }
+  .meer { font-weight: 700; color: var(--link); text-decoration: none; }
+  .meer::after { content: " ›"; }
+
+  dl.lijst { display: grid; grid-template-columns: 200px 1fr; gap: 6px 16px; margin: 0 0 12px; font-size: 15px; }
+  dl.lijst dt { color: var(--gedempt); font-size: 14px; }
+  dl.lijst dd { margin: 0; }
+  .mobiel dl.lijst { grid-template-columns: 1fr; gap: 0; }
+  .mobiel dl.lijst dt { margin-top: 8px; }
+  dl.compact { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 15px; }
+  dl.compact dt { color: var(--gedempt); font-size: 14px; }
+  dl.compact dd { margin: 0; text-align: right; white-space: nowrap; }
+
+  .infoknop { display: inline-flex; width: 22px; height: 22px; border: 2px solid var(--primair); color: var(--primair); border-radius: 3px; font: 700 13px/1 Georgia; align-items: center; justify-content: center; margin-left: 10px; vertical-align: -4px; }
+  .melding { border-radius: 4px; padding: 16px 16px 16px 48px; position: relative; margin-bottom: 16px; }
+  .melding .ikoon { position: absolute; left: 16px; top: 16px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ok); }
+  .melding .ikoon::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--ok); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .melding.ok { background: var(--ok-bg); }
+  .melding.info { background: var(--info-bg); }
+  .melding.fout { background: var(--fout-bg); }
+  .melding h3 { margin: 0 0 4px; }
+  .melding .ruimte { height: 12px; }
+  .melding dl.lijst dt { color: var(--tekst); }
+
+  .verborgen-noot { font: italic 12px Arial; color: #7a5b1e; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--rand); vertical-align: top; }
+  thead th { border-bottom: 2px solid var(--tekst); font-size: 14px; }
+  td.bedrag, th.bedrag { text-align: right; white-space: nowrap; }
+  tr.aanbevolen th, tr.aanbevolen td { font-weight: 700; }
+  .accordeon { background: #f1f1f1; border-radius: 4px; padding: 10px 12px; font-weight: 700; margin-top: 16px; }
+  .accordeon::before { content: "⌄ "; }
+
+  .optiekaart { border: 1px solid var(--rand); border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+  .optiekaart.aanbevolen { border: 2px solid var(--primair); }
+  .optiekaart h4 { margin: 0 0 8px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+
+  .tag { display: inline-block; font: 700 12.5px/1 Arial; padding: 5px 9px; border-radius: 12px; white-space: nowrap; }
+  .tag.blauw { background: var(--tag-blauw); color: var(--tag-blauw-t); }
+  .tag.groen { background: var(--tag-groen); color: var(--tag-groen-t); }
+  .tag.grijs { background: var(--tag-grijs); color: var(--tag-grijs-t); }
+  .tag.rood { background: var(--tag-rood); color: var(--tag-rood-t); }
+  .tag.vast { background: #e8e5df; color: #3d3d3d; }
+  .tag.aanb { background: var(--primair); color: #fff; }
+
+  .knop { display: inline-block; font: 700 18px/1 Arial; padding: 12px 18px; border-radius: 4px; border: 2px solid var(--primair); text-decoration: none; text-align: center; }
+  .knop.primair { background: var(--primair); color: #fff; }
+  .knop.secundair { background: #fff; color: var(--primair); }
+  .knop.uit { background: #e9e9e9; border-color: #e9e9e9; color: #7a7a7a; }
+  .knoppen { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .mobiel .knoppen { flex-direction: column; align-items: stretch; }
+  .mobiel .knoppen .knop { width: 100%; }
+  .hint { font: italic 13px Arial; color: var(--gedempt); }
+
+  /* 8b */
+  .samenvatting { background: #eef4fa; border: 1px solid #cfdeec; border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; }
+  .samenvatting dl.lijst { margin: 0; grid-template-columns: 110px 1fr; }
+  .stap h2 { font: 700 20px/1.3 Arial; margin: 20px 0 6px; display: flex; gap: 10px; align-items: center; }
+  .nr { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: #154273; color: #fff; font: 700 13px Arial; align-items: center; justify-content: center; flex: none; }
+  .stap .inhoud { margin-left: 34px; }
+  .mobiel .stap .inhoud { margin-left: 0; }
+  .set { border: 1px solid var(--rand); border-radius: 6px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+  .mobiel .set { padding: 10px; }
+  .set.aan { background: #edf5e8; border-color: #b9d6a8; }
+  .set.uit { color: var(--gedempt); border-style: dashed; }
+  .set .kop { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .set .kop strong { font-size: 15px; }
+  .set .bron { font-size: 12.5px; color: var(--gedempt); }
+  .set .rechts { margin-left: auto; }
+  .mobiel .set .kop { display: block; }
+  .mobiel .set .bron { display: block; }
+  .mobiel .set .rechts { display: block; margin: 6px 0 0; }
+  .mobiel .set .rechts.vink { display: flex; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--rand); border-radius: 4px; padding: 2px 8px; font-size: 13px; background: #fff; }
+  .vink { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 15px; }
+  .vakje { width: 22px; height: 22px; border: 2px solid #555; border-radius: 3px; background: #fff; display: inline-block; flex: none; }
+  .vakje.aan { background: var(--primair); border-color: var(--primair); position: relative; }
+  .vakje.aan::after { content: ""; position: absolute; left: 6px; top: 1px; width: 5px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .optioneel { font: italic 12.5px Arial; color: var(--gedempt); margin: 6px 0 0; }
+  .knoplink { background: none; border: 0; color: var(--link); text-decoration: underline; font: 700 15px Arial; padding: 0; }
+  .stippel { border-top: 1px dashed #bbb; margin: 20px 0 16px; }
+  .radio { display: flex; gap: 10px; margin: 6px 0; }
+  .rondje { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #555; flex: none; margin-top: 2px; }
+  .rondje.aan { box-shadow: inset 0 0 0 4px #fff; background: #222; }
+
+  /* 8c */
+  .midden { text-align: center; }
+  .vinkcirkel { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--ok); margin: 4px auto 12px; position: relative; }
+  .vinkcirkel::after { content: ""; position: absolute; left: 18px; top: 8px; width: 12px; height: 22px; border: solid var(--ok); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .lead { font-size: 19px; line-height: 1.45; }
+  .overzichtbox { background: #f7f7f7; border: 1px solid #e2e2e2; border-radius: 6px; padding: 14px 16px; margin: 16px 0; text-align: left; }
+  .overzichtbox dl.lijst { margin: 0; grid-template-columns: 150px 1fr; }
+  .platte { list-style: none; margin: 0; padding: 0; }
+  .volle { display: block; width: 100%; }
+
+  /* Wonen */
+  .raster { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .raster .kaart { margin: 0; }
+  .bronregel { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .nieuw { outline: 3px solid #e0b96a; outline-offset: 2px; }
+
+  /* 10a */
+  .tlijst { list-style: none; margin: 8px 0 16px; padding: 0; }
+  .tlijst li { border-top: 1px solid #ececec; }
+  .tlijst li:last-child { border-bottom: 1px solid #ececec; }
+  .tlijst a { display: grid; grid-template-columns: 1fr 210px 230px 14px; gap: 12px; align-items: center; padding: 14px 4px; text-decoration: none; color: var(--tekst); }
+  .tlijst .naam { font-weight: 700; color: var(--link); }
+  .tlijst .meta { font-size: 13.5px; color: var(--gedempt); }
+  .tlijst .datum { font-size: 14px; white-space: nowrap; }
+  .tlijst .chev { color: var(--primair); font-weight: 700; font-size: 20px; }
+  .mobiel .tlijst a { grid-template-columns: 1fr 14px; gap: 4px 8px; }
+  .mobiel .tlijst .status, .mobiel .tlijst .datum { grid-column: 1; }
+  .mobiel .tlijst .chev { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+
+  /* 10b */
+  .kopregel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .logboek { list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--rand); font-size: 15px; }
+  .logboek li { margin: 0 0 6px; }
+  .avg { background: var(--geel-bg); border: 1px solid var(--geel-rand); border-radius: 6px; padding: 16px; margin: 16px 0; }
+  .avg h2 { font: 700 19px/1.3 Arial; margin: 0 0 8px; color: var(--tekst); }
+  .avg dl.lijst { background: #fff; border: 1px solid var(--geel-rand); border-radius: 4px; padding: 10px 12px; grid-template-columns: 140px 1fr; margin: 12px 0 0; }
+  ul.gevolgen { margin: 0 0 16px; padding-left: 20px; }
+  ul.gevolgen li { margin-bottom: 6px; }
+
+  /* ---- Part 5 ---- */
+  .kaderscherm { width: 1160px; background: var(--licht); border: 1px solid #cfcac0; }
+  .kaderkop { position: relative; background: #fff; border-bottom: 3px solid var(--primair); height: 96px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px 14px; }
+  .kaderkop .merk { font-size: 28px; line-height: 1; }
+  .kaderkop .logo { position: absolute; left: 50%; top: 0; width: 38px; height: 72px; margin-left: -19px; background: #154273; }
+  .kaderkop .wie { display: flex; gap: 24px; font-size: 15px; }
+  .kaderkop .uit { color: var(--primair); font-weight: 700; }
+  .kadermidden { display: grid; grid-template-columns: 224px 1fr; gap: 24px; padding: 0 16px; }
+  .zijmenu { list-style: none; margin: 0; padding: 24px 0; }
+  .zijmenu li { height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 8px; border-radius: 4px; font-size: 16px; }
+  .zijmenu li.nu { background: #dceef8; font-weight: 700; }
+  .zijmenu svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+  .kaderinhoud { padding: 24px 0 32px; }
+  .mobielmenu { display: flex; gap: 8px; margin: -16px -16px 16px; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--rand); font-size: 15px; }
+  .mobielmenu span { display: inline-flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 4px; }
+  .mobielmenu span.nu { background: #dceef8; font-weight: 700; }
+  .mobielmenu svg { width: 17px; height: 17px; }
+  .tabs { display: flex; border-bottom: 1px solid var(--rand); margin: 0 0 16px; }
+  .tabs a { padding: 10px 20px 11px; font-weight: 700; color: var(--gedempt); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .tabs a.nu { color: var(--link); border-bottom-color: var(--link); }
+  .tabs a .aantal { font-weight: 400; color: var(--gedempt); }
+  .mobiel .tabs a { padding: 10px 14px 11px; }
+  .kolomkop, .o5 a { display: grid; grid-template-columns: 1.2fr 1.4fr 1.15fr 14px; gap: 16px; }
+  .kolomkop { padding: 6px 4px; font-weight: 700; font-size: 15px; border-bottom: 2px solid var(--link); }
+  .o5 { list-style: none; margin: 0 0 20px; padding: 0; }
+  .o5 li { border-bottom: 1px solid #ececec; }
+  .o5 a { align-items: center; padding: 14px 4px; text-decoration: none; color: var(--tekst); font-size: 15px; }
+  .o5 .naam { font-weight: 700; color: var(--link); }
+  .o5 .meta { display: block; font-size: 13.5px; color: var(--gedempt); }
+  .o5 .chev { color: var(--primair); font-weight: 700; font-size: 20px; }
+  .o5 .lab { display: none; }
+  .mobiel .kolomkop { display: none; }
+  .mobiel .o5 { border-top: 2px solid var(--link); }
+  .mobiel .o5 a { grid-template-columns: 1fr 14px; gap: 4px 8px; }
+  .mobiel .o5 a > span:not(.chev) { grid-column: 1; }
+  .mobiel .o5 .chev { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .mobiel .o5 .lab { display: inline; color: var(--gedempt); }
+  .titelrij { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 24px; }
+  .titelrij h1.titel { margin: 0; }
+  .gebruik, .gesch { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+  .gebruik li { display: grid; grid-template-columns: 210px 1fr; gap: 4px 16px; padding: 8px 0; }
+  .gebruik .wanneer { color: var(--gedempt); }
+  .gesch li { position: relative; padding: 0 0 12px 24px; }
+  .gesch li::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--link); }
+  .gesch li.rood::before { background: var(--tag-rood-t); }
+  .gesch strong { display: block; }
+  .gesch span { font-size: 14px; color: var(--gedempt); }
+  .sets { list-style: none; margin: 0; padding: 0; font-weight: 700; font-size: 15px; }
+  .sets li { margin: 0 0 6px; }
+  .acties { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 20px; }
+  .vraagblok { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; background: var(--licht); border: 1px solid #e2e2e2; border-radius: 4px; padding: 18px 20px; margin-bottom: 18px; }
+  .vraagblok dt { font-size: 14px; color: var(--gedempt); }
+  .vraagblok dd { margin: 2px 0 0; font-weight: 700; }
+  .vraagblok dd small { display: block; font-weight: 400; font-size: 13.5px; color: var(--gedempt); }
+  .mobiel .vraagblok { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
+  .bevestig { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--rand); border-radius: 4px; padding: 14px 16px; margin: 20px 0 16px; }
+  .teller { margin-left: auto; font-size: 13.5px; color: var(--gedempt); }
+  .mobiel .teller { margin: 0; }
+  .vragen .accordeon { margin: 0 0 6px; }
+  .vragen .accordeon::before { content: "› "; }
+</style>
+</head>
+<body>
+<div class="uitleg"><h1>LVG Part 5 — reference designs</h1><p>Toestemmingen as its own part of MijnOverheid, aligned with the consent pages of the GBO demo. Spec sections 1, 8 and 10; the spec's text is leading. Mock data as of 29 December 2026, scenario <code>een-woning</code>, after giving one consent. LUX styling is approximated and the logo is a placeholder. Notes in English, interface copy in Dutch.</p></div><div class="uitleg"><h1>Place in MijnOverheid</h1><p></p></div><div class="rij"><div><p class="label">toestemmingen-actief-desktop</p><section class="scherm kaderscherm" id="toestemmingen-actief-desktop" style="padding:0"><div class="kaderkop"><span class="merk">MijnOverheid</span><span class="logo"></span><span class="wie"><span>R. Janssen</span><span class="uit">Uitloggen</span></span></div><div class="kadermidden"><ul class="zijmenu"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>Home</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5Zm2 2.4V17h14V7.4l-7 5.1-7-5.1ZM6.6 7l5.4 4 5.4-4H6.6Z"/></svg>Berichtenbox</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Zm-7.8 8.4L12 14.3l7.8-3.9L22 11.5l-10 5-10-5 2.2-1.1Zm0 4.5L12 18.8l7.8-3.9L22 16l-10 5-10-5 2.2-1.1Z"/></svg>Lopende zaken</li><li class=nu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm4.6 10-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6Z"/></svg>Toestemmingen</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM3 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5H3Zm15-9h4v2h-4v-2Zm0 4h4v2h-4v-2Z"/></svg>Identiteit</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5c1.4 0 2.6.4 3.6 1l-1 1.8a5 5 0 0 0-2.6-.8c-2 0-3.6 1.3-4.2 3.5H16v2h-5v1h5v2h-4.7c.6 2.2 2.2 3.5 4.2 3.5 1 0 1.9-.3 2.6-.8l1 1.8a7 7 0 0 1-3.6 1c-3.3 0-5.8-2.2-6.5-5.5H6v-2h2.6v-1H6v-2h3c.7-3.3 3.2-5.5 6.5-5.5Z"/></svg>Financiën</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v2h5v5h-8v-1h-2v1H3V7h5V5a1 1 0 0 1 1-1Zm1 3h4V6h-4v1ZM3 13h8v2h2v-2h8v7H3v-7Z"/></svg>Werk</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z"/></svg>Gezondheid</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 8h-3v9h-4v-6h-4v6H6v-9H3l9-8Z"/></svg>Wonen</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11l2 6H21v6h-2v2h-3v-2H8v2H5v-2H3v-6h1.5l2-6Zm1.4 2-1.3 4h10.8l-1.3-4H7.9ZM6.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm11 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>Vervoer</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 11 5-11 5-8-3.6V15H2V9l10-5Zm-6 9.2 6 2.7 6-2.7V17c0 1.7-2.7 3-6 3s-6-1.3-6-3v-3.8Z"/></svg>Onderwijs</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.3 2h3.4l.6 2.6 1.6.9 2.5-.9 1.7 3-2 1.7v1.4l2 1.7-1.7 3-2.5-.9-1.6.9-.6 2.6h-3.4l-.6-2.6-1.6-.9-2.5.9-1.7-3 2-1.7V9.3l-2-1.7 1.7-3 2.5.9 1.6-.9.6-2.6ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>Instellingen</li></ul><div class="kaderinhoud"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Toestemmingen</a><span class="sep">›</span>Overzicht</p><h1 class="titel">Mijn toestemmingen</h1><div class="kaart"><nav class="tabs"><a href="#" class=nu>Actief <span class="aantal">(3)</span></a><a href="#">Verlopen <span class="aantal">(2)</span></a></nav><div class="kolomkop"><span>Afnemer</span><span>Onderwerp</span><span>Geldig tot</span><span></span></div><ul class="o5"><li><a href="#"><span class="naam">IsolatieGroep Rotterdam</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Nog niet gebruikt</span></span><span><span class="lab">Geldig tot </span>12 januari 2027</span><span class="chev">›</span></a></li><li><a href="#"><span class="naam">EcoTherm Isolatie</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Nog niet gebruikt</span></span><span><span class="lab">Geldig tot </span>10 januari 2027</span><span class="chev">›</span></a></li><li><a href="#"><span class="naam">IsolatieGroep Rotterdam</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Gebruikt</span></span><span><span class="lab">Geldig tot </span>7 januari 2027</span><span class="chev">›</span></a></li></ul><span class="knop secundair" style="font-size:16px">⤓ Download overzicht (CSV)</span></div><div class="kaart vragen"><h2>Veelgestelde vragen</h2><div class="accordeon">Wat is een toestemming?</div><div class="accordeon">Hoe trek ik een toestemming in?</div><div class="accordeon">Welke organisaties kunnen mij om toestemming vragen?</div><div class="accordeon">Ik heb een vraag over een toestemming.</div></div></div></div></section><div class="noot"><b>10a:</b> Toestemmingen sits directly under Lopende zaken and is the active item on every page of section 10. Tabs, columns and FAQ follow the GBO demo. Second line: the property and whether the consent was used (FR-22). The CSV button stays (FR-20).</div></div><div><p class="label">wonen-desktop</p><section class="scherm kaderscherm" id="wonen-desktop" style="padding:0"><div class="kaderkop"><span class="merk">MijnOverheid</span><span class="logo"></span><span class="wie"><span>R. Janssen</span><span class="uit">Uitloggen</span></span></div><div class="kadermidden"><ul class="zijmenu"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>Home</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5Zm2 2.4V17h14V7.4l-7 5.1-7-5.1ZM6.6 7l5.4 4 5.4-4H6.6Z"/></svg>Berichtenbox</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Zm-7.8 8.4L12 14.3l7.8-3.9L22 11.5l-10 5-10-5 2.2-1.1Zm0 4.5L12 18.8l7.8-3.9L22 16l-10 5-10-5 2.2-1.1Z"/></svg>Lopende zaken</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm4.6 10-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6Z"/></svg>Toestemmingen</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM3 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5H3Zm15-9h4v2h-4v-2Zm0 4h4v2h-4v-2Z"/></svg>Identiteit</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5c1.4 0 2.6.4 3.6 1l-1 1.8a5 5 0 0 0-2.6-.8c-2 0-3.6 1.3-4.2 3.5H16v2h-5v1h5v2h-4.7c.6 2.2 2.2 3.5 4.2 3.5 1 0 1.9-.3 2.6-.8l1 1.8a7 7 0 0 1-3.6 1c-3.3 0-5.8-2.2-6.5-5.5H6v-2h2.6v-1H6v-2h3c.7-3.3 3.2-5.5 6.5-5.5Z"/></svg>Financiën</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v2h5v5h-8v-1h-2v1H3V7h5V5a1 1 0 0 1 1-1Zm1 3h4V6h-4v1ZM3 13h8v2h2v-2h8v7H3v-7Z"/></svg>Werk</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z"/></svg>Gezondheid</li><li class=nu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 8h-3v9h-4v-6h-4v6H6v-9H3l9-8Z"/></svg>Wonen</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11l2 6H21v6h-2v2h-3v-2H8v2H5v-2H3v-6h1.5l2-6Zm1.4 2-1.3 4h10.8l-1.3-4H7.9ZM6.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm11 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>Vervoer</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 11 5-11 5-8-3.6V15H2V9l10-5Zm-6 9.2 6 2.7 6-2.7V17c0 1.7-2.7 3-6 3s-6-1.3-6-3v-3.8Z"/></svg>Onderwijs</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.3 2h3.4l.6 2.6 1.6.9 2.5-.9 1.7 3-2 1.7v1.4l2 1.7-1.7 3-2.5-.9-1.6.9-.6 2.6h-3.4l-.6-2.6-1.6-.9-2.5.9-1.7-3 2-1.7V9.3l-2-1.7 1.7-3 2.5.9 1.6-.9.6-2.6ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>Instellingen</li></ul><div class="kaderinhoud"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span>Wonen</p><h1 class="titel">Wonen</h1><div class="raster"><div class="kaart"><h2>Berichten over uw Buurt</h2><p class="bronregel">Bron: Officiële Bekendmakingen</p><p class="klein">U vindt hier berichten over vergunningen in uw buurt, zoals evenementen en bouwplannen. Ook vindt u de bekendmakingen van nieuwe regelgeving.</p><a class="meer" href="#">Berichten over uw Buurt</a></div><div class="kaart"><h2>Ik ben woningeigenaar</h2><p class="bronregel">Bron: LVG</p><p class="klein">Bekijk de gegevens van uw koopwoning: de kadastrale gegevens, de WOZ-waarde en het energielabel. U ziet ook wat betere dakisolatie kost en oplevert.</p><a class="meer" href="#">Bekijk koopwoningen</a></div><div class="kaart"><h2>Ik ben huurder</h2><p class="bronregel">Bron: LVG</p><p class="klein">Huurt u een woning? Hier vindt u straks de gegevens over uw huurwoning en over huurtoeslag.</p><a class="meer" href="#">Bekijk huurwoningen</a></div></div></div></div></section><div class="noot"><b>Section 1:</b> the fourth card is gone; the page is back to the three cards of the G&amp;B design.</div></div></div><div class="rij"><div><p class="label">toestemmingen-verlopen-desktop</p><section class="scherm desktop" id="toestemmingen-verlopen-desktop"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Toestemmingen</a><span class="sep">›</span>Overzicht</p><h1 class="titel">Mijn toestemmingen</h1><div class="kaart"><nav class="tabs"><a href="#">Actief <span class="aantal">(3)</span></a><a href="#" class=nu>Verlopen <span class="aantal">(2)</span></a></nav><div class="kolomkop"><span>Afnemer</span><span>Onderwerp</span><span>Status</span><span></span></div><ul class="o5"><li><a href="#"><span class="naam">DakTotaal B.V.</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Nog niet gebruikt</span></span><span>Ingetrokken op 9 december 2026</span><span class="chev">›</span></a></li><li><a href="#"><span class="naam">WarmteWerken</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Gebruikt</span></span><span>Verlopen op 19 december 2026</span><span class="chev">›</span></a></li></ul><span class="knop secundair" style="font-size:16px">⤓ Download overzicht (CSV)</span></div></section><div class="noot"><b>10a, tab Verlopen:</b> withdrawn and expired consents, as in the GBO demo. The third column says which of the two, and when; the GBO demo shows only the original end date there.</div></div><div><p class="label">toestemmingen-mobiel</p><section class="scherm mobiel" id="toestemmingen-mobiel"><div class="mobielmenu"><span class=nu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm4.6 10-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6Z"/></svg>Toestemmingen</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 8h-3v9h-4v-6h-4v6H6v-9H3l9-8Z"/></svg>Wonen</span></div><p class="terug"><a href="#">‹ Home</a></p><h1 class="titel">Mijn toestemmingen</h1><div class="kaart"><nav class="tabs"><a href="#" class=nu>Actief <span class="aantal">(3)</span></a><a href="#">Verlopen <span class="aantal">(2)</span></a></nav><div class="kolomkop"><span>Afnemer</span><span>Onderwerp</span><span>Geldig tot</span><span></span></div><ul class="o5"><li><a href="#"><span class="naam">IsolatieGroep Rotterdam</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Nog niet gebruikt</span></span><span><span class="lab">Geldig tot </span>12 januari 2027</span><span class="chev">›</span></a></li><li><a href="#"><span class="naam">EcoTherm Isolatie</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Nog niet gebruikt</span></span><span><span class="lab">Geldig tot </span>10 januari 2027</span><span class="chev">›</span></a></li><li><a href="#"><span class="naam">IsolatieGroep Rotterdam</span><span>Gegevens over uw woning (LVG)<span class="meta">Voorbeeldlaan 73 B · Gebruikt</span></span><span><span class="lab">Geldig tot </span>7 januari 2027</span><span class="chev">›</span></a></li></ul><span class="knop secundair" style="font-size:16px">⤓ Download overzicht (CSV)</span></div></section><div class="noot"><b>10a below 768 px:</b> the stand-in frame had no menu on a phone, so the page would be unreachable from Wonen. The frame now shows its two live items above the content.</div></div></div><div class="uitleg"><h1>A consent and withdrawing it</h1><p></p></div><div class="rij"><div><p class="label">toestemming-detail-desktop</p><section class="scherm desktop" id="toestemming-detail-desktop"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Toestemmingen</a><span class="sep">›</span>IsolatieGroep Rotterdam</p><div class="titelrij"><h1 class="titel">IsolatieGroep Rotterdam</h1><span class="tag blauw">Actief</span></div>
+<div class="kaart"><dl class="lijst" style="margin:0"><dt>Toestemmings-ID</dt><dd>TS-2026-1224-9003</dd><dt>Onderwerp</dt><dd>Gegevens over uw woning (LVG)</dd><dt>Woning</dt><dd>Voorbeeldlaan 73 B, 3000 SS Rotterdam</dd><dt>Doel</dt><dd>Offerte voor dakisolatie maken</dd><dt>Geldig tot</dt><dd>7 januari 2027</dd></dl></div>
+<div class="kaart"><h2>Gedeelde gegevens</h2><ul class="sets"><li>Woning en dak</li><li>Huidige isolatie</li><li>Energiegegevens</li></ul><p class="klein gedempt" style="margin:0">U ziet hier niet de gegevens zelf.</p></div>
+<div class="kaart"><h2>Gebruik</h2><ol class="gebruik"><li><span class="wanneer">24 december 2026, 10:14</span><span>IsolatieGroep Rotterdam heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen en RVO.<br>Voor: Offerte voor dakisolatie maken</span></li></ol></div>
+<div class="kaart"><h2>Geschiedenis</h2><ol class="gesch"><li><strong>Uitgegeven</strong><span>24 december 2026, 10:12</span></li></ol></div>
+<div class="acties"><a class="knop secundair" href="#">Toestemming intrekken</a><a class="meer" href="#">Terug naar overzicht</a></div></section><div class="noot"><b>10b:</b> the GBO order: details, Gedeelde gegevens, Gebruik, Geschiedenis, then the action. The status tag sits beside the H1. No use yet: „Deze toestemming is nog niet gebruikt.”</div></div><div><div><p class="label">toestemming-intrekken-desktop</p><section class="scherm desktop" id="toestemming-intrekken-desktop" style="width:640px"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Toestemmingen</a><span class="sep">›</span><a href="#">IsolatieGroep Rotterdam</a><span class="sep">›</span>Intrekken</p><h1 class="titel">Toestemming intrekken?</h1><div class="kaart"><p class="lead">U staat op het punt uw toestemming aan <strong>IsolatieGroep Rotterdam</strong> in te trekken.</p><ul class="gevolgen"><li>IsolatieGroep Rotterdam kan vanaf dat moment uw gegevens niet meer opvragen.</li><li>Gegevens die het bedrijf al heeft, blijven bij het bedrijf. U kunt het bedrijf vragen ze te verwijderen.</li><li>Lopende processen kunnen hierdoor stagneren.</li><li>U kunt later opnieuw toestemming geven via dezelfde dienst.</li></ul><div class="knoppen"><span class="knop primair">Ja, intrekken</span><span class="knop secundair">Annuleren</span></div></div></section><div class="noot"><b>10c:</b> the text of the GBO dialog on LVG's confirmation page. The second line is LVG's own (FR-24).</div></div><div style="height:24px"></div><div><p class="label">toestemming-ingetrokken-desktop</p><section class="scherm desktop" id="toestemming-ingetrokken-desktop" style="width:640px"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Toestemmingen</a><span class="sep">›</span>Ingetrokken</p><h1 class="titel">Toestemming ingetrokken</h1><div class="kaart"><div class="melding ok"><span class="ikoon"></span><p style="margin:0"><strong>IsolatieGroep Rotterdam</strong> kan deze gegevens niet meer ophalen. Het toestemmingsregister is direct bijgewerkt; bij een volgende aanvraag krijgt IsolatieGroep Rotterdam een weigering.</p></div><p>De toestemming staat nu in het overzicht onder <strong>Verlopen</strong>.</p>
+<section class="avg"><h2>Al opgehaalde gegevens verwijderen?</h2><p style="margin:0">Op 24 december 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).</p><dl class="lijst"><dt>Contact</dt><dd>Privacyfunctionaris</dd><dt>E-mail</dt><dd><a href="#">privacy@isolatiegroep-rotterdam.example</a></dd></dl></section><span class="knop primair">Terug naar overzicht</span></div></section><div class="noot"><b>10d:</b> the GBO text; the AVG box only when data was fetched. The button opens the tab Verlopen.</div></div></div></div><div class="uitleg"><h1>Giving consent, from Dakisolatie</h1><p></p></div><div class="rij"><div><p class="label">toestemming-geven-desktop</p><section class="scherm desktop" id="toestemming-geven-desktop"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Voorbeeldlaan 73 B</a><span class="sep">›</span><a href="#">Energielabel</a><span class="sep">›</span><a href="#">Dakisolatie</a><span class="sep">›</span>Toestemming geven</p><h1 class="titel">Welke gegevens mag IsolatieGroep Rotterdam opvragen?</h1><div class="kaart"><dl class="vraagblok" style="margin-top:0"><div><dt>Wie vraagt</dt><dd>IsolatieGroep Rotterdam<small>Vooraf gecontroleerde organisatie</small></dd></div><div><dt>Doel</dt><dd>Offerte voor dakisolatie maken</dd></div><div><dt>Geldig tot</dt><dd>12 januari 2027</dd></div></dl><p>Kies welke gegevens u wilt delen. U kunt uw toestemming later intrekken onder <strong>Toestemmingen</strong>.</p>
+<div class="stap"><h2><span class="nr">1</span>Welke gegevens worden gedeeld?</h2><div class="inhoud"><p class="klein gedempt">U ziet hier niet de gegevens zelf, alleen wélke gegevens worden gedeeld. Binnen een set kunt u geen losse gegevens uitzetten.</p><div class="set"><div class="kop"><strong>Woning en dak</strong><span class="bron">· bron: LVG (Kadaster, BAG)</span><span class="rechts tag vast">Verplicht — staat vast</span></div><ul class="chips"><li>adres</li><li>bouwjaar</li><li>dakoppervlakte</li><li>daktype</li></ul></div><div class="set"><div class="kop"><strong>Huidige isolatie</strong><span class="bron">· bron: LVG</span><span class="rechts tag vast">Verplicht — staat vast</span></div><ul class="chips"><li>soort</li><li>dikte</li><li>R-waarde</li></ul></div><div class="set aan"><div class="kop"><strong>Energiegegevens</strong><span class="bron">· bron: RVO (EP-online)</span><span class="rechts vink"><span class="vakje aan"></span>Delen</span></div><ul class="chips"><li>energielabel</li><li>eerder toegekende verduurzamingssubsidies</li></ul><p class="optioneel">Optioneel — u kiest zelf of u dit deelt.</p></div><div class="set uit"><div class="kop"><strong>Advies dakisolatie</strong><span class="bron">· bron: LVG</span><span class="rechts vink"><span class="vakje"></span>Delen</span></div><ul class="chips"><li>het advies van de vorige pagina</li></ul><p class="optioneel">Optioneel — u kiest zelf of u dit deelt.</p></div></div></div>
+<div class="stap"><h2><span class="nr">2</span>Hoe lang mag het bedrijf de gegevens ophalen?</h2><div class="inhoud"><p><strong>14 dagen</strong> (standaard) · verloopt op 12 januari 2027 &nbsp; <button class="knoplink">Aanpassen</button></p></div></div>
+<div class="stap"><h2><span class="nr">3</span>In het kort</h2><div class="inhoud"><p>U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieGroep Rotterdam een offerte kan maken. U kunt deze toestemming later intrekken.</p><button class="knoplink">Lees de volledige juridische tekst</button></div></div>
+<div class="bevestig"><span class="vakje"></span><span>Ik heb gelezen wie mijn gegevens opvraagt, met welk doel, welke gegevens dat zijn en tot wanneer de toestemming geldt.</span></div><div class="knoppen"><span class="knop uit">Geef toestemming</span><span class="knop secundair">Weiger</span><span class="teller">3 van 4 onderdelen geselecteerd</span></div><p class="hint" style="margin:10px 0 0">Bevestig eerst dat u de informatie hebt gelezen. Daarna kunt u toestemming geven.</p><p class="klein gedempt" style="margin:12px 0 0">Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.</p></div></section><div class="noot"><b>8b:</b> title, the grey block, the guidance, the confirmation, the buttons and the counter are the GBO demo's. The steps with required and optional sets, the duration and the legal text stay (FR-07, FR-10, FR-11). „Geldig tot” follows the duration chosen in step 2.</div></div><div><p class="label">toestemming-geven-mobiel</p><section class="scherm mobiel" id="toestemming-geven-mobiel"><p class="terug"><a href="#">‹ Aannemer kiezen</a></p><h1 class="titel">Welke gegevens mag IsolatieGroep Rotterdam opvragen?</h1><div class="kaart"><dl class="vraagblok" style="margin-top:0"><div><dt>Wie vraagt</dt><dd>IsolatieGroep Rotterdam<small>Vooraf gecontroleerde organisatie</small></dd></div><div><dt>Doel</dt><dd>Offerte voor dakisolatie maken</dd></div><div><dt>Geldig tot</dt><dd>12 januari 2027</dd></div></dl><p>Kies welke gegevens u wilt delen. U kunt uw toestemming later intrekken onder <strong>Toestemmingen</strong>.</p>
+<div class="stap"><h2><span class="nr">1</span>Welke gegevens worden gedeeld?</h2><div class="inhoud"><p class="klein gedempt">U ziet hier niet de gegevens zelf, alleen wélke gegevens worden gedeeld. Binnen een set kunt u geen losse gegevens uitzetten.</p><div class="set"><div class="kop"><strong>Woning en dak</strong><span class="bron">Bron: LVG (Kadaster, BAG)</span><span class="rechts"><span class="tag vast">Verplicht — staat vast</span></span></div><ul class="chips"><li>adres</li><li>bouwjaar</li><li>dakoppervlakte</li><li>daktype</li></ul></div><div class="set"><div class="kop"><strong>Huidige isolatie</strong><span class="bron">Bron: LVG</span><span class="rechts"><span class="tag vast">Verplicht — staat vast</span></span></div><ul class="chips"><li>soort</li><li>dikte</li><li>R-waarde</li></ul></div><div class="set aan"><div class="kop"><strong>Energiegegevens</strong><span class="bron">Bron: RVO (EP-online)</span><span class="rechts vink"><span class="vakje aan"></span>Delen</span></div><ul class="chips"><li>energielabel</li><li>eerder toegekende verduurzamingssubsidies</li></ul><p class="optioneel">Optioneel — u kiest zelf of u dit deelt.</p></div><div class="set uit"><div class="kop"><strong>Advies dakisolatie</strong><span class="bron">Bron: LVG</span><span class="rechts vink"><span class="vakje"></span>Delen</span></div><ul class="chips"><li>het advies van de vorige pagina</li></ul><p class="optioneel">Optioneel — u kiest zelf of u dit deelt.</p></div></div></div>
+<div class="stap"><h2><span class="nr">2</span>Hoe lang mag het bedrijf de gegevens ophalen?</h2><div class="inhoud"><p><strong>14 dagen</strong> (standaard) · verloopt op 12 januari 2027 &nbsp; <button class="knoplink">Aanpassen</button></p></div></div>
+<div class="stap"><h2><span class="nr">3</span>In het kort</h2><div class="inhoud"><p>U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieGroep Rotterdam een offerte kan maken. U kunt deze toestemming later intrekken.</p><button class="knoplink">Lees de volledige juridische tekst</button></div></div>
+<div class="bevestig"><span class="vakje"></span><span>Ik heb gelezen wie mijn gegevens opvraagt, met welk doel, welke gegevens dat zijn en tot wanneer de toestemming geldt.</span></div><p class="hint" style="margin:10px 0 0">Bevestig eerst dat u de informatie hebt gelezen. Daarna kunt u toestemming geven.</p><div style="height:12px"></div><div class="knoppen"><span class="knop uit">Geef toestemming</span><span class="knop secundair">Weiger</span><span class="teller">3 van 4 onderdelen geselecteerd</span></div><p class="klein gedempt" style="margin:12px 0 0">Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.</p></div></section><div class="noot"><b>8b below 768 px:</b> one column, the hint above the buttons, full-width buttons.</div></div></div><div class="rij"><div><p class="label">toestemming-geregistreerd-desktop</p><section class="scherm desktop" id="toestemming-geregistreerd-desktop"><p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Voorbeeldlaan 73 B</a><span class="sep">›</span><a href="#">Energielabel</a><span class="sep">›</span><a href="#">Dakisolatie</a><span class="sep">›</span>Bevestiging</p><h1 class="titel">Toestemming geregistreerd</h1><div class="kaart"><div class="midden"><div class="vinkcirkel"></div><p class="lead">U gaf toestemming aan IsolatieGroep Rotterdam. U kunt deze later intrekken onder <a href="#">Toestemmingen</a>.</p></div><div class="overzichtbox"><dl class="lijst"><dt>Gedeeld met</dt><dd>IsolatieGroep Rotterdam</dd><dt>Voor</dt><dd>Offerte voor dakisolatie maken</dd><dt>Gedeelde gegevens</dt><dd>Woning en dak<br>Huidige isolatie<br>Energiegegevens</dd><dt>Geldig tot</dt><dd>12 januari 2027 (14 dagen)</dd><dt>Toestemmings-ID</dt><dd>TS-2026-1229-0001</dd></dl></div><span class="knop primair">Terug naar uw woning</span></div></section><div class="noot"><b>8c:</b> the GBO title and sentence. No countdown: the citizen started inside MijnOverheid, so there is no other site to return to.</div></div></div>
+</body>
+</html>

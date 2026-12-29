@@ -15,8 +15,10 @@ to `acc.lvg.open-regels.nl`, `main` (the "stable release", never "production") t
 
 Iteration 2 of the MijnOverheid Wonen redesign is built: Parts 0 to 4 and Tasks 30a and 30b
 are on `acc` as release 2026.12.0 (API 1.7.0). What is left is the promotion of 2026.12.0 to
-`main` when the owner says so (plan, Task 31, Step 3), then Task 23a, Step 7. Feedback from the
-test band (acc only) has its own pair: `docs/superpowers/specs/2026-12-05-feedback-design.md`
+`main` when the owner says so (plan, Task 31, Step 3).
+Part 5, Toestemmingen as its own part of MijnOverheid (plan, Tasks 32 to 35), is built on
+`feat/toestemmingen`; what is left is Task 36: its pull request into `acc`, the owner's walkthrough
+on the preview, and then the release. Feedback from the test band (acc only) has its own pair: `docs/superpowers/specs/2026-12-05-feedback-design.md`
 and `docs/superpowers/plans/2026-12-05-feedback.md`.
 Three documents govern the work; read all three before changing anything:
 
@@ -35,7 +37,7 @@ The design source is the Figma exports in `docs/LVG - Wonen - MijnOverheid - Web
 (desktop and mobile PDF per page; the desktop landing page is missing, see the spec). The
 consent screens follow `docs/Wireframes/toestemming-wireframes.html`, in layout as well as
 content. Part 4's fixes and new pages have reference designs in `docs/designs/part-4/`
-(`reference.html`, a PNG per screen). The spec is leading where it deliberately differs from
+(`reference.html`, a PNG per screen), Part 5's in `docs/designs/part-5/`. The spec is leading where it deliberately differs from
 the exports, the wireframes or the reference designs.
 
 Logius's conditions are in the LVG claude.ai project under `logius/` (code v34, databron v15,
@@ -142,6 +144,6 @@ Before reporting a task done, run every command and show the result.
 | `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, social meta, SWA headers |
 | `docs/superpowers/`    | Specs and plans, one pair per design decision                               |
 | `docs/Wireframes/`     | Consent wireframes, published as is to toestemming.open-regels.nl           |
-| `docs/designs/`        | Reference designs per part (`part-4/`), with a script that renders the PNGs |
+| `docs/designs/`        | Reference designs per part, with a script that renders the PNGs             |
 | `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps                        |
 | `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change              |

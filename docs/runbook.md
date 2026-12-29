@@ -263,7 +263,7 @@ Walk through each changed page:
 | Copy for placeholders, FAQ and info buttons                           | G&B         | Final copy                                                  |
 | Answers to the spec's open questions                                  | G&B, Logius | See the spec                                                |
 | A persistent consent store (Azure Table Storage), #56                 | Owner       | Consents that survive a restart (spec open question 13)     |
-| Copy for consent statuses, the log and the AVG text                   | G&B, DvTP   | Final copy for Beheer gegevens (spec open question 15)      |
+| Copy for consent statuses, the log and the AVG text                   | G&B, DvTP   | Final copy for Toestemmingen (spec open question 15)        |
 | Confirmed saving assumptions (degree days, kWh per m³, gas price)     | G&B         | Final amounts; sandbox values for now (spec question 7)     |
 
 ## Iteration log
@@ -337,6 +337,15 @@ tot`, and 8b restyled after wireframe 2b when the first build followed only the 
   owner's acceptance test on the preview of #32 (Vite 8.3.8). That test found that only
   Voorbeeldlaan 73 B offered the roof insulation advice with `Drie woningen`; #62 (Task 30b)
   gave the other two properties a roof.
+- **Part 5 designed (29 December 2026):** Toestemmingen moves from Wonen to its own item in the
+  side menu and follows the consent pages of the GBO demo, so a resident who uses both services
+  meets one function under one name. Spec "Part 5, 29 December 2026" and sections 1, 3, 8b, 8c
+  and 10; reference designs in `docs/designs/part-5/`; plan Tasks 32 to 36.
+- **Part 5 built (29 December 2026):** on `feat/toestemmingen`, awaiting its pull request into
+  `acc`: API 1.9.0 with the group, use and history of a consent (Task 32), Toestemmingen in the
+  side menu, with the old addresses redirecting (Task 33), `Mijn toestemmingen` with its tabs,
+  the consent and withdrawing it (Task 34), and the consent screen and its confirmation after the
+  GBO demo (Task 35). Decided while building and recorded under Tasks 32 to 35.
 - **Next:** the promotion of 2026.12.0 to `main`, when the owner says so (Task 31, Step 3).
   Task 23a Step 7 follows on `main`.
 - **Built:** Parts 1b to 4 (Tasks 11 to 30b), on `acc` since 1 December 2026; `main` has Parts

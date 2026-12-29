@@ -1,11 +1,5 @@
 @use '../styles/mixins' as *;
 
-.kop {
-  margin: var(--lux-space-100) 0 0;
-  font-size: var(--lux-font-size-heading-level-3);
-  font-weight: var(--lux-font-weight-bold);
-}
-
 .gevolgen {
   display: grid;
   gap: var(--lux-space-100);

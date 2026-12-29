@@ -30,11 +30,11 @@ afterEach(() => {
 });
 
 describe('WoningPage', () => {
-  it('leads to Beheer gegevens below the main card', async () => {
+  it('leads to Toestemmingen below the main card', async () => {
     toon();
 
-    const link = await screen.findByRole('link', { name: /Beheer gegevens/ });
-    expect(link).toHaveAttribute('href', '/nl/wonen/beheer-gegevens');
+    const link = await screen.findByRole('link', { name: 'Toestemmingen' });
+    expect(link).toHaveAttribute('href', '/nl/toestemmingen');
     expect(
       screen.getByText('Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.')
     ).toBeInTheDocument();

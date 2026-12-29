@@ -5,21 +5,8 @@ import { handle } from '../core/router.js';
 import { WONEN_KAARTEN } from '../mock/teksten.js';
 
 describe('GET /wonen', () => {
-  it('ends with the card for the consents, leading to Beheer gegevens (1.6.0)', async () => {
-    const response = await handle({ method: 'GET', path: '/api/v1/wonen', headers: {} });
-
-    expectValidResponse('getWonen', response);
-    expect(response.body.kaarten.at(-1)).toEqual({
-      id: 'toestemmingen',
-      titel: 'Uw toestemmingen',
-      bron: 'LVG',
-      tekst:
-        'Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.',
-      actie: { type: 'beheer-gegevens', href: '/api/v1/toestemmingen', tekst: 'Beheer gegevens' },
-    });
-  });
-
-  it('returns the four landing cards with their actions', async () => {
+  // Part 5 (1.9.0): Toestemmingen is an item in the side menu, so its card (1.6.0) goes.
+  it('returns the three landing cards with their actions, without one for the consents', async () => {
     const response = await handle({ method: 'GET', path: '/api/v1/wonen', headers: {} });
 
     expect(response.status).toBe(200);
@@ -28,8 +15,8 @@ describe('GET /wonen', () => {
       'Berichten over uw Buurt',
       'Ik ben woningeigenaar',
       'Ik ben huurder',
-      'Uw toestemmingen',
     ]);
+    expect(response.body.kaarten.map((k) => k.actie.type)).not.toContain('beheer-gegevens');
     const [buurt, eigenaar, huurder] = response.body.kaarten;
     expect(buurt).toMatchObject({
       bron: 'Officiële Bekendmakingen',

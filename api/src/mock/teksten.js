@@ -7,8 +7,6 @@ export const WONEN_KAARTEN = {
     'Bekijk de gegevens van uw koopwoning: de kadastrale gegevens, de WOZ-waarde en het energielabel. U ziet ook wat betere dakisolatie kost en oplevert.',
   huurder:
     'Huurt u een woning? Hier vindt u straks de gegevens over uw huurwoning en over huurtoeslag.',
-  toestemmingen:
-    'Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.',
 };
 
 export const WOZ_UITLEG = {
@@ -59,16 +57,17 @@ export const toestemmingstekst = (naam, termijnDagen) => ({
     `Met deze toestemming mag ${naam} de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.`,
     `U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: ${opsomming(termijnDagen.map(String))} dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.`,
     'Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.',
-    'U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.',
+    'U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.',
     `Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij ${naam}. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.`,
   ].join('\n\n'),
 });
 
-// Beheer gegevens (Part 4). The texts of the four statuses, as the pages and the CSV show them;
-// the API decides the status itself (resources/toestemmingen.js).
+// Toestemmingen (Part 4). The texts of the four statuses, as the pages and the CSV show them;
+// the API decides the status itself (resources/toestemmingen.js). Since Part 5 `actief` and
+// `opgehaald` read the same, as in the GBO demo: whether data was fetched is in `gebruikTekst`.
 export const STATUS_TEKSTEN = {
-  actief: 'Actief · nog niet opgehaald',
-  opgehaald: 'Opgehaald · nog geldig',
+  actief: 'Actief',
+  opgehaald: 'Actief',
   verlopen: 'Verlopen',
   ingetrokken: 'Ingetrokken',
 };
@@ -78,6 +77,28 @@ export const DATUM_LABELS = {
   opgehaald: 'Geldig tot',
   verlopen: 'Verlopen op',
   ingetrokken: 'Ingetrokken op',
+};
+
+// What a consent is about, as the list and the consent show it (API 1.9.0).
+export const ONDERWERP = 'Gegevens over uw woning (LVG)';
+
+export const GEBRUIK_TEKSTEN = { gebruikt: 'Gebruikt', ongebruikt: 'Nog niet gebruikt' };
+
+// Where the data of each data set comes from, as the use of a consent names it.
+const LVG = 'de Landelijke Voorziening Gebouwen';
+export const SET_BRONNEN = {
+  'woning-en-dak': LVG,
+  'huidige-isolatie': LVG,
+  energiegegevens: 'RVO',
+  'advies-dakisolatie': LVG,
+};
+
+export const gebruikRegel = (naam, bronnen) => `${naam} heeft gegevens ontvangen van ${bronnen}.`;
+
+export const GESCHIEDENIS_TEKSTEN = {
+  uitgegeven: 'Uitgegeven',
+  ingetrokken: 'Ingetrokken',
+  verlopen: 'Verlopen',
 };
 
 // The log of a consent (FR-31).

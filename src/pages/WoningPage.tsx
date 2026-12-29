@@ -22,9 +22,10 @@ const beschikbaar = (status: string) => (status === 'beschikbaar' ? undefined : 
 export function WoningPage() {
   const { woning, bag, kadaster, woz, energielabel, veelgesteldeVragen, acties } =
     useLoaderData<Woning>();
-  // Beheer gegevens covers all properties; the API offers it from the property (spec, 10).
-  const beheerActie = acties.find((actie) => actie.type === 'beheer-gegevens');
-  const beheer = beheerActie && routeVoorActie(beheerActie, { woningId: woning.id });
+  // Toestemmingen covers all properties; the API offers it from the property (spec, 3 and 10).
+  const toestemmingenActie = acties.find((actie) => actie.type === 'beheer-gegevens');
+  const toestemmingen =
+    toestemmingenActie && routeVoorActie(toestemmingenActie, { woningId: woning.id });
 
   return (
     <>
@@ -113,14 +114,14 @@ export function WoningPage() {
           <MeerLink actie={energielabel.actie} woningId={woning.id} tekst="Bekijk energielabel" />
         </Sectie>
       </ContentCard>
-      {beheer && (
-        <div className={styles.beheer}>
+      {toestemmingen && (
+        <div className={styles.toestemmingen}>
           <LuxParagraph>
             Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.
           </LuxParagraph>
           <LuxParagraph>
-            <Koppeling doel={beheer} pijl opAchtergrond>
-              Beheer gegevens
+            <Koppeling doel={toestemmingen} pijl opAchtergrond>
+              Toestemmingen
             </Koppeling>
           </LuxParagraph>
         </div>

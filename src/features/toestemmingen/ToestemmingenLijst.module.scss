@@ -1,19 +1,24 @@
 @use '../../styles/mixins' as *;
 
-// Like the rows of Koopwoningen: very light lines between them, a blue chevron at the right.
+// Reference design 10a: a brand-blue line under the column names, very light lines between the
+// rows, a blue chevron at the right. Below 768 px the header line goes and the cells stack.
+.kop {
+  display: none;
+}
+
 .lijst {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+  border-block-start: 3px solid var(--lux-color-brand-default);
 }
 
 .rij {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'wie pijl'
-    'status pijl'
+    'naam pijl'
+    'onderwerp pijl'
     'datum pijl';
   gap: var(--lux-space-100) var(--lux-space-200);
   align-items: center;
@@ -32,16 +37,17 @@
   outline-offset: var(--lux-focus-outline-offset, 2px);
 }
 
-.wie {
-  display: grid;
-  grid-area: wie;
-  gap: var(--lux-space-50);
+.naam {
+  grid-area: naam;
+  color: var(--lux-color-brand-default);
+  font-weight: var(--lux-font-weight-bold);
+  overflow-wrap: anywhere;
 }
 
-.naam {
-  color: var(--lux-color-brand-default);
-  font-size: var(--lux-font-size-body-large);
-  font-weight: var(--lux-font-weight-bold);
+.onderwerp {
+  display: grid;
+  grid-area: onderwerp;
+  gap: var(--lux-space-50);
 }
 
 .regel {
@@ -49,13 +55,12 @@
   font-size: var(--lux-font-size-body-small);
 }
 
-.status {
-  grid-area: status;
-  justify-self: start;
-}
-
 .datum {
   grid-area: datum;
+}
+
+.labelMobiel {
+  color: var(--lux-color-foreground-subdued);
 }
 
 .pijl {
@@ -66,9 +71,25 @@
 }
 
 @media (min-width: $breekpunt-desktop) {
+  // The same proportions in the header line and the rows, so the columns line up.
+  .kop,
   .rij {
-    // Fixed proportions, so the tags and dates line up from row to row (reference design 10a).
-    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) auto;
-    grid-template-areas: 'wie status datum pijl';
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2.5fr) 1.5rem;
+    gap: var(--lux-space-200);
+    padding-inline: var(--lux-space-100);
+  }
+
+  .kop {
+    padding-block: var(--lux-space-200) var(--lux-space-150);
+    font-weight: var(--lux-font-weight-bold);
+  }
+
+  .rij {
+    grid-template-areas: 'naam onderwerp datum pijl';
+  }
+
+  .labelMobiel {
+    @include visueel-verborgen;
   }
 }

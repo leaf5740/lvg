@@ -1,0 +1,55 @@
+@use '../../styles/mixins' as *;
+
+// A thin grey line under both tabs; the open one has a thick brand-blue line and blue text
+// (reference design 10a). Besides the colour, the open tab differs by its underline.
+.tabs {
+  border-block-end: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+}
+
+.lijst {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tab {
+  display: block;
+  margin-block-end: -1px;
+  padding: var(--lux-space-150) var(--lux-space-300);
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-large);
+  white-space: nowrap;
+  text-decoration: none;
+  border-block-end: 4px solid transparent;
+}
+
+.naam {
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.aantal {
+  color: var(--lux-color-foreground-subdued);
+}
+
+.tab:hover .naam {
+  text-decoration-line: underline;
+}
+
+.tab[aria-current='page'] {
+  color: var(--lux-color-brand-default);
+  border-block-end-color: var(--lux-color-brand-default);
+}
+
+.tab:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid) currentColor;
+  outline-offset: calc(-1 * var(--lux-focus-outline-width, 2px));
+}
+
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  // Both tabs on one line at 375 px, as in the reference design.
+  .tab {
+    padding-inline: var(--lux-space-150);
+    font-size: var(--lux-font-size-body-default, 1rem);
+  }
+}

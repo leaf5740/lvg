@@ -10,7 +10,7 @@ import { verbodenFetch } from '../test/render';
 import { Hoofdinhoud } from './Hoofdinhoud';
 import { ToestemmingIngetrokkenPage, ingetrokkenLoader } from './ToestemmingIngetrokkenPage';
 
-const BEHEER = '/nl/wonen/beheer-gegevens';
+const TOESTEMMINGEN = '/nl/toestemmingen';
 const KENMERK = 'TS-2026-1114-9003';
 const opgehaald = () => structuredClone(contractExample('getToestemming', 200)) as Toestemming;
 const ingetrokken = () => structuredClone(contractExample('createIntrekking', 201)) as Toestemming;
@@ -22,7 +22,7 @@ function toon(data: Toestemming = ingetrokken()) {
         element: <Hoofdinhoud />,
         children: [
           {
-            path: '/nl/wonen/beheer-gegevens/:kenmerk/ingetrokken',
+            path: '/nl/toestemmingen/:kenmerk/ingetrokken',
             loader: () => ingetrokkenLoader(KENMERK, () => Promise.resolve(data)),
             element: <ToestemmingIngetrokkenPage />,
           },
@@ -30,7 +30,7 @@ function toon(data: Toestemming = ingetrokken()) {
         ],
       },
     ],
-    { initialEntries: [`${BEHEER}/${KENMERK}/ingetrokken`] }
+    { initialEntries: [`${TOESTEMMINGEN}/${KENMERK}/ingetrokken`] }
   );
   render(<RouterProvider router={router} />);
   return router;
@@ -49,29 +49,43 @@ describe('ingetrokkenLoader', () => {
     const antwoord = await ingetrokkenLoader(KENMERK, () => Promise.resolve(opgehaald()));
 
     expect(antwoord).toBeInstanceOf(Response);
-    expect((antwoord as Response).headers.get('Location')).toBe(`${BEHEER}/${KENMERK}`);
+    expect((antwoord as Response).headers.get('Location')).toBe(`${TOESTEMMINGEN}/${KENMERK}`);
   });
 });
 
 describe('ToestemmingIngetrokkenPage', () => {
-  it('confirms the withdrawal, when and with which reference', async () => {
+  it('confirms the withdrawal and says where the consent is now', async () => {
     toon();
 
     const kop = await screen.findByRole('heading', { level: 1, name: 'Toestemming ingetrokken' });
     await vi.waitFor(() => expect(kop).toHaveFocus());
     const melding = screen
-      .getByText(
-        'IsolatieGroep Rotterdam kan geen nieuwe gegevens meer ophalen. Probeert het bedrijf het toch, dan wordt dat geweigerd.'
-      )
+      .getByText(/kan deze gegevens niet meer ophalen/)
       .closest('.utrecht-alert')!;
     expect(melding).toHaveClass('utrecht-alert--ok');
-    const lijst = document.querySelector('main dl')!;
-    expect(lijst).toHaveTextContent('Ingetrokken op19 november 2026, 12:00');
-    expect(lijst).toHaveTextContent(`Kenmerk${KENMERK}`);
-    expect(screen.getByRole('link', { name: /Naar Beheer gegevens/ })).toHaveAttribute(
-      'href',
-      BEHEER
+    expect(melding).toHaveTextContent(
+      'IsolatieGroep Rotterdam kan deze gegevens niet meer ophalen. Het toestemmingsregister is direct bijgewerkt; bij een volgende aanvraag krijgt IsolatieGroep Rotterdam een weigering.'
     );
+    const waar = screen.getByText(/^De toestemming staat nu in het overzicht onder/);
+    expect(waar).toHaveTextContent('De toestemming staat nu in het overzicht onder Verlopen.');
+    expect(within(waar).getByText('Verlopen').tagName).toBe('STRONG');
+    expect(document.querySelector('main dl:not(section dl)')).toBeNull();
+    const terug = screen.getByRole('link', { name: 'Terug naar overzicht' });
+    expect(terug).toHaveAttribute('href', `${TOESTEMMINGEN}?tab=verlopen`);
+    expect(terug).toHaveClass('utrecht-button--primary-action');
+  });
+
+  it('has the breadcrumb Home › Toestemmingen › Ingetrokken', async () => {
+    toon();
+
+    await screen.findByRole('heading', { level: 1, name: 'Toestemming ingetrokken' });
+    const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
+    expect(within(kruimelpad).getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
+      'href',
+      TOESTEMMINGEN
+    );
+    expect(kruimelpad).toHaveTextContent(/^Home.*Toestemmingen.*Ingetrokken$/);
+    expect(kruimelpad).not.toHaveTextContent('IsolatieGroep Rotterdam');
   });
 
   it('explains the AVG rights with a mail link when the company already fetched data', async () => {

@@ -2,6 +2,36 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.9.0
+
+Additions for the Toestemmingen pages (existing clients can ignore them):
+
+- `Toestemming` and `ToestemmingInLijst` have `groep` (`ToestemmingGroep`: `actief` for the
+  statuses `actief` and `opgehaald`, `verlopen` for `verlopen` and `ingetrokken`) and
+  `onderwerp`.
+- `ToestemmingInLijst` has `gebruikTekst`: `Gebruikt` or `Nog niet gebruikt`.
+- `Toestemming` has `gebruik` (every fetch, newest first, with the sources of the shared sets)
+  and `geschiedenis` (`Uitgegeven`, `Ingetrokken`, `Verlopen`, oldest first).
+- `Toestemming.logboek` is deprecated in favour of those two; it is still delivered.
+- `ToestemmingenOverzicht` has `veelgesteldeVragen`, without `meer`, with or without consents.
+- The CSV of the overview has a last column `Gebruik`.
+
+Toestemmingen is its own item in the MijnOverheid menu (Part 5); the API's copy and cards follow:
+
+- `GET /wonen` no longer has the card `toestemmingen`. Which cards appear was always the API's
+  decision; clients show the cards they get.
+- The action type `beheer-gegevens` keeps its name (a contract value); its `tekst` is now
+  `Toestemmingen`, in `Woning` and in `Toestemming`.
+- The juridical text of a consent says `U kunt deze toestemming altijd intrekken onder
+Toestemmingen.`, and the 404 of a consent `Ga naar Toestemmingen.`
+
+The copy follows the GBO demo's consent pages:
+
+- `statusTekst` is `Actief` for both `actief` and `opgehaald` (was `Actief · nog niet
+opgehaald` and `Opgehaald · nog geldig`), in JSON and in the CSV's `Status` column. `status`
+  keeps its four values; whether data was fetched is in `gebruikTekst` and `gebruik`.
+- The action `trek-in` has the `tekst` `Toestemming intrekken` (was `Trek toestemming in`).
+
 ## 1.8.0
 
 - A new tag, `Testomgeving`, for operations that exist only in the acceptance environment

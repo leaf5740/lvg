@@ -25,6 +25,18 @@
   }
 }
 
+// The H1 with a status tag beside it (10b); the tag wraps below a long name.
+.kopregel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-300);
+  align-items: center;
+}
+
+.kopregel .kop {
+  margin: 0;
+}
+
 // Focus moves to the H1 after navigation, so a screen reader announces the page. The H1 is
 // not in the tab order, so it shows no focus outline, as in the designs.
 .kop:focus {

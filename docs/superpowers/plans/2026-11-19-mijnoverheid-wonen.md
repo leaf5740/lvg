@@ -1127,7 +1127,7 @@ ingetrokken` with the AVG box; back to the overview, the row now says `Ingetrokk
       proportions so tags and dates line up, as in the reference design. The AVG box heading
       stays in the text colour: LUX has no dark yellow with 4.5:1 on its background. The page
       tests wait for the H1 to take focus, which `PageTitle` does in an effect. `ToestemmingPage.test.tsx` (keeps the choices open after a refused request) failed in 3 of 6 full runs and passed in isolation (15/15): the page opens the choices in an effect after the alert renders, and the test now waits for the group (256/256 in 3 full runs after).
-- [ ] **Step 7:** After owner go-ahead, commit `feat: add Beheer gegevens: consent overview, detail and withdrawal`.
+- [x] **Step 7:** After owner go-ahead, commit `feat: add Beheer gegevens: consent overview, detail and withdrawal`.
 
 ### Task 30a: A sandbox per browser tab
 
@@ -1195,7 +1195,7 @@ on `feat/sandbox-per-sessie` from `acc`, and deployed to `acc` before the promot
       In one full walkthrough run Dakisolatie and the consent flow timed out on desktop while
       waiting for local Operaton; both passed in isolation (5/5) and in two further full runs
       (51/51), the contention recorded under Task 28.
-- [ ] **Step 7:** After owner go-ahead, commit `feat: a sandbox per browser tab, with Opnieuw beginnen`, push and open a pull request into `acc`.
+- [x] **Step 7:** After owner go-ahead, commit `feat: a sandbox per browser tab, with Opnieuw beginnen`, push and open a pull request into `acc`.
 
 ### Task 30b: Roof data for every property
 
@@ -1247,3 +1247,227 @@ insulation consents on the other two, where none could be given. Built on
       number and SBOM as the release section of the runbook describes (API 1.7.0 since Task 30a).
       The release was cut on `acc` first, on 2 December 2026, at the owner's request: 2026.12.0,
       with both SBOMs. The promotion to `main` is still to come.
+
+---
+
+## Part 5: Toestemmingen, one with the GBO demo
+
+Designed with the owner on 29 December 2026 (spec, "Part 5, 29 December 2026", sections 1, 3, 8b,
+8c and 10, "Stand-in frame", and "Contract additions for Part 5"; reference designs in
+`docs/designs/part-5/`). Toestemmingen leaves Wonen and becomes its own item in the side menu,
+and every screen about consent uses the words and the order of the GBO demo.
+
+Branch: `feat/toestemmingen` from an up-to-date `acc`, holding the design commit. One pull
+request for the whole part. No new dependencies are expected; if one turns out to be needed,
+stop and ask.
+
+Every task ends with all checks green: `npm run lint`, `npm run typecheck`, `npm test`,
+`npm run test:api`, `npm run lint:contract`, `npm run check-format`, `npm run build`,
+`npm run check-bundle`, `npm run test:e2e` (local Operaton running). The front-end tests take
+their fixtures from the contract's examples, so a changed example changes page tests in the same
+commit. Copy comes from the spec, not from this plan.
+
+### Task 32: Contract and API 1.9.0, additions only
+
+Nothing a page shows changes in this task.
+
+**Files:**
+
+- Modify: `api/openapi.yaml` (`ToestemmingInLijst`, `Toestemming`, `ToestemmingenOverzicht`, a
+  schema `ToestemmingGroep`; `logboek` `deprecated: true`; all examples of the four consent
+  operations; `info.version`, the `ApiVersion` header example and the contract example's
+  version to 1.9.0), `api/package.json` and both places in `api/package-lock.json`,
+  `api/CHANGELOG.md`
+- Modify: `api/src/resources/toestemmingen.js`, `api/src/mock/teksten.js`,
+  `api/src/mock/veelgesteldeVragen.js` (`TOESTEMMINGEN`, four questions, spec 10a), and
+  `api/src/resources/toestemmingen.test.js`
+- Modify: `src/api/schemas.ts`, `src/api/schemas.test.ts`
+
+**Interfaces:**
+
+- `groepVan(status)`: `actief` and `opgehaald` give `actief`; `verlopen` and `ingetrokken` give
+  `verlopen`.
+- `bronnenVan(setIds)`: the text after "ontvangen van". `woning-en-dak`, `huidige-isolatie` and
+  `advies-dakisolatie` come from `de Landelijke Voorziening Gebouwen`, `energiegegevens` from
+  `RVO`; each source once, joined with `en`.
+- `gebruikVan(record, naam)` and `geschiedenisVan(record, vandaag)`, next to `logboekVan`. The
+  rule when an expiry counts (not after an earlier withdrawal) is shared with `logboekVan`, not
+  copied.
+- The overview's `veelgesteldeVragen` is `{ vragen: TOESTEMMINGEN }`, without the helper in
+  `shared.js`: that adds a `meer` link, which the GBO demo does not have.
+
+- [x] **Step 1: Write failing API tests.** `groep`, `onderwerp` and `gebruikTekst` for the four
+      history consents; `gebruik` for 9003 (three sets: both sources) and `[]` for 9004;
+      `geschiedenis` for 9001 (`Uitgegeven`, `Ingetrokken`) and 9002 (`Uitgegeven`, `Verlopen`),
+      oldest first; withdrawing 9003 moves it to `groep: verlopen`; `veelgesteldeVragen` in
+      `drie-woningen` and in `geen-woning` (this test now compares the whole body with
+      `toEqual`); the CSV header ends in `;Gebruik` and each line in its text.
+- [x] **Step 2:** Run `npm run test:api`. Expected: FAIL.
+- [x] **Step 3:** Contract, handlers and examples (generated from the handlers, clock at
+      19 November 2026, as for 1.6.0), then the zod schemas.
+- [x] **Step 4:** All checks. In `e2e/beheer-gegevens.spec.ts` only the CSV header changes.
+- [x] **Step 5:** After owner go-ahead, commit `feat: API 1.9.0, groups, use and history of a consent`.
+
+Notes, 29 December 2026: two files outside the list changed with the task:
+`api/src/core/http.test.js` (expects `API-Version` 1.9.0) and
+`src/pages/BeheerGegevensPage.test.tsx` (its two hand-made overviews spread the contract's
+example, which now has the required `veelgesteldeVragen`; assertions unchanged).
+
+Notes, 29 December 2026: that an expiry is not logged after an earlier withdrawal is tested on
+`geschiedenisVan` with a hand-made record: the mock history is dated from today and given
+consents are kept for two days, so no request can show that case.
+
+### Task 33: Toestemmingen in the side menu
+
+**Files:**
+
+- Rename with `git mv`: `src/pages/BeheerGegevensPage.*` to `MijnToestemmingenPage.*` (the page
+  component too; `ToestemmingPage` is 8b and keeps its name), `src/features/beheer/` to
+  `src/features/toestemmingen/`, `e2e/beheer-gegevens.spec.ts` to `e2e/toestemmingen.spec.ts`
+- Modify: `src/pages/paginaKader.ts`, `src/routes.tsx`, `src/routes.test.tsx`,
+  `src/api/acties.ts` and its test, `src/pages/RouteFout.tsx`, `src/pages/NietGevondenPage.tsx`,
+  `src/pages/WoningPage.tsx`, the four consent management pages, and their tests
+- Modify: `src/frame/StandInFrame.tsx`, `.module.scss`, `.test.tsx`, `src/frame/kaderIconen.tsx`
+- Modify: `api/src/resources/wonen.js`, `woningen.js`, `toestemmingen.js` (the action's `tekst`,
+  the 404), `api/src/mock/teksten.js` (`WONEN_KAARTEN.toestemmingen` goes; the juridical text),
+  their tests, the examples in `api/openapi.yaml`, `api/CHANGELOG.md`
+- Modify: `e2e/frame.spec.ts`, `README.md`
+
+**Interfaces:**
+
+- `paginaKader.ts`: `BEHEER_PAD` becomes `TOESTEMMINGEN_PAD = '/nl/toestemmingen'`, `BEHEER`
+  becomes `TOESTEMMINGEN: Kruimel`, and `kruimelsBeheer` becomes `kruimelsToestemmingen`, which
+  starts with Home and Toestemmingen, without Wonen. The endings per page are in the spec's route
+  table: `Overzicht`; `[gedeeldMet]`; `[gedeeldMet] › Intrekken`; `Ingetrokken`.
+- `acties.ts`: the action type stays `beheer-gegevens`; only its route changes. `trek-in` builds
+  on the same constant.
+- `routes.tsx`: `/nl/wonen/beheer-gegevens` and `/nl/wonen/beheer-gegevens/*` have a loader that
+  sends the citizen to the same rest under `TOESTEMMINGEN_PAD` with React Router's `replace`.
+- `RouteFout` has Wonen fixed in its breadcrumb and back link. Under `TOESTEMMINGEN_PAD`
+  (`useLocation`) both become Toestemmingen. `NietGevondenPage` for a consent without `woningId`
+  likewise; with a `woningId` it stays under Wonen.
+- `StandInFrame`: a table of the live items (`Toestemmingen`, `Wonen`) and their paths, in place of
+  `item === 'Wonen'`; the active one follows from `useLocation().pathname`. `MENU`'s second group
+  becomes `['Lopende zaken', 'Toestemmingen']`. The frame keeps its own path constants, as today.
+- Icon `Toestemmingen` in `kaderIconen.tsx`:
+  `M4 4h16v16H4V4Zm2 2v12h12V6H6Zm4.6 10-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6Z`.
+- Below 768 px `.menu` is `display: none` today. It becomes one row with the two links; inert items
+  and groups without a link are hidden with CSS. One `nav`, rendered once: a second copy for
+  mobile would double every link for the tests and for a screen reader.
+
+- [x] **Step 1: Write failing tests.**
+  - Frame: Toestemmingen comes right after Lopende zaken and links to `/nl/toestemmingen`;
+    `aria-current` is on Toestemmingen at `/nl/toestemmingen` and at a consent below it, and on
+    Wonen at `/nl/wonen` and at 8b; exactly one item has it; no axe violations.
+  - Routes: each old address ends at its new one, with the `kenmerk` and `/intrekken` kept.
+  - Wonen: three cards, no `Uw toestemmingen`. API: `GET /wonen` has three cards.
+  - `RouteFout` and `NietGevondenPage`: breadcrumb and link per section.
+  - Walkthroughs, on both projects (desktop and `mobiel`): from Wonen through the side menu to the
+    overview and back to Wonen; `/nl/toestemmingen` in the list of pages no wider than the viewport.
+- [x] **Step 2:** Run the tests. Expected: FAIL.
+- [x] **Step 3:** Implement. `git grep -in "beheer.gegevens" -- src api e2e README.md` afterwards
+      shows only the action type, the redirect with its tests, and `api/CHANGELOG.md`'s history.
+- [x] **Step 4:** All checks; compare with `wonen-desktop.png` and the menus in
+      `toestemmingen-actief-desktop.png` and `toestemmingen-mobiel.png`.
+- [x] **Step 5:** After owner go-ahead, commit `feat: Toestemmingen as its own item in the side menu`.
+
+Notes, 29 December 2026: controller ruling, so that Step 3's grep shows only the action type,
+the redirect with its tests and `api/CHANGELOG.md`'s history: every name a resident reads changes
+from Beheer gegevens to the spec's names in this task, not only those in the file list. That
+covers the H1 `Mijn toestemmingen` and the document title, the breadcrumbs and back links of the
+route table, `Naar Toestemmingen ›` on the 404 and on 10b and 10d (Task 34 restructures those
+pages), the Woning entrance `Toestemmingen ›`, 8c's last line minimally (`U kunt deze toestemming
+altijd intrekken via Toestemmingen.`, Task 35 restructures 8c), the API's action `tekst`, the
+juridical sentence and the 404's `Ga naar Toestemmingen.`, and `README.md`.
+
+Notes, 29 December 2026: files outside the list changed with the task: `src/api/schemas.ts` (a
+comment), `src/pages/WoningPage.module.scss` (the class `.beheer` became `.toestemmingen`), and
+`api/src/resources/aannemers.test.js` (the juridical sentence). 10d's breadcrumb has no company,
+as in the route table: `kruimelsToestemmingen(undefined, 'Ingetrokken')`. The redirect keeps the
+query as well as the rest of the path (`?tab=verlopen`).
+
+### Task 34: The overview, a consent, and withdrawing it
+
+**Files:**
+
+- Create in `src/features/toestemmingen/`: `ToestemmingenTabs`, `Gebruik`, `Geschiedenis`, each
+  with a `.module.scss`
+- Delete: `Logboek` (`GegevensChips` stays: 8b's `Gegevenssets` uses it)
+- Modify: `ToestemmingenLijst`, `src/components/StatusLabel.module.scss`,
+  `src/components/PageTitle.tsx` and its styles, `src/pages/MijnToestemmingenPage.tsx`,
+  `ToestemmingDetailPage.tsx`, `ToestemmingIntrekkenPage.tsx`, `ToestemmingIngetrokkenPage.tsx`,
+  their tests, `e2e/toestemmingen.spec.ts`
+- Modify: `STATUS_TEKSTEN` and the `tekst` of `trek-in` in the API, with tests, examples and
+  changelog
+
+**Interfaces:**
+
+- `ToestemmingenTabs({ open, aantallen })`: two links in a `nav` (spec, 10a).
+- `MijnToestemmingenPage` reads `tab` with `useSearchParams` and filters on the API's `groep`. It
+  never looks at `status` for this.
+- `PageTitle` gets an optional `bijTitel?: ReactNode`, beside the H1 and outside it, so the H1's
+  accessible name stays the company. Its effect runs on `titel` only, so switching tabs does not
+  move focus to the H1; keep that.
+- `Vragenkaart` from `paginaOnderdelen.tsx` shows the questions.
+
+- [x] **Step 1: Write failing tests** for sections 10a to 10d of the spec. Among them: the tab
+      counts add up to all consents; an unknown `tab` shows Actief; focus stays on the tab after
+      choosing it; a row's accessible name holds the company, the subject and `Geldig tot` with
+      the date; both empty texts; the status tag is not in the H1's name; `Terug naar overzicht`
+      leads to the tab of the consent's `groep`; no `trek-in`, no button; a withdrawn consent
+      with fetched data still shows the AVG box on 10b; the 409 on 10c still takes focus.
+- [x] **Step 2:** Run the tests. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Walkthroughs: three rows on Actief after giving a consent and two on Verlopen;
+      withdraw 9003 by keyboard, see the AVG box, and find the consent under Verlopen through
+      `Terug naar overzicht`; the download holds both groups from either tab; axe on both tabs.
+- [x] **Step 5:** All checks; compare with the `toestemmingen-*` and `toestemming-detail`,
+      `-intrekken`, `-ingetrokken` references at 1280 px and 375 px.
+- [x] **Step 6:** After owner go-ahead, commit `feat: Mijn toestemmingen after the GBO demo`.
+
+Notes, 29 December 2026: `statusTekst` of `actief` also became `Actief` (was `Actief · nog niet
+opgehaald`), as the spec's status table and contract additions say; the brief named only
+`opgehaald`. 10b's secondary button gets a white resting background through
+`--utrecht-button-secondary-action-background-color`, because LUX's transparent one is 4.35:1 on
+the grey page. `ContentCard` lost its now unused `bijTitel`. The overview route has a
+`shouldRevalidate` (`alleenAnderTabblad`), so switching tabs does not fetch the overview again.
+
+### Task 35: The consent screen and its confirmation (8b, 8c)
+
+**Files:**
+
+- Modify: `src/pages/ToestemmingPage.tsx` and `.module.scss`, `ToestemmingGegevenPage.tsx`,
+  `DakisolatiePage.tsx` (the message after refusing), their tests, `e2e/toestemming.spec.ts`,
+  and `geefToestemming` in `e2e/toestemmingen.spec.ts`
+
+**Interfaces:**
+
+- `Geldig tot` in the block at the top is the `verlooptOp` of the `termijnen` entry that matches
+  the chosen duration. The page looks it up; it calculates no date.
+- The counter counts a set when it is `verplicht` or in `gekozen`.
+- The hint stays after the checkbox in the DOM; only its place on desktop changes.
+- Unchanged: the three steps, `TermijnKeuze`, `JuridischeTekst`, what is posted, the 400.
+
+- [x] **Step 1: Write failing tests:** title, breadcrumb and labels of both pages; choosing 30 days
+      changes `Geldig tot`; ticking a set changes the counter from `3 van 4` to `4 van 4`; the
+      button waits for the confirmation; 8c links to `/nl/toestemmingen`; the message after
+      `Weiger`.
+- [x] **Step 2:** Run the tests. Expected: FAIL.
+- [x] **Step 3:** Implement, and update the walkthroughs.
+- [x] **Step 4:** All checks; compare with the three `toestemming-ge*` references at 1280 px and
+      375 px.
+- [x] **Step 5:** After owner go-ahead, commit `feat: the consent screen after the GBO demo`.
+
+Notes, 29 December 2026: the counter is a polite live region (`role="status"`): it changes
+only when the resident ticks a set, and is read after the checkbox's own state. Without the action
+`beheer-gegevens`, 8c's lead sentence keeps `Toestemmingen` as plain text. 8c's button is full
+width below 768 px only, as the spec says (Part 4 had it full width at every width).
+
+### Task 36: Ship Part 5
+
+- [ ] **Step 1:** Push and open a pull request into `acc`. On the preview, the owner walks Wonen →
+      Dakisolatie → toestemming → Toestemmingen → intrekken → Verlopen beside the GBO demo, on
+      desktop and at 375 px, and once by keyboard only.
+- [x] **Step 2:** Record the part in `docs/runbook.md` and update `CLAUDE.md`, "Current work".
+- [ ] **Step 3:** The release and the promotion to `main` follow Task 31, Step 3: `main` is still at
+      2026.11.0 and has no consent pages yet.
