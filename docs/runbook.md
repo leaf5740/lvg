@@ -352,9 +352,10 @@ tot`, and 8b restyled after wireframe 2b when the first build followed only the 
   counts a run that could not finish as clean (#70), and takes a list of accepted advisories
   (#69).
 - **Release 2026.12.1 cut on `acc` (29 December 2026):** Part 5 and the follow-ups, API 1.10.0,
-  at the owner's request; the promotion to `main` follows it, taking 2026.12.0 with it.
-- **Built:** Parts 1b to 5 (Tasks 11 to 35), on `acc`; `main` has Parts 1b to 2b until the
-  promotion.
+  at the owner's request (#78).
+- **Promoted to `main` (29 December 2026):** #80 took 2026.12.0 and 2026.12.1 to the stable
+  release, which serves 2026.12.1 with API 1.10.0. The feedback button stays on `acc` only.
+- **Built:** Parts 1b to 5 (Tasks 11 to 35), on `acc` and `main`.
 
 ### Iteration 1 — started 19 November 2026
 

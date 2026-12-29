@@ -1243,10 +1243,10 @@ insulation consents on the other two, where none could be given. Built on
       (filed on 1 December 2026).
       Done on 1 December 2026: the runbook's iteration log records Part 4 and Task 30a; #37 has
       a comment with what Part 4 aligned and three LUX findings for the port.
-- [ ] **Step 3:** After the merge, promote `acc` to `main` when the owner says so, with a release
+- [x] **Step 3:** After the merge, promote `acc` to `main` when the owner says so, with a release
       number and SBOM as the release section of the runbook describes (API 1.7.0 since Task 30a).
       The release was cut on `acc` first, on 2 December 2026, at the owner's request: 2026.12.0,
-      with both SBOMs. The promotion to `main` is still to come.
+      with both SBOMs. It reached `main` together with 2026.12.1 on 29 December 2026 (#80).
 
 ---
 
@@ -1469,11 +1469,11 @@ width below 768 px only, as the spec says (Part 4 had it full width at every wid
       Dakisolatie → toestemming → Toestemmingen → intrekken → Verlopen beside the GBO demo, on
       desktop and at 375 px, and once by keyboard only.
 - [x] **Step 2:** Record the part in `docs/runbook.md` and update `CLAUDE.md`, "Current work".
-- [ ] **Step 3:** The release and the promotion to `main` follow Task 31, Step 3: `main` is still at
+- [x] **Step 3:** The release and the promotion to `main` follow Task 31, Step 3: `main` is still at
       2026.11.0 and has no consent pages yet.
       Release 2026.12.1 was cut on `acc` on 29 December 2026, at the owner's request: Part 5,
-      the follow-ups below and #77, API 1.10.0, with both SBOMs. The promotion to `main` follows
-      it and also takes 2026.12.0 there.
+      the follow-ups below and #77, API 1.10.0, with both SBOMs (#78). Promoted to `main` the
+      same day (#80), taking 2026.12.0 with it.
 
 Notes, 29 December 2026: the owner approved the walkthrough of #72 (Step 1).
 

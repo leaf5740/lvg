@@ -13,9 +13,9 @@ to `acc.lvg.open-regels.nl`, `main` (the "stable release", never "production") t
 
 ## Current work
 
-Iteration 2 of the MijnOverheid Wonen redesign is built: Parts 0 to 5, Tasks 30a and 30b, and
-the follow-ups of #40 and #45 are on `acc` as release 2026.12.1 (API 1.10.0). What is left is its
-promotion to `main` (plan, Task 31, Step 3, and Task 36, Step 3). Feedback from the test band (acc only) has its own pair: `docs/superpowers/specs/2026-12-05-feedback-design.md`
+Iteration 2 of the MijnOverheid Wonen redesign is done: Parts 0 to 5, Tasks 30a and 30b, and
+the follow-ups of #40 and #45 are on `acc` and `main` as release 2026.12.1 (API 1.10.0), promoted
+on 29 December 2026. The next work comes from the open issues or a new iteration. Feedback from the test band (acc only) has its own pair: `docs/superpowers/specs/2026-12-05-feedback-design.md`
 and `docs/superpowers/plans/2026-12-05-feedback.md`.
 Three documents govern the work; read all three before changing anything:
 
