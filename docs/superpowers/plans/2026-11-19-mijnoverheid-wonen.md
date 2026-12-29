@@ -1465,9 +1465,24 @@ width below 768 px only, as the spec says (Part 4 had it full width at every wid
 
 ### Task 36: Ship Part 5
 
-- [ ] **Step 1:** Push and open a pull request into `acc`. On the preview, the owner walks Wonen →
+- [x] **Step 1:** Push and open a pull request into `acc`. On the preview, the owner walks Wonen →
       Dakisolatie → toestemming → Toestemmingen → intrekken → Verlopen beside the GBO demo, on
       desktop and at 375 px, and once by keyboard only.
 - [x] **Step 2:** Record the part in `docs/runbook.md` and update `CLAUDE.md`, "Current work".
 - [ ] **Step 3:** The release and the promotion to `main` follow Task 31, Step 3: `main` is still at
       2026.11.0 and has no consent pages yet.
+
+Notes, 29 December 2026: the owner approved the walkthrough of #72 (Step 1).
+
+### Follow-ups from the Part 1b and Part 2 reviews (#40, #45)
+
+Agreed with the owner on 29 December 2026, after #72; API 1.10.0, on `feat/review-followups`.
+
+- [x] **#45, an expired energy label:** the API adds `geldigheidTekst` and `geldigheidMelding` when
+      `geldigheid` is `verlopen`, in RVO's wording; the Energielabel page shows the tag beside the
+      date and a warning `Melding` at the top of the card (spec, section 6). Tested on the API
+      (also against the new example `energielabelVerlopen`) and on the page, with axe.
+- [x] **#40, language negotiation:** the most specific `Accept-Language` range decides (RFC 4647),
+      so `nl-BE;q=0, nl` accepts Dutch; `nl-NL;q=0, *` still refuses it.
+- [x] **#40, the development host:** the Vite plugin passes `devHost: true`; only then does the
+      API fall back to the local Operaton engine. Passing `env` alone no longer does.

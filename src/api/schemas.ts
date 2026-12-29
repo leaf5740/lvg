@@ -201,6 +201,9 @@ export const Energielabel = z.object({
   opnamedatum: datum,
   geldigTot: datum,
   geldigheid: z.enum(['geldig', 'verlopen']),
+  // From API 1.10.0, only for an expired label: the API's words, so the page derives nothing.
+  geldigheidTekst: z.string().optional(),
+  geldigheidMelding: z.object({ titel: z.string(), tekst: z.string() }).optional(),
   labelDocument: Link.optional(),
   opnamegegevens: Link.optional(),
   isde: LinkMetUitleg.optional(),

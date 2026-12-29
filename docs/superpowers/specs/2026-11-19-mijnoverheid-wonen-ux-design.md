@@ -510,6 +510,17 @@ energielabel [C]`, the download `Energielabel [klasse] [postcode] [huisnummer] (
 van uw [woning|gebouw] bepaald)`, download `Opnamegegevens (pdf)`.
   - Data list: Registratiedatum, Opnamedatum, Geldig tot, ISDE-gegevens (the external link
     `Bekijk uw ISDE-gegevens` and an info button with the API's `isde.uitleg`).
+  - **An expired label (#45, API 1.10.0).** A label is valid for 10 years, up to and including
+    its `Geldig tot` date (RVO, "Energielabel woningen"). The API decides `geldigheid`; the page
+    compares no dates. When it is `verlopen`, the API adds `geldigheidTekst` and
+    `geldigheidMelding`, in RVO's wording ("niet meer geldig", not "verlopen"), and the page shows:
+    - beside the `Geldig tot` date, the tag `Niet meer geldig` (`StatusLabel`, grey, as an
+      expired consent), so the meaning is in words, not in colour alone;
+    - at the top of the main card, a `Melding` (`warning`) with the bold line `Dit energielabel
+is niet meer geldig.` and `Verkoopt of verhuurt u uw woning? Dan heeft u een nieuw
+energielabel nodig. Een EP-adviseur maakt het nieuwe label voor u.`
+      No fine is mentioned: the page is for looking, and the text already says when a new label
+      is needed.
   - Info box (`Melding`, `info`): `In dit overzicht ziet u voor welke verduurzamingsmaatregelen in uw woning in het
 verleden de Investeringssubsidie duurzame energie en energiebesparing (ISDE) is verleend.
 Het gaat om afgeronde subsidieaanvragen. Deze informatie is alleen bedoeld om u te

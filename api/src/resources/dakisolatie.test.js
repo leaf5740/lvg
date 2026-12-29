@@ -226,10 +226,28 @@ describe('GET /woningen/{id}/dakisolatie', () => {
     const fetch = operaton({ aanbevolen: 6 });
     vi.stubGlobal('fetch', fetch);
 
-    const response = await handle({ method: 'GET', path: PATH, headers: {}, env: {} });
+    const response = await handle({
+      method: 'GET',
+      path: PATH,
+      headers: {},
+      env: {},
+      devHost: true,
+    });
 
     expect(response.body.advies.status).toBe('berekend');
     expect(fetch.mock.calls[0][0]).toMatch(/^http:\/\/localhost:8081\/engine-rest\//);
+  });
+
+  it('gives a host that passes settings, but is no development host, no local default (#40)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubEnv('OPERATON_BASE_URL', '');
+    const fetch = operaton({ aanbevolen: 6 });
+    vi.stubGlobal('fetch', fetch);
+
+    const response = await handle({ method: 'GET', path: PATH, headers: {}, env: {} });
+
+    expect(response.body.advies.status).not.toBe('berekend');
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('keeps the roof and explains what to do when Operaton fails', async () => {

@@ -25,6 +25,17 @@ export const ISDE = {
     'ISDE is een subsidie voor isolatie, warmtepompen en zonneboilers. Hier ziet u welke ISDE-subsidie u eerder voor deze woning hebt gekregen.',
 };
 
+// An energy label that is no longer valid (spec, section 6; #45), in RVO's wording: "niet meer
+// geldig", and a new label when the home is sold or let (RVO, "Energielabel woningen").
+export const LABEL_VERLOPEN = {
+  tekst: 'Niet meer geldig',
+  melding: {
+    titel: 'Dit energielabel is niet meer geldig.',
+    tekst:
+      'Verkoopt of verhuurt u uw woning? Dan heeft u een nieuw energielabel nodig. Een EP-adviseur maakt het nieuwe label voor u.',
+  },
+};
+
 // Kadaster products that cost money; the link leads to the Kadaster's website.
 export const KADASTER_PRODUCTEN = [
   'Beperkte rechten',

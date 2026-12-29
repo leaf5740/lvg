@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../test/axe';
-import { contractExample } from '../test/contractExamples';
+import { contractExample, contractExamples } from '../test/contractExamples';
 import { renderPagina, verbodenFetch } from '../test/render';
 import { EnergielabelPage } from './EnergielabelPage';
 
@@ -82,5 +82,47 @@ describe('EnergielabelPage', () => {
     await screen.findByRole('heading', { level: 1 });
 
     await expectNoAxeViolations(document.body);
+  });
+
+  describe('an expired label (#45)', () => {
+    const verlopen = () => contractExamples('getEnergielabel', 200).energielabelVerlopen;
+
+    it("says the API's words beside the date, so it does not rest on colour", async () => {
+      toon(verlopen());
+
+      await screen.findByRole('heading', { level: 1 });
+      const lijst = document.querySelector('dl')!;
+      expect(lijst).toHaveTextContent('Geldig tot6 december 2030Niet meer geldig');
+    });
+
+    it('shows what the label means and what the owner can do, above the data', async () => {
+      toon(verlopen());
+
+      const titel = await screen.findByText('Dit energielabel is niet meer geldig.');
+      expect(
+        screen.getByText(
+          'Verkoopt of verhuurt u uw woning? Dan heeft u een nieuw energielabel nodig. Een EP-adviseur maakt het nieuwe label voor u.'
+        )
+      ).toBeInTheDocument();
+      expect(
+        titel.compareDocumentPosition(document.querySelector('dl')!) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('shows neither for a valid label', async () => {
+      toon();
+
+      await screen.findByRole('heading', { level: 1 });
+      expect(screen.queryByText('Niet meer geldig')).not.toBeInTheDocument();
+      expect(screen.queryByText('Dit energielabel is niet meer geldig.')).not.toBeInTheDocument();
+    });
+
+    it('has no axe violations', async () => {
+      toon(verlopen());
+      await screen.findByRole('heading', { level: 1 });
+
+      await expectNoAxeViolations(document.body);
+    });
   });
 });

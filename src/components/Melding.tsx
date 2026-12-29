@@ -1,13 +1,14 @@
 // An alert box with LUX's look: the same Utrecht/LUX alert classes as LuxAlert, our own icon.
 // LuxAlert itself cannot be used: its icon (LuxIcon) renders a <style> element, which the
-// strict CSP blocks (plan Task 22). An error is announced; an info or ok box is not. An ok box
-// confirms or recommends, with a check mark instead of the "i".
+// strict CSP blocks (plan Task 22). An error is announced; an info, warning or ok box is not.
+// An ok box confirms or recommends, with a check mark instead of the "i"; a warning says that
+// something needs the citizen's attention, such as an expired energy label.
 import type { ReactNode } from 'react';
 
 import { Info, Vinkje } from './icons';
 import styles from './Melding.module.scss';
 
-type Props = { type: 'info' | 'ok' | 'error'; children: ReactNode };
+type Props = { type: 'info' | 'ok' | 'warning' | 'error'; children: ReactNode };
 
 export function Melding({ type, children }: Props) {
   const Icoon = type === 'ok' ? Vinkje : Info;
