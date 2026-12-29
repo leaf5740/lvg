@@ -11,11 +11,17 @@ import { csv, json, ProblemError } from '../core/http.js';
 import {
   AL_INGETROKKEN,
   DATUM_LABELS,
+  GEBRUIK_TEKSTEN,
+  gebruikRegel,
+  GESCHIEDENIS_TEKSTEN,
   LOG_TEKSTEN,
+  ONDERWERP,
   opgehaaldUitleg,
   privacyContact,
+  SET_BRONNEN,
   STATUS_TEKSTEN,
 } from '../mock/teksten.js';
+import { TOESTEMMINGEN } from '../mock/veelgesteldeVragen.js';
 import * as registers from '../sources/registers.js';
 import { DOEL, GEGEVENSSETS, TERMIJNEN } from './aannemers.js';
 import {
@@ -125,28 +131,58 @@ export function statusVan(record, vandaagDatum) {
   return 'actief';
 }
 
+/** The tab a consent belongs under: still running, or over. */
+const groepVan = (status) =>
+  status === 'actief' || status === 'opgehaald' ? 'actief' : 'verlopen';
+
 function datumBijStatus(record, status) {
   const waarde = status === 'ingetrokken' ? datumVan(record.ingetrokkenOp) : record.geldigTot;
   return { label: DATUM_LABELS[status], waarde };
 }
 
-// What happened, newest first (FR-31). An expiry is logged at the end of its last valid day,
-// unless the consent was withdrawn before that.
+// An expiry is logged at the end of its last valid day, unless the consent was withdrawn on or
+// before that day.
+function verloopmomentVan(record, vandaagDatum) {
+  const verlopen = record.geldigTot < vandaagDatum;
+  const eerderIngetrokken =
+    record.ingetrokkenOp && datumVan(record.ingetrokkenOp) <= record.geldigTot;
+  return verlopen && !eerderIngetrokken ? momentOp(record.geldigTot, '23:59') : undefined;
+}
+
+// What happened, newest first (FR-31).
 function logboekVan(record, naam, vandaagDatum) {
   const regels = [
     { moment: record.gegevenOp, tekst: LOG_TEKSTEN.gegeven },
     ...record.opgehaald.map((moment) => ({ moment, tekst: LOG_TEKSTEN.opgehaald(naam) })),
   ];
-  const verlopen = record.geldigTot < vandaagDatum;
-  const eerderIngetrokken =
-    record.ingetrokkenOp && datumVan(record.ingetrokkenOp) <= record.geldigTot;
-  if (verlopen && !eerderIngetrokken) {
-    regels.push({ moment: momentOp(record.geldigTot, '23:59'), tekst: LOG_TEKSTEN.verlopen });
-  }
+  const verloopmoment = verloopmomentVan(record, vandaagDatum);
+  if (verloopmoment) regels.push({ moment: verloopmoment, tekst: LOG_TEKSTEN.verlopen });
   if (record.ingetrokkenOp) {
     regels.push({ moment: record.ingetrokkenOp, tekst: LOG_TEKSTEN.ingetrokken });
   }
   return regels.sort((a, b) => opMoment(a.moment, b.moment));
+}
+
+// The sources of the shared sets, each once: "A", or "A en B".
+const bronnenVan = (setIds) => [...new Set(setIds.map((id) => SET_BRONNEN[id]))].join(' en ');
+
+/** Every time the company fetched data, newest first. */
+export function gebruikVan(record, naam) {
+  const tekst = gebruikRegel(naam, bronnenVan(record.gegevenssets));
+  return record.opgehaald.toSorted(opMoment).map((moment) => ({ moment, tekst }));
+}
+
+/** What happened to the consent itself, oldest first. */
+export function geschiedenisVan(record, vandaagDatum) {
+  const regels = [{ moment: record.gegevenOp, tekst: GESCHIEDENIS_TEKSTEN.uitgegeven }];
+  if (record.ingetrokkenOp) {
+    regels.push({ moment: record.ingetrokkenOp, tekst: GESCHIEDENIS_TEKSTEN.ingetrokken });
+  }
+  const verloopmoment = verloopmomentVan(record, vandaagDatum);
+  if (verloopmoment) {
+    regels.push({ moment: verloopmoment, tekst: GESCHIEDENIS_TEKSTEN.verlopen });
+  }
+  return regels.sort((a, b) => opMoment(b.moment, a.moment));
 }
 
 async function naamVan(aannemerId) {
@@ -181,6 +217,10 @@ async function toestemmingVan(record, scenario) {
     gegevenOp: record.gegevenOp,
     ...(record.ingetrokkenOp ? { ingetrokkenOp: record.ingetrokkenOp } : {}),
     logboek: logboekVan(record, naam, vandaagDatum),
+    groep: groepVan(status),
+    onderwerp: ONDERWERP,
+    gebruik: gebruikVan(record, naam),
+    geschiedenis: geschiedenisVan(record, vandaagDatum),
     ...(laatsteOphaling
       ? {
           opgehaaldeGegevens: {
@@ -300,6 +340,7 @@ const CSV_KOP = [
   'Gegeven op',
   'Geldig tot',
   'Ingetrokken op',
+  'Gebruik',
 ];
 
 export async function listToestemmingen(request) {
@@ -324,6 +365,10 @@ export async function listToestemmingen(request) {
           status,
           statusTekst: STATUS_TEKSTEN[status],
           datum: datumBijStatus(record, status),
+          groep: groepVan(status),
+          onderwerp: ONDERWERP,
+          gebruikTekst:
+            record.opgehaald.length > 0 ? GEBRUIK_TEKSTEN.gebruikt : GEBRUIK_TEKSTEN.ongebruikt,
         },
       };
     })
@@ -340,6 +385,7 @@ export async function listToestemmingen(request) {
         datumVan(record.gegevenOp),
         record.geldigTot,
         record.ingetrokkenOp ? datumVan(record.ingetrokkenOp) : '',
+        item.gebruikTekst,
       ]
         .map(csvVeld)
         .join(';')
@@ -357,6 +403,7 @@ export async function listToestemmingen(request) {
       lijst.length > 0
         ? [{ type: 'download-overzicht', href: OVERZICHT_HREF, tekst: 'Download overzicht (CSV)' }]
         : [],
+    veelgesteldeVragen: { vragen: TOESTEMMINGEN },
   });
 }
 

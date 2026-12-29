@@ -108,3 +108,27 @@ export const DAKISOLATIE = [
       'Nee. Het advies is alleen ter informatie. U kiest zelf of en met welke aannemer u verder gaat.',
   },
 ];
+
+// The GBO demo's four questions, word for word (spec, section 10a).
+export const TOESTEMMINGEN = [
+  {
+    vraag: 'Wat is een toestemming?',
+    antwoord:
+      'Een toestemming geeft een organisatie het recht om bij een overheidsbron gegevens over u op te halen, zonder dat u die zelf hoeft op te sturen. U geeft per onderwerp aan welke gegevens gedeeld mogen worden en hoe lang.',
+  },
+  {
+    vraag: 'Hoe trek ik een toestemming in?',
+    antwoord:
+      'Klik op de toestemming in het overzicht en kies "Toestemming intrekken". De organisatie kan vanaf dat moment uw gegevens niet meer ophalen.',
+  },
+  {
+    vraag: 'Welke organisaties kunnen mij om toestemming vragen?',
+    antwoord:
+      'Alleen organisaties die zijn aangesloten op de Gemeenschappelijke Bronontsluiting (GBO) en die voldoen aan de voorwaarden van uw sector.',
+  },
+  {
+    vraag: 'Ik heb een vraag over een toestemming.',
+    antwoord:
+      'Neem contact op met de helpdesk van MijnOverheid. Klik op "Contact" onderaan deze pagina.',
+  },
+];

@@ -120,7 +120,9 @@ test('downloads the overview as toestemmingen.csv', async ({ page }) => {
   expect(download.suggestedFilename()).toBe('toestemmingen.csv');
   const tekst = (await readFile(await download.path(), 'utf8')).replace(BOM, '');
   const regels = tekst.trim().split(/\r?\n/);
-  expect(regels[0]).toBe('Kenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op');
+  expect(regels[0]).toBe(
+    'Kenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op;Gebruik'
+  );
   expect(regels).toHaveLength(6);
   expect(regels[1]!.split(';')[0]).toBe(kenmerk);
 });

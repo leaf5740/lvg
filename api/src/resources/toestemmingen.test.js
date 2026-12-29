@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectValidResponse } from '../../test/contract.js';
 import { withoutRoofData } from '../../test/roofData.js';
 import { handle } from '../core/router.js';
-import { csvVeld, resetToestemmingenForTests } from './toestemmingen.js';
+import { TOESTEMMINGEN } from '../mock/veelgesteldeVragen.js';
+import {
+  csvVeld,
+  gebruikVan,
+  geschiedenisVan,
+  resetToestemmingenForTests,
+} from './toestemmingen.js';
 
 const VERPLICHT = ['woning-en-dak', 'huidige-isolatie'];
 
@@ -204,6 +210,9 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
         status: 'actief',
         statusTekst: 'Actief · nog niet opgehaald',
         datum: { label: 'Geldig tot', waarde: '2026-12-13' },
+        groep: 'actief',
+        onderwerp: 'Gegevens over uw woning (LVG)',
+        gebruikTekst: 'Nog niet gebruikt',
       });
       expect(response.body.toestemmingen.map((t) => t.statusTekst)).toEqual([
         'Actief · nog niet opgehaald',
@@ -211,6 +220,7 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
         'Ingetrokken',
         'Verlopen',
       ]);
+      expect(response.body.veelgesteldeVragen).toEqual({ vragen: TOESTEMMINGEN });
       expect(response.body.acties).toEqual([
         {
           type: 'download-overzicht',
@@ -218,6 +228,35 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
           tekst: 'Download overzicht (CSV)',
         },
       ]);
+    });
+
+    it.each(['een-woning', 'drie-woningen'])(
+      'gives the group, subject and use of each history consent (%s)',
+      async (scenario) => {
+        const response = await lijst(met(scenario));
+
+        expect(
+          response.body.toestemmingen.map((t) => [t.status, t.groep, t.gebruikTekst, t.onderwerp])
+        ).toEqual([
+          ['actief', 'actief', 'Nog niet gebruikt', 'Gegevens over uw woning (LVG)'],
+          ['opgehaald', 'actief', 'Gebruikt', 'Gegevens over uw woning (LVG)'],
+          ['ingetrokken', 'verlopen', 'Nog niet gebruikt', 'Gegevens over uw woning (LVG)'],
+          ['verlopen', 'verlopen', 'Gebruikt', 'Gegevens over uw woning (LVG)'],
+        ]);
+        expect(response.body.veelgesteldeVragen).toEqual({ vragen: TOESTEMMINGEN });
+      }
+    );
+
+    it('has the four questions of the spec, without a link to more', async () => {
+      const { veelgesteldeVragen } = (await lijst()).body;
+
+      expect(veelgesteldeVragen.vragen.map((v) => v.vraag)).toEqual([
+        'Wat is een toestemming?',
+        'Hoe trek ik een toestemming in?',
+        'Welke organisaties kunnen mij om toestemming vragen?',
+        'Ik heb een vraag over een toestemming.',
+      ]);
+      expect(veelgesteldeVragen).not.toHaveProperty('meer');
     });
 
     it('puts a consent given in this instance first, as active', async () => {
@@ -235,7 +274,11 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
       const leeg = await lijst(met('geen-woning'));
 
       expectValidResponse('listToestemmingen', leeg);
-      expect(leeg.body).toEqual({ toestemmingen: [], acties: [] });
+      expect(leeg.body).toEqual({
+        toestemmingen: [],
+        acties: [],
+        veelgesteldeVragen: { vragen: TOESTEMMINGEN },
+      });
     });
 
     it('gives the overview as CSV for Accept: text/csv', async () => {
@@ -250,14 +293,16 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
       expect(response.body.startsWith('﻿')).toBe(true);
       const regels = response.body.slice(1).trimEnd().split('\r\n');
       expect(regels[0]).toBe(
-        'Kenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op'
+        'Kenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op;Gebruik'
       );
       expect(regels).toHaveLength(5);
       expect(regels[1]).toBe(
-        'TS-2026-1129-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-29;2026-12-13;'
+        'TS-2026-1129-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-29;2026-12-13;;Nog niet gebruikt'
       );
+      expect(regels[2]).toMatch(/^TS-2026-1126-9003;.*;Gebruikt$/);
+      expect(regels[4]).toMatch(/^TS-2026-1022-9002;.*;Gebruikt$/);
       expect(regels[3]).toMatch(
-        /^TS-2026-1106-9001;DakTotaal B\.V\.;.*;Ingetrokken;2026-11-06;2026-12-06;2026-11-11$/
+        /^TS-2026-1106-9001;DakTotaal B\.V\.;.*;Ingetrokken;2026-11-06;2026-12-06;2026-11-11;Nog niet gebruikt$/
       );
     });
 
@@ -330,6 +375,53 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
       }
     );
 
+    it('gives the group, subject and use of a consent, with the sources of its sets', async () => {
+      const t = (await bekijk('TS-2026-1126-9003', met('een-woning'))).body;
+
+      expect(t.groep).toBe('actief');
+      expect(t.onderwerp).toBe('Gegevens over uw woning (LVG)');
+      expect(t.gebruik).toEqual([
+        {
+          moment: '2026-11-26T10:14:00+01:00',
+          tekst:
+            'IsolatieGroep Rotterdam heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen en RVO.',
+        },
+      ]);
+    });
+
+    it('gives no use for a consent nothing was fetched with', async () => {
+      const t = (await bekijk('TS-2026-1129-9004', met('een-woning'))).body;
+
+      expect(t.gebruik).toEqual([]);
+      expect(t.geschiedenis).toEqual([
+        { moment: '2026-11-29T09:12:00+01:00', tekst: 'Uitgegeven' },
+      ]);
+    });
+
+    it.each([
+      [
+        'TS-2026-1106-9001',
+        'verlopen',
+        [
+          { moment: '2026-11-06T11:05:00+01:00', tekst: 'Uitgegeven' },
+          { moment: '2026-11-11T08:40:00+01:00', tekst: 'Ingetrokken' },
+        ],
+      ],
+      [
+        'TS-2026-1022-9002',
+        'verlopen',
+        [
+          { moment: '2026-10-22T15:30:00+02:00', tekst: 'Uitgegeven' },
+          { moment: '2026-11-21T23:59:00+01:00', tekst: 'Verlopen' },
+        ],
+      ],
+    ])('gives the history of %s oldest first, in group %s', async (kenmerk, groep, regels) => {
+      const t = (await bekijk(kenmerk, met('een-woning'))).body;
+
+      expect(t.groep).toBe(groep);
+      expect(t.geschiedenis).toEqual(regels);
+    });
+
     it('logs the expiry and the withdrawal of the history consents', async () => {
       const verlopen = (await bekijk('TS-2026-1022-9002', met('een-woning'))).body;
       const ingetrokken = (await bekijk('TS-2026-1106-9001', met('een-woning'))).body;
@@ -362,6 +454,12 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
         tekst: 'Toestemming ingetrokken',
       });
       expect(response.body.acties.some((a) => a.type === 'trek-in')).toBe(false);
+      expect(response.body.groep).toBe('verlopen');
+      expect(response.body.geschiedenis).toEqual([
+        { moment: '2026-11-26T10:12:00+01:00', tekst: 'Uitgegeven' },
+        { moment: '2026-12-01T13:00:00+01:00', tekst: 'Ingetrokken' },
+      ]);
+      expect((await lijst()).body.toestemmingen[1].groep).toBe('verlopen');
     });
 
     it('keeps the withdrawal for later requests in the same scenario only', async () => {
@@ -408,6 +506,38 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
       expect(response.status).toBe(404);
       expectValidResponse('createIntrekking', response);
     });
+  });
+});
+
+describe('use and history of a consent record (API 1.9.0)', () => {
+  const record = (extra = {}) => ({
+    gegevenOp: '2026-11-01T10:00:00+01:00',
+    geldigTot: '2026-11-15',
+    gegevenssets: VERPLICHT,
+    opgehaald: [],
+    ...extra,
+  });
+
+  it('logs no expiry after a withdrawal on or before the last valid day', () => {
+    const ingetrokken = record({ ingetrokkenOp: '2026-11-15T09:00:00+01:00' });
+
+    expect(geschiedenisVan(ingetrokken, '2026-12-01').map((r) => r.tekst)).toEqual([
+      'Uitgegeven',
+      'Ingetrokken',
+    ]);
+  });
+
+  it('lists every fetch newest first, naming only the sources of the shared sets', () => {
+    const tweemaal = record({
+      opgehaald: ['2026-11-02T09:00:00+01:00', '2026-11-03T09:00:00+01:00'],
+    });
+
+    expect(gebruikVan(tweemaal, 'DakTotaal B.V.')).toEqual(
+      ['2026-11-03T09:00:00+01:00', '2026-11-02T09:00:00+01:00'].map((moment) => ({
+        moment,
+        tekst: 'DakTotaal B.V. heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen.',
+      }))
+    );
   });
 });
 

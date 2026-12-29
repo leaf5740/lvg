@@ -1127,7 +1127,7 @@ ingetrokken` with the AVG box; back to the overview, the row now says `Ingetrokk
       proportions so tags and dates line up, as in the reference design. The AVG box heading
       stays in the text colour: LUX has no dark yellow with 4.5:1 on its background. The page
       tests wait for the H1 to take focus, which `PageTitle` does in an effect. `ToestemmingPage.test.tsx` (keeps the choices open after a refused request) failed in 3 of 6 full runs and passed in isolation (15/15): the page opens the choices in an effect after the alert renders, and the test now waits for the group (256/256 in 3 full runs after).
-- [ ] **Step 7:** After owner go-ahead, commit `feat: add Beheer gegevens: consent overview, detail and withdrawal`.
+- [x] **Step 7:** After owner go-ahead, commit `feat: add Beheer gegevens: consent overview, detail and withdrawal`.
 
 ### Task 30a: A sandbox per browser tab
 
@@ -1195,7 +1195,7 @@ on `feat/sandbox-per-sessie` from `acc`, and deployed to `acc` before the promot
       In one full walkthrough run Dakisolatie and the consent flow timed out on desktop while
       waiting for local Operaton; both passed in isolation (5/5) and in two further full runs
       (51/51), the contention recorded under Task 28.
-- [ ] **Step 7:** After owner go-ahead, commit `feat: a sandbox per browser tab, with Opnieuw beginnen`, push and open a pull request into `acc`.
+- [x] **Step 7:** After owner go-ahead, commit `feat: a sandbox per browser tab, with Opnieuw beginnen`, push and open a pull request into `acc`.
 
 ### Task 30b: Roof data for every property
 
@@ -1296,17 +1296,26 @@ Nothing a page shows changes in this task.
 - The overview's `veelgesteldeVragen` is `{ vragen: TOESTEMMINGEN }`, without the helper in
   `shared.js`: that adds a `meer` link, which the GBO demo does not have.
 
-- [ ] **Step 1: Write failing API tests.** `groep`, `onderwerp` and `gebruikTekst` for the four
+- [x] **Step 1: Write failing API tests.** `groep`, `onderwerp` and `gebruikTekst` for the four
       history consents; `gebruik` for 9003 (three sets: both sources) and `[]` for 9004;
       `geschiedenis` for 9001 (`Uitgegeven`, `Ingetrokken`) and 9002 (`Uitgegeven`, `Verlopen`),
       oldest first; withdrawing 9003 moves it to `groep: verlopen`; `veelgesteldeVragen` in
       `drie-woningen` and in `geen-woning` (this test now compares the whole body with
       `toEqual`); the CSV header ends in `;Gebruik` and each line in its text.
-- [ ] **Step 2:** Run `npm run test:api`. Expected: FAIL.
-- [ ] **Step 3:** Contract, handlers and examples (generated from the handlers, clock at
+- [x] **Step 2:** Run `npm run test:api`. Expected: FAIL.
+- [x] **Step 3:** Contract, handlers and examples (generated from the handlers, clock at
       19 November 2026, as for 1.6.0), then the zod schemas.
-- [ ] **Step 4:** All checks. In `e2e/beheer-gegevens.spec.ts` only the CSV header changes.
+- [x] **Step 4:** All checks. In `e2e/beheer-gegevens.spec.ts` only the CSV header changes.
 - [ ] **Step 5:** After owner go-ahead, commit `feat: API 1.9.0, groups, use and history of a consent`.
+
+Notes, 29 December 2026: two files outside the list changed with the task:
+`api/src/core/http.test.js` (expects `API-Version` 1.9.0) and
+`src/pages/BeheerGegevensPage.test.tsx` (its two hand-made overviews spread the contract's
+example, which now has the required `veelgesteldeVragen`; assertions unchanged).
+
+Notes, 29 December 2026: that an expiry is not logged after an earlier withdrawal is tested on
+`geschiedenisVan` with a hand-made record: the mock history is dated from today and given
+consents are kept for two days, so no request can show that case.
 
 ### Task 33: Toestemmingen in the side menu
 

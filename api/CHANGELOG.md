@@ -2,6 +2,20 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.9.0
+
+Additions for the Toestemmingen pages (existing clients can ignore them):
+
+- `Toestemming` and `ToestemmingInLijst` have `groep` (`ToestemmingGroep`: `actief` for the
+  statuses `actief` and `opgehaald`, `verlopen` for `verlopen` and `ingetrokken`) and
+  `onderwerp`.
+- `ToestemmingInLijst` has `gebruikTekst`: `Gebruikt` or `Nog niet gebruikt`.
+- `Toestemming` has `gebruik` (every fetch, newest first, with the sources of the shared sets)
+  and `geschiedenis` (`Uitgegeven`, `Ingetrokken`, `Verlopen`, oldest first).
+- `Toestemming.logboek` is deprecated in favour of those two; it is still delivered.
+- `ToestemmingenOverzicht` has `veelgesteldeVragen`, without `meer`, with or without consents.
+- The CSV of the overview has a last column `Gebruik`.
+
 ## 1.8.0
 
 - A new tag, `Testomgeving`, for operations that exist only in the acceptance environment

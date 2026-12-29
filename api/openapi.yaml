@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.8.0
+  version: 1.9.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -74,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.8.0
+                      version: 1.9.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -1328,6 +1328,12 @@ paths:
                     logboek:
                       - moment: '2026-11-19T12:00:00+01:00'
                         tekst: Toestemming gegeven
+                    groep: actief
+                    onderwerp: Gegevens over uw woning (LVG)
+                    gebruik: []
+                    geschiedenis:
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Uitgegeven
                     acties:
                       - type: terug-naar-woning
                         href: /api/v1/woningen/w-7f3a
@@ -1407,6 +1413,14 @@ paths:
                         tekst: Gegevens opgehaald door IsolatieGroep Rotterdam
                       - moment: '2026-11-14T10:12:00+01:00'
                         tekst: Toestemming gegeven
+                    groep: actief
+                    onderwerp: Gegevens over uw woning (LVG)
+                    gebruik:
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: IsolatieGroep Rotterdam heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen en RVO.
+                    geschiedenis:
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Uitgegeven
                     opgehaaldeGegevens:
                       opgehaaldOp: '2026-11-14T10:14:00+01:00'
                       uitleg: Op 14 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).
@@ -1493,6 +1507,9 @@ paths:
                         datum:
                           label: Geldig tot
                           waarde: '2026-12-01'
+                        groep: actief
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Nog niet gebruikt
                       - kenmerk: TS-2026-1114-9003
                         woning:
                           id: w-7f3a
@@ -1507,6 +1524,9 @@ paths:
                         datum:
                           label: Geldig tot
                           waarde: '2026-11-28'
+                        groep: actief
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Gebruikt
                       - kenmerk: TS-2026-1025-9001
                         woning:
                           id: w-b04e
@@ -1521,6 +1541,9 @@ paths:
                         datum:
                           label: Ingetrokken op
                           waarde: '2026-10-30'
+                        groep: verlopen
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Nog niet gebruikt
                       - kenmerk: TS-2026-1010-9002
                         woning:
                           id: w-2c91
@@ -1535,10 +1558,23 @@ paths:
                         datum:
                           label: Verlopen op
                           waarde: '2026-11-09'
+                        groep: verlopen
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Gebruikt
                     acties:
                       - type: download-overzicht
                         href: /api/v1/toestemmingen
                         tekst: Download overzicht (CSV)
+                    veelgesteldeVragen:
+                      vragen:
+                        - vraag: Wat is een toestemming?
+                          antwoord: Een toestemming geeft een organisatie het recht om bij een overheidsbron gegevens over u op te halen, zonder dat u die zelf hoeft op te sturen. U geeft per onderwerp aan welke gegevens gedeeld mogen worden en hoe lang.
+                        - vraag: Hoe trek ik een toestemming in?
+                          antwoord: Klik op de toestemming in het overzicht en kies "Toestemming intrekken". De organisatie kan vanaf dat moment uw gegevens niet meer ophalen.
+                        - vraag: Welke organisaties kunnen mij om toestemming vragen?
+                          antwoord: Alleen organisaties die zijn aangesloten op de Gemeenschappelijke Bronontsluiting (GBO) en die voldoen aan de voorwaarden van uw sector.
+                        - vraag: Ik heb een vraag over een toestemming.
+                          antwoord: Neem contact op met de helpdesk van MijnOverheid. Klik op "Contact" onderaan deze pagina.
             text/csv:
               schema:
                 type: string
@@ -1548,7 +1584,7 @@ paths:
               examples:
                 csv:
                   summary: Het overzicht als CSV-bestand
-                  value: "\uFEFFKenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op\r\nTS-2026-1117-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-17;2026-12-01;\r\nTS-2026-1114-9003;IsolatieGroep Rotterdam;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Opgehaald · nog geldig;2026-11-14;2026-11-28;\r\nTS-2026-1025-9001;DakTotaal B.V.;Offerte voor dakisolatie maken;Regenboogweg 9, 6961 LL Nintendorp;Ingetrokken;2026-10-25;2026-11-24;2026-10-30\r\nTS-2026-1010-9002;WarmteWerken;Offerte voor dakisolatie maken;Straatnaam 23, 3311 AB Drechtstad;Verlopen;2026-10-10;2026-11-09;\r\n"
+                  value: "\uFEFFKenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op;Gebruik\r\nTS-2026-1117-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-17;2026-12-01;;Nog niet gebruikt\r\nTS-2026-1114-9003;IsolatieGroep Rotterdam;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Opgehaald · nog geldig;2026-11-14;2026-11-28;;Gebruikt\r\nTS-2026-1025-9001;DakTotaal B.V.;Offerte voor dakisolatie maken;Regenboogweg 9, 6961 LL Nintendorp;Ingetrokken;2026-10-25;2026-11-24;2026-10-30;Nog niet gebruikt\r\nTS-2026-1010-9002;WarmteWerken;Offerte voor dakisolatie maken;Straatnaam 23, 3311 AB Drechtstad;Verlopen;2026-10-10;2026-11-09;;Gebruikt\r\n"
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '500':
@@ -1616,6 +1652,16 @@ paths:
                         tekst: Gegevens opgehaald door IsolatieGroep Rotterdam
                       - moment: '2026-11-14T10:12:00+01:00'
                         tekst: Toestemming gegeven
+                    groep: verlopen
+                    onderwerp: Gegevens over uw woning (LVG)
+                    gebruik:
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: IsolatieGroep Rotterdam heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen en RVO.
+                    geschiedenis:
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Uitgegeven
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Ingetrokken
                     opgehaaldeGegevens:
                       opgehaaldOp: '2026-11-14T10:14:00+01:00'
                       uitleg: Op 14 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).
@@ -1822,7 +1868,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.8.0
+        example: 1.9.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:
@@ -2907,6 +2953,10 @@ components:
         - datum
         - gegevenOp
         - logboek
+        - groep
+        - onderwerp
+        - gebruik
+        - geschiedenis
         - acties
       properties:
         kenmerk:
@@ -2947,7 +2997,28 @@ components:
           description: Alleen als de toestemming is ingetrokken.
         logboek:
           type: array
-          description: Wat er met de toestemming is gebeurd, de nieuwste bovenaan (FR-31).
+          deprecated: true
+          description: >-
+            Wat er met de toestemming is gebeurd, de nieuwste bovenaan (FR-31). Vervangen door
+            `gebruik` en `geschiedenis`; blijft bestaan voor bestaande afnemers.
+          items:
+            $ref: '#/components/schemas/Logregel'
+        groep:
+          $ref: '#/components/schemas/ToestemmingGroep'
+        onderwerp:
+          type: string
+          description: Waar de toestemming over gaat.
+          example: Gegevens over uw woning (LVG)
+        gebruik:
+          type: array
+          description: Elke keer dat het bedrijf gegevens ophaalde, de nieuwste bovenaan.
+          items:
+            $ref: '#/components/schemas/Logregel'
+        geschiedenis:
+          type: array
+          description: >-
+            Wat er met de toestemming zelf is gebeurd (`Uitgegeven`, `Ingetrokken`, `Verlopen`),
+            de oudste bovenaan.
           items:
             $ref: '#/components/schemas/Logregel'
         opgehaaldeGegevens:
@@ -2966,6 +3037,13 @@ components:
         Bepaald door de API, in deze volgorde: `ingetrokken` als de burger de toestemming heeft
         ingetrokken; `verlopen` als de einddatum voorbij is; `opgehaald` als het bedrijf al
         gegevens heeft opgehaald; anders `actief`. De pagina leidt geen status af uit datums.
+      example: actief
+    ToestemmingGroep:
+      type: string
+      enum: [actief, verlopen]
+      description: >-
+        De groep waarin het overzicht de toestemming toont, bepaald door de API: `actief` bij de
+        statussen `actief` en `opgehaald`, `verlopen` bij `verlopen` en `ingetrokken`.
       example: actief
     ToestemmingDatum:
       type: object
@@ -3020,7 +3098,18 @@ components:
               example: privacy@isolatiegroep-rotterdam.example
     ToestemmingInLijst:
       type: object
-      required: [kenmerk, woning, gedeeldMet, doel, aantalGegevenssets, status, statusTekst, datum]
+      required:
+        - kenmerk
+        - woning
+        - gedeeldMet
+        - doel
+        - aantalGegevenssets
+        - status
+        - statusTekst
+        - datum
+        - groep
+        - onderwerp
+        - gebruikTekst
       properties:
         kenmerk:
           type: string
@@ -3045,9 +3134,19 @@ components:
           example: Actief · nog niet opgehaald
         datum:
           $ref: '#/components/schemas/ToestemmingDatum'
+        groep:
+          $ref: '#/components/schemas/ToestemmingGroep'
+        onderwerp:
+          type: string
+          description: Waar de toestemming over gaat.
+          example: Gegevens over uw woning (LVG)
+        gebruikTekst:
+          type: string
+          description: '`Gebruikt` als het bedrijf gegevens ophaalde, anders `Nog niet gebruikt`.'
+          example: Nog niet gebruikt
     ToestemmingenOverzicht:
       type: object
-      required: [toestemmingen, acties]
+      required: [toestemmingen, acties, veelgesteldeVragen]
       properties:
         toestemmingen:
           type: array
@@ -3059,3 +3158,5 @@ components:
           description: '`download-overzicht` als er toestemmingen zijn.'
           items:
             $ref: '#/components/schemas/Actie'
+        veelgesteldeVragen:
+          $ref: '#/components/schemas/VeelgesteldeVragen'

@@ -80,6 +80,28 @@ export const DATUM_LABELS = {
   ingetrokken: 'Ingetrokken op',
 };
 
+// What a consent is about, as the list and the consent show it (API 1.9.0).
+export const ONDERWERP = 'Gegevens over uw woning (LVG)';
+
+export const GEBRUIK_TEKSTEN = { gebruikt: 'Gebruikt', ongebruikt: 'Nog niet gebruikt' };
+
+// Where the data of each data set comes from, as the use of a consent names it.
+const LVG = 'de Landelijke Voorziening Gebouwen';
+export const SET_BRONNEN = {
+  'woning-en-dak': LVG,
+  'huidige-isolatie': LVG,
+  energiegegevens: 'RVO',
+  'advies-dakisolatie': LVG,
+};
+
+export const gebruikRegel = (naam, bronnen) => `${naam} heeft gegevens ontvangen van ${bronnen}.`;
+
+export const GESCHIEDENIS_TEKSTEN = {
+  uitgegeven: 'Uitgegeven',
+  ingetrokken: 'Ingetrokken',
+  verlopen: 'Verlopen',
+};
+
 // The log of a consent (FR-31).
 export const LOG_TEKSTEN = {
   gegeven: 'Toestemming gegeven',

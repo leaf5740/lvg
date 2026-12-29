@@ -54,6 +54,23 @@ describe('response schemas', () => {
     expect(schemas.ToestemmingInLijst.safeParse(onbekend).success).toBe(false);
   });
 
+  it('rejects a consent with a group it does not know', () => {
+    const consent = contractExample('getToestemming', 200) as Record<string, unknown>;
+
+    expect(schemas.Toestemming.safeParse({ ...consent, groep: 'oud' }).success).toBe(false);
+  });
+
+  it('keeps the use, the history and the questions about consents', () => {
+    const consent = schemas.Toestemming.parse(contractExample('createIntrekking', 201));
+    const overzicht = schemas.ToestemmingenOverzicht.parse(
+      contractExample('listToestemmingen', 200)
+    );
+
+    expect(consent.gebruik).toHaveLength(1);
+    expect(consent.geschiedenis.map((regel) => regel.tekst)).toEqual(['Uitgegeven', 'Ingetrokken']);
+    expect(overzicht.veelgesteldeVragen.vragen).toHaveLength(4);
+  });
+
   it('rejects a calculated advice without options', () => {
     const advies = { status: 'berekend', berekendOp: '2026-11-19', uitgangspunten: [] };
 

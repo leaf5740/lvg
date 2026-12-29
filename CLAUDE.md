@@ -15,7 +15,7 @@ to `acc.lvg.open-regels.nl`, `main` (the "stable release", never "production") t
 
 Iteration 2 of the MijnOverheid Wonen redesign is built: Parts 0 to 4 and Tasks 30a and 30b
 are on `acc` as release 2026.12.0 (API 1.7.0). What is left is the promotion of 2026.12.0 to
-`main` when the owner says so (plan, Task 31, Step 3), then Task 23a, Step 7.
+`main` when the owner says so (plan, Task 31, Step 3).
 Next to build is Part 5, Toestemmingen as its own part of MijnOverheid (plan, Tasks 32 to 36). Feedback from the
 test band (acc only) has its own pair: `docs/superpowers/specs/2026-12-05-feedback-design.md`
 and `docs/superpowers/plans/2026-12-05-feedback.md`.

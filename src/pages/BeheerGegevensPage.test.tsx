@@ -95,7 +95,7 @@ describe('BeheerGegevensPage', () => {
   });
 
   it('offers the CSV download only when the API does', async () => {
-    toon({ toestemmingen: overzicht().toestemmingen, acties: [] });
+    toon({ ...overzicht(), acties: [] });
     await screen.findByRole('heading', { level: 1 });
 
     expect(
@@ -104,7 +104,7 @@ describe('BeheerGegevensPage', () => {
   });
 
   it('says so when there are no consents, without a download', async () => {
-    toon({ toestemmingen: [], acties: [] });
+    toon({ ...overzicht(), toestemmingen: [], acties: [] });
 
     expect(
       await screen.findByText('U heeft nog geen toestemming gegeven aan een bedrijf.')
