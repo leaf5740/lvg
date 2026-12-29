@@ -209,15 +209,15 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
         doel: 'Offerte voor dakisolatie maken',
         aantalGegevenssets: 2,
         status: 'actief',
-        statusTekst: 'Actief · nog niet opgehaald',
+        statusTekst: 'Actief',
         datum: { label: 'Geldig tot', waarde: '2026-12-13' },
         groep: 'actief',
         onderwerp: 'Gegevens over uw woning (LVG)',
         gebruikTekst: 'Nog niet gebruikt',
       });
       expect(response.body.toestemmingen.map((t) => t.statusTekst)).toEqual([
-        'Actief · nog niet opgehaald',
-        'Opgehaald · nog geldig',
+        'Actief',
+        'Actief',
         'Ingetrokken',
         'Verlopen',
       ]);
@@ -298,7 +298,7 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
       );
       expect(regels).toHaveLength(5);
       expect(regels[1]).toBe(
-        'TS-2026-1129-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-29;2026-12-13;;Nog niet gebruikt'
+        'TS-2026-1129-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief;2026-11-29;2026-12-13;;Nog niet gebruikt'
       );
       expect(regels[2]).toMatch(/^TS-2026-1126-9003;.*;Gebruikt$/);
       expect(regels[4]).toMatch(/^TS-2026-1022-9002;.*;Gebruikt$/);
@@ -361,7 +361,7 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
       expect(t.acties.find((a) => a.type === 'trek-in')).toEqual({
         type: 'trek-in',
         href: '/api/v1/toestemmingen/TS-2026-1126-9003/intrekking',
-        tekst: 'Trek toestemming in',
+        tekst: 'Toestemming intrekken',
       });
     });
 

@@ -1,0 +1,30 @@
+.geschiedenis {
+  display: grid;
+  gap: var(--lux-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// A brand-blue dot before each event, as in reference design 10b.
+.regel {
+  position: relative;
+  display: grid;
+  gap: var(--lux-space-50);
+  padding-inline-start: var(--lux-space-400);
+}
+
+.regel::before {
+  position: absolute;
+  inset-block-start: 0.4em;
+  inset-inline-start: var(--lux-space-50);
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  background-color: var(--lux-color-brand-default);
+  border-radius: 50%;
+  content: '';
+}
+
+.moment {
+  color: var(--lux-color-foreground-subdued);
+}

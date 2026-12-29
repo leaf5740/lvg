@@ -245,7 +245,7 @@ async function toestemmingVan(record, scenario) {
             {
               type: 'trek-in',
               href: `${OVERZICHT_HREF}/${record.kenmerk}/intrekking`,
-              tekst: 'Trek toestemming in',
+              tekst: 'Toestemming intrekken',
             },
           ]
         : []),

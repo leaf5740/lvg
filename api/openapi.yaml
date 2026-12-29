@@ -1312,7 +1312,7 @@ paths:
                     geldigTot: '2026-12-03'
                     termijnDagen: 14
                     status: actief
-                    statusTekst: Actief · nog niet opgehaald
+                    statusTekst: Actief
                     datum:
                       label: Geldig tot
                       waarde: '2026-12-03'
@@ -1335,7 +1335,7 @@ paths:
                         tekst: Toestemmingen
                       - type: trek-in
                         href: /api/v1/toestemmingen/TS-2026-1119-0001/intrekking
-                        tekst: Trek toestemming in
+                        tekst: Toestemming intrekken
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1395,7 +1395,7 @@ paths:
                     geldigTot: '2026-11-28'
                     termijnDagen: 14
                     status: opgehaald
-                    statusTekst: Opgehaald · nog geldig
+                    statusTekst: Actief
                     datum:
                       label: Geldig tot
                       waarde: '2026-11-28'
@@ -1428,7 +1428,7 @@ paths:
                         tekst: Toestemmingen
                       - type: trek-in
                         href: /api/v1/toestemmingen/TS-2026-1114-9003/intrekking
-                        tekst: Trek toestemming in
+                        tekst: Toestemming intrekken
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1495,7 +1495,7 @@ paths:
                         doel: Offerte voor dakisolatie maken
                         aantalGegevenssets: 2
                         status: actief
-                        statusTekst: Actief · nog niet opgehaald
+                        statusTekst: Actief
                         datum:
                           label: Geldig tot
                           waarde: '2026-12-01'
@@ -1512,7 +1512,7 @@ paths:
                         doel: Offerte voor dakisolatie maken
                         aantalGegevenssets: 3
                         status: opgehaald
-                        statusTekst: Opgehaald · nog geldig
+                        statusTekst: Actief
                         datum:
                           label: Geldig tot
                           waarde: '2026-11-28'
@@ -1576,7 +1576,7 @@ paths:
               examples:
                 csv:
                   summary: Het overzicht als CSV-bestand
-                  value: "\uFEFFKenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op;Gebruik\r\nTS-2026-1117-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-17;2026-12-01;;Nog niet gebruikt\r\nTS-2026-1114-9003;IsolatieGroep Rotterdam;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Opgehaald · nog geldig;2026-11-14;2026-11-28;;Gebruikt\r\nTS-2026-1025-9001;DakTotaal B.V.;Offerte voor dakisolatie maken;Regenboogweg 9, 6961 LL Nintendorp;Ingetrokken;2026-10-25;2026-11-24;2026-10-30;Nog niet gebruikt\r\nTS-2026-1010-9002;WarmteWerken;Offerte voor dakisolatie maken;Straatnaam 23, 3311 AB Drechtstad;Verlopen;2026-10-10;2026-11-09;;Gebruikt\r\n"
+                  value: "\uFEFFKenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op;Gebruik\r\nTS-2026-1117-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief;2026-11-17;2026-12-01;;Nog niet gebruikt\r\nTS-2026-1114-9003;IsolatieGroep Rotterdam;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief;2026-11-14;2026-11-28;;Gebruikt\r\nTS-2026-1025-9001;DakTotaal B.V.;Offerte voor dakisolatie maken;Regenboogweg 9, 6961 LL Nintendorp;Ingetrokken;2026-10-25;2026-11-24;2026-10-30;Nog niet gebruikt\r\nTS-2026-1010-9002;WarmteWerken;Offerte voor dakisolatie maken;Straatnaam 23, 3311 AB Drechtstad;Verlopen;2026-10-10;2026-11-09;;Gebruikt\r\n"
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '500':
@@ -2976,7 +2976,7 @@ components:
           $ref: '#/components/schemas/ToestemmingStatus'
         statusTekst:
           type: string
-          example: Actief · nog niet opgehaald
+          example: Actief
         datum:
           $ref: '#/components/schemas/ToestemmingDatum'
         gegevenOp:
@@ -3123,7 +3123,7 @@ components:
         statusTekst:
           type: string
           description: De tekst van de status, zoals de pagina en het CSV-bestand die tonen.
-          example: Actief · nog niet opgehaald
+          example: Actief
         datum:
           $ref: '#/components/schemas/ToestemmingDatum'
         groep:

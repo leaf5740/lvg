@@ -13,11 +13,13 @@ import { MijnToestemmingenPage } from './MijnToestemmingenPage';
 import { Hoofdinhoud } from './Hoofdinhoud';
 
 const TOESTEMMINGEN = '/nl/toestemmingen';
+const VERLOPEN = `${TOESTEMMINGEN}?tab=verlopen`;
 const overzicht = () =>
   structuredClone(contractExample('listToestemmingen', 200)) as ToestemmingenOverzicht;
 
 function toon(
   data: ToestemmingenOverzicht = overzicht(),
+  pad = TOESTEMMINGEN,
   haalCsv: () => Promise<Blob> = () => Promise.resolve(new Blob(['csv'], { type: 'text/csv' }))
 ) {
   const router = createMemoryRouter(
@@ -34,11 +36,17 @@ function toon(
         ],
       },
     ],
-    { initialEntries: [TOESTEMMINGEN] }
+    { initialEntries: [pad] }
   );
   render(<RouterProvider router={router} />);
   return router;
 }
+
+const tabs = () => screen.getByRole('navigation', { name: 'Soort toestemmingen' });
+const rijen = () =>
+  within(screen.getByRole('main'))
+    .getAllByRole('link')
+    .filter((link) => link.getAttribute('href')?.startsWith(`${TOESTEMMINGEN}/`));
 
 beforeEach(() => {
   vi.stubGlobal('fetch', verbodenFetch);
@@ -70,39 +78,132 @@ describe('MijnToestemmingenPage', () => {
     expect(terug).toHaveLength(1);
   });
 
-  it('lists every consent in the API order as a link, with its status and date', async () => {
-    toon();
+  it('has two tabs whose counts add up to all consents, Actief open', async () => {
+    const data = overzicht();
+    toon(data);
+    await screen.findByRole('heading', { level: 1 });
 
-    const kaart = (
-      await screen.findByRole('heading', { level: 2, name: 'Toestemmingen aan bedrijven' })
-    ).closest('section')!;
-    expect(kaart).toHaveTextContent(
-      'Hier ziet u aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. De nieuwste staat bovenaan.'
-    );
-    const links = within(kaart).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    const actief = within(tabs()).getByRole('link', { name: 'Actief (2)' });
+    const verlopen = within(tabs()).getByRole('link', { name: 'Verlopen (2)' });
+    expect(actief).toHaveAttribute('href', TOESTEMMINGEN);
+    expect(actief).toHaveAttribute('aria-current', 'page');
+    expect(verlopen).toHaveAttribute('href', VERLOPEN);
+    expect(verlopen).not.toHaveAttribute('aria-current');
+    const aantallen = within(tabs())
+      .getAllByRole('link')
+      .map((link) => Number(/\((\d+)\)/.exec(link.textContent ?? '')![1]));
+    expect(aantallen.reduce((som, n) => som + n, 0)).toBe(data.toestemmingen.length);
+  });
+
+  it('lists the active group in the API order, each row one link to the consent', async () => {
+    toon();
+    await screen.findByRole('heading', { level: 1 });
+
+    expect(rijen().map((link) => link.getAttribute('href'))).toEqual([
       `${TOESTEMMINGEN}/TS-2026-1117-9004`,
       `${TOESTEMMINGEN}/TS-2026-1114-9003`,
+    ]);
+    const [eerste, tweede] = rijen();
+    expect(eerste).toHaveAccessibleName(/EcoTherm Isolatie/);
+    expect(eerste).toHaveAccessibleName(/Gegevens over uw woning \(LVG\)/);
+    expect(eerste).toHaveAccessibleName(/Geldig tot 1 december 2026/);
+    expect(eerste).toHaveTextContent('Voorbeeldlaan 73 B · Nog niet gebruikt');
+    expect(tweede).toHaveTextContent('Voorbeeldlaan 73 B · Gebruikt');
+    // Whether data was fetched is in words, not in a status tag (spec, 10).
+    expect(eerste).not.toHaveTextContent('Actief');
+  });
+
+  it('names the columns in a header line that screen readers skip', async () => {
+    toon();
+    await screen.findByRole('heading', { level: 1 });
+
+    const kop = screen.getByText('Afnemer').parentElement!;
+    expect(kop).toHaveAttribute('aria-hidden', 'true');
+    expect(kop).toHaveTextContent(/^AfnemerOnderwerpGeldig tot$/);
+  });
+
+  it('shows the withdrawn and expired consents under Verlopen, with what happened when', async () => {
+    toon(overzicht(), VERLOPEN);
+    await screen.findByRole('heading', { level: 1 });
+
+    expect(within(tabs()).getByRole('link', { name: 'Verlopen (2)' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(rijen().map((link) => link.getAttribute('href'))).toEqual([
       `${TOESTEMMINGEN}/TS-2026-1025-9001`,
       `${TOESTEMMINGEN}/TS-2026-1010-9002`,
     ]);
-    expect(links[0]).toHaveAccessibleName(/EcoTherm Isolatie/);
-    expect(links[0]).toHaveTextContent(
-      'Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 2 gegevenssets'
-    );
-    expect(links[0]).toHaveTextContent('Actief · nog niet opgehaald');
-    expect(links[0]).toHaveTextContent('Geldig tot 1 december 2026');
-    expect(links[2]).toHaveTextContent('Regenboogweg 9');
-    expect(links[2]).toHaveTextContent('Ingetrokken op 30 oktober 2026');
-    expect(links[3]).toHaveTextContent('Verlopen op 9 november 2026');
+    expect(rijen()[0]).toHaveTextContent('Regenboogweg 9 · Nog niet gebruikt');
+    expect(rijen()[0]).toHaveAccessibleName(/Ingetrokken op 30 oktober 2026/);
+    expect(rijen()[1]).toHaveAccessibleName(/Verlopen op 9 november 2026/);
+    expect(screen.getByText('Afnemer').parentElement).toHaveTextContent(/^AfnemerOnderwerpStatus$/);
   });
 
-  it('says one data set in the singular', async () => {
+  it('groups by the API group, never by status', async () => {
     const data = overzicht();
-    data.toestemmingen[0]!.aantalGegevenssets = 1;
-    toon(data);
+    data.toestemmingen[0]!.groep = 'verlopen';
+    toon(data, VERLOPEN);
+    await screen.findByRole('heading', { level: 1 });
 
-    expect(await screen.findByText(/· 1 gegevensset$/)).toBeInTheDocument();
+    expect(rijen().map((link) => link.getAttribute('href'))).toContain(
+      `${TOESTEMMINGEN}/TS-2026-1117-9004`
+    );
+    expect(within(tabs()).getByRole('link', { name: 'Actief (1)' })).toBeInTheDocument();
+  });
+
+  it('shows Actief for any other tab value', async () => {
+    toon(overzicht(), `${TOESTEMMINGEN}?tab=iets`);
+    await screen.findByRole('heading', { level: 1 });
+
+    expect(within(tabs()).getByRole('link', { name: 'Actief (2)' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(rijen()).toHaveLength(2);
+  });
+
+  it('keeps focus on the chosen tab, not on the title', async () => {
+    const user = userEvent.setup();
+    const router = toon();
+    const kop = await screen.findByRole('heading', { level: 1 });
+    await vi.waitFor(() => expect(kop).toHaveFocus());
+
+    const verlopen = within(tabs()).getByRole('link', { name: 'Verlopen (2)' });
+    await user.click(verlopen);
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?tab=verlopen'));
+    await vi.waitFor(() =>
+      expect(within(tabs()).getByRole('link', { name: 'Verlopen (2)' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+    );
+    expect(within(tabs()).getByRole('link', { name: 'Verlopen (2)' })).toHaveFocus();
+    expect(rijen()).toHaveLength(2);
+    expect(rijen()[0]).toHaveAttribute('href', `${TOESTEMMINGEN}/TS-2026-1025-9001`);
+  });
+
+  it.each([
+    [TOESTEMMINGEN, 'actief', 'U heeft geen actieve toestemmingen.'],
+    [VERLOPEN, 'verlopen', 'U heeft geen verlopen of ingetrokken toestemmingen.'],
+  ] as const)('on %s says so when the group is empty', async (pad, groep, tekst) => {
+    const data = overzicht();
+    data.toestemmingen = data.toestemmingen.filter((t) => t.groep !== groep);
+    toon(data, pad);
+
+    expect(await screen.findByText(tekst)).toBeInTheDocument();
+    expect(rijen()).toHaveLength(0);
+    // The file holds both groups, so the download stays.
+    expect(screen.getByRole('button', { name: /Download overzicht \(CSV\)/ })).toBeVisible();
+  });
+
+  it.each([TOESTEMMINGEN, VERLOPEN])('offers the CSV download on %s', async (pad) => {
+    toon(overzicht(), pad);
+
+    expect(
+      await screen.findByRole('button', { name: /Download overzicht \(CSV\)/ })
+    ).toBeInTheDocument();
   });
 
   it('offers the CSV download only when the API does', async () => {
@@ -114,17 +215,22 @@ describe('MijnToestemmingenPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('says so when there are no consents, without a download', async () => {
-    toon({ ...overzicht(), toestemmingen: [], acties: [] });
+  it('shows the four questions of the API', async () => {
+    toon();
 
+    const vragen = (
+      await screen.findByRole('heading', { level: 2, name: 'Veelgestelde vragen' })
+    ).closest('section')!;
     expect(
-      await screen.findByText('U heeft nog geen toestemming gegeven aan een bedrijf.')
-    ).toBeInTheDocument();
-    const kaart = screen
-      .getByRole('heading', { level: 2, name: 'Toestemmingen aan bedrijven' })
-      .closest('section')!;
-    expect(within(kaart).queryByRole('list')).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
+      within(vragen)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent)
+    ).toEqual([
+      'Wat is een toestemming?',
+      'Hoe trek ik een toestemming in?',
+      'Welke organisaties kunnen mij om toestemming vragen?',
+      'Ik heb een vraag over een toestemming.',
+    ]);
   });
 
   it('downloads the overview as toestemmingen.csv and keeps nothing', async () => {
@@ -140,7 +246,7 @@ describe('MijnToestemmingenPage', () => {
       expect(this.download).toBe('toestemmingen.csv');
       expect(this.href).toBe('blob:lvg/1');
     });
-    toon(overzicht(), haalCsv);
+    toon(overzicht(), TOESTEMMINGEN, haalCsv);
 
     await user.click(await screen.findByRole('button', { name: /Download overzicht \(CSV\)/ }));
 
@@ -152,7 +258,7 @@ describe('MijnToestemmingenPage', () => {
 
   it('says what to do when the download fails, with focus on the message', async () => {
     const user = userEvent.setup();
-    toon(overzicht(), () =>
+    toon(overzicht(), TOESTEMMINGEN, () =>
       Promise.reject(
         new ApiError({ status: 503, title: 'Niet beschikbaar', burgerActie: 'Probeer het later.' })
       )
@@ -165,8 +271,8 @@ describe('MijnToestemmingenPage', () => {
     await vi.waitFor(() => expect(melding.closest('[tabindex]')).toHaveFocus());
   });
 
-  it('has no axe violations', async () => {
-    toon();
+  it.each([TOESTEMMINGEN, VERLOPEN])('has no axe violations on %s', async (pad) => {
+    toon(overzicht(), pad);
     await screen.findByRole('heading', { level: 1 });
 
     await expectNoAxeViolations(document.body);

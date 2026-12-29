@@ -54,24 +54,25 @@ describe('ingetrokkenLoader', () => {
 });
 
 describe('ToestemmingIngetrokkenPage', () => {
-  it('confirms the withdrawal, when and with which reference', async () => {
+  it('confirms the withdrawal and says where the consent is now', async () => {
     toon();
 
     const kop = await screen.findByRole('heading', { level: 1, name: 'Toestemming ingetrokken' });
     await vi.waitFor(() => expect(kop).toHaveFocus());
     const melding = screen
-      .getByText(
-        'IsolatieGroep Rotterdam kan geen nieuwe gegevens meer ophalen. Probeert het bedrijf het toch, dan wordt dat geweigerd.'
-      )
+      .getByText(/kan deze gegevens niet meer ophalen/)
       .closest('.utrecht-alert')!;
     expect(melding).toHaveClass('utrecht-alert--ok');
-    const lijst = document.querySelector('main dl')!;
-    expect(lijst).toHaveTextContent('Ingetrokken op19 november 2026, 12:00');
-    expect(lijst).toHaveTextContent(`Kenmerk${KENMERK}`);
-    expect(screen.getByRole('link', { name: /Naar Toestemmingen/ })).toHaveAttribute(
-      'href',
-      TOESTEMMINGEN
+    expect(melding).toHaveTextContent(
+      'IsolatieGroep Rotterdam kan deze gegevens niet meer ophalen. Het toestemmingsregister is direct bijgewerkt; bij een volgende aanvraag krijgt IsolatieGroep Rotterdam een weigering.'
     );
+    const waar = screen.getByText(/^De toestemming staat nu in het overzicht onder/);
+    expect(waar).toHaveTextContent('De toestemming staat nu in het overzicht onder Verlopen.');
+    expect(within(waar).getByText('Verlopen').tagName).toBe('STRONG');
+    expect(document.querySelector('main dl:not(section dl)')).toBeNull();
+    const terug = screen.getByRole('link', { name: 'Terug naar overzicht' });
+    expect(terug).toHaveAttribute('href', `${TOESTEMMINGEN}?tab=verlopen`);
+    expect(terug).toHaveClass('utrecht-button--primary-action');
   });
 
   it('has the breadcrumb Home › Toestemmingen › Ingetrokken', async () => {

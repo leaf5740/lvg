@@ -8,14 +8,12 @@
   border-radius: var(--lux-border-radius-circle, 999px);
 }
 
-.actief {
+// `actief` and `opgehaald` look the same on purpose (spec, section 10): both read `Actief`;
+// whether data was fetched is said in words, under Gebruik.
+.actief,
+.opgehaald {
   color: var(--lux-color-donkerblauw-700);
   background-color: var(--lux-color-lichtblauw-100);
-}
-
-.opgehaald {
-  color: var(--lux-color-groen-700);
-  background-color: var(--lux-color-groen-50);
 }
 
 .verlopen {

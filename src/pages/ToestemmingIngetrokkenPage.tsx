@@ -1,23 +1,22 @@
-// 10d. Toestemming ingetrokken (spec, section 10; wireframe 1c): the confirmation, when and with
-// which reference, and, when the company already fetched data, what the citizen can do under the
-// AVG. Only for a withdrawn consent: any other status returns to the consent (10b).
+// 10d. Toestemming ingetrokken (spec, section 10): the GBO demo's confirmation, where the consent
+// is now, and, when the company already fetched data, what the citizen can do under the AVG
+// (FR-24, FR-25). Only for a withdrawn consent: any other status returns to the consent (10b).
 import { LuxParagraph } from '@lux-design-system/components-react';
 import { redirect, useLoaderData } from 'react-router';
 
 import type { Toestemming } from '../api/schemas';
 import { haalToestemming } from '../api/wonen';
 import { ContentCard } from '../components/ContentCard';
-import { DataList } from '../components/DataList';
-import { Koppeling } from '../components/Koppeling';
+import { KnopLink } from '../components/KnopLink';
 import { Melding } from '../components/Melding';
 import { PageTitle } from '../components/PageTitle';
 import { AvgKader } from '../features/toestemmingen/AvgKader';
-import { formatDatumTijd } from '../lib/format';
 import {
   KRUIMELPAD_LABEL,
   kruimelsToestemmingen,
   TOESTEMMINGEN,
   TOESTEMMINGEN_PAD,
+  toestemmingenTabPad,
   toestemmingPad,
 } from './paginaKader';
 
@@ -47,24 +46,17 @@ export function ToestemmingIngetrokkenPage() {
       <ContentCard>
         <Melding type="ok">
           <LuxParagraph>
-            {`${t.gedeeldMet} kan geen nieuwe gegevens meer ophalen. Probeert het bedrijf het toch, dan wordt dat geweigerd.`}
+            <strong>{t.gedeeldMet}</strong>
+            {` kan deze gegevens niet meer ophalen. Het toestemmingsregister is direct bijgewerkt; bij een volgende aanvraag krijgt ${t.gedeeldMet} een weigering.`}
           </LuxParagraph>
         </Melding>
-        <DataList
-          items={[
-            {
-              label: 'Ingetrokken op',
-              waarde: t.ingetrokkenOp && formatDatumTijd(t.ingetrokkenOp),
-            },
-            { label: 'Kenmerk', waarde: t.kenmerk },
-          ]}
-        />
-        {t.opgehaaldeGegevens && <AvgKader gegevens={t.opgehaaldeGegevens} />}
         <LuxParagraph>
-          <Koppeling doel={{ naar: TOESTEMMINGEN_PAD }} pijl>
-            Naar Toestemmingen
-          </Koppeling>
+          De toestemming staat nu in het overzicht onder <strong>Verlopen</strong>.
         </LuxParagraph>
+        {t.opgehaaldeGegevens && <AvgKader gegevens={t.opgehaaldeGegevens} />}
+        <div>
+          <KnopLink naar={toestemmingenTabPad('verlopen')}>Terug naar overzicht</KnopLink>
+        </div>
       </ContentCard>
     </>
   );

@@ -25,6 +25,13 @@ Toestemmingen is its own item in the MijnOverheid menu (Part 5); the content fol
 - The juridical text of a consent says `U kunt deze toestemming altijd intrekken onder
 Toestemmingen.`, and the 404 of a consent `Ga naar Toestemmingen.`
 
+The copy follows the GBO demo's consent pages:
+
+- `statusTekst` is `Actief` for both `actief` and `opgehaald` (was `Actief · nog niet
+opgehaald` and `Opgehaald · nog geldig`), in JSON and in the CSV's `Status` column. `status`
+  keeps its four values; whether data was fetched is in `gebruikTekst` and `gebruik`.
+- The action `trek-in` has the `tekst` `Toestemming intrekken` (was `Trek toestemming in`).
+
 ## 1.8.0
 
 - A new tag, `Testomgeving`, for operations that exist only in the acceptance environment

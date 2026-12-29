@@ -26,6 +26,10 @@ export const TOESTEMMINGEN = { tekst: 'Toestemmingen', naar: TOESTEMMINGEN_PAD }
 export const isToestemmingenPad = (pad: string) =>
   pad === TOESTEMMINGEN_PAD || pad.startsWith(`${TOESTEMMINGEN_PAD}/`);
 
+/** The overview with the tab of a group open (10a): Actief is the default, so it has no query. */
+export const toestemmingenTabPad = (groep: 'actief' | 'verlopen') =>
+  groep === 'verlopen' ? `${TOESTEMMINGEN_PAD}?tab=verlopen` : TOESTEMMINGEN_PAD;
+
 export const toestemmingPad = (kenmerk: string) =>
   `${TOESTEMMINGEN_PAD}/${encodeURIComponent(kenmerk)}`;
 

@@ -63,10 +63,11 @@ export const toestemmingstekst = (naam, termijnDagen) => ({
 });
 
 // Toestemmingen (Part 4). The texts of the four statuses, as the pages and the CSV show them;
-// the API decides the status itself (resources/toestemmingen.js).
+// the API decides the status itself (resources/toestemmingen.js). Since Part 5 `actief` and
+// `opgehaald` read the same, as in the GBO demo: whether data was fetched is in `gebruikTekst`.
 export const STATUS_TEKSTEN = {
-  actief: 'Actief · nog niet opgehaald',
-  opgehaald: 'Opgehaald · nog geldig',
+  actief: 'Actief',
+  opgehaald: 'Actief',
   verlopen: 'Verlopen',
   ingetrokken: 'Ingetrokken',
 };

@@ -1,6 +1,12 @@
 // The route table of the spec ("Information architecture"). Loaders fetch through src/api/;
 // pages only present what they get.
-import { type LoaderFunctionArgs, redirect, replace, type RouteObject } from 'react-router';
+import {
+  type LoaderFunctionArgs,
+  redirect,
+  replace,
+  type RouteObject,
+  type ShouldRevalidateFunctionArgs,
+} from 'react-router';
 
 import { NIET_BESCHIKBAAR_PAD } from './api/acties';
 import { ApiError } from './api/client';
@@ -63,6 +69,32 @@ const naarToestemmingen = ({ request, params }: LoaderFunctionArgs) => {
     .join('');
   return replace(`${TOESTEMMINGEN_PAD}${rest}${new URL(request.url).search}`);
 };
+
+/**
+ * The overview's tab (10a) is in the query and only filters what the loader already has, so a
+ * switch of tab does not fetch the overview again. Anything else keeps the default, including a
+ * revalidation on the same address (such as after "Opnieuw beginnen") and a form submission.
+ */
+export function alleenAnderTabblad({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}: Pick<
+  ShouldRevalidateFunctionArgs,
+  'currentUrl' | 'nextUrl' | 'formMethod' | 'defaultShouldRevalidate'
+>) {
+  const tab = (url: URL) => url.searchParams.get('tab');
+  const zonderTab = (url: URL) => {
+    const zoek = new URLSearchParams(url.search);
+    zoek.delete('tab');
+    zoek.sort();
+    return `${url.pathname}?${zoek.toString()}`;
+  };
+  const alleenTab =
+    !formMethod && tab(currentUrl) !== tab(nextUrl) && zonderTab(currentUrl) === zonderTab(nextUrl);
+  return alleenTab ? false : defaultShouldRevalidate;
+}
 
 /** Shown while the first page's data loads, before anything else can render. */
 export const eersteLaden = (
@@ -132,6 +164,7 @@ export const routes: RouteObject[] = [
           {
             path: TOESTEMMINGEN_PAD,
             loader: () => haalToestemmingen(),
+            shouldRevalidate: alleenAnderTabblad,
             element: <MijnToestemmingenPage />,
           },
           {

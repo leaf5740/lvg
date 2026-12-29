@@ -1410,20 +1410,27 @@ query as well as the rest of the path (`?tab=verlopen`).
   move focus to the H1; keep that.
 - `Vragenkaart` from `paginaOnderdelen.tsx` shows the questions.
 
-- [ ] **Step 1: Write failing tests** for sections 10a to 10d of the spec. Among them: the tab
+- [x] **Step 1: Write failing tests** for sections 10a to 10d of the spec. Among them: the tab
       counts add up to all consents; an unknown `tab` shows Actief; focus stays on the tab after
       choosing it; a row's accessible name holds the company, the subject and `Geldig tot` with
       the date; both empty texts; the status tag is not in the H1's name; `Terug naar overzicht`
       leads to the tab of the consent's `groep`; no `trek-in`, no button; a withdrawn consent
       with fetched data still shows the AVG box on 10b; the 409 on 10c still takes focus.
-- [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Walkthroughs: three rows on Actief after giving a consent and two on Verlopen;
+- [x] **Step 2:** Run the tests. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Walkthroughs: three rows on Actief after giving a consent and two on Verlopen;
       withdraw 9003 by keyboard, see the AVG box, and find the consent under Verlopen through
       `Terug naar overzicht`; the download holds both groups from either tab; axe on both tabs.
-- [ ] **Step 5:** All checks; compare with the `toestemmingen-*` and `toestemming-detail`,
+- [x] **Step 5:** All checks; compare with the `toestemmingen-*` and `toestemming-detail`,
       `-intrekken`, `-ingetrokken` references at 1280 px and 375 px.
 - [ ] **Step 6:** After owner go-ahead, commit `feat: Mijn toestemmingen after the GBO demo`.
+
+Notes, 29 December 2026: `statusTekst` of `actief` also became `Actief` (was `Actief · nog niet
+opgehaald`), as the spec's status table and contract additions say; the brief named only
+`opgehaald`. 10b's secondary button gets a white resting background through
+`--utrecht-button-secondary-action-background-color`, because LUX's transparent one is 4.35:1 on
+the grey page. `ContentCard` lost its now unused `bijTitel`. The overview route has a
+`shouldRevalidate` (`alleenAnderTabblad`), so switching tabs does not fetch the overview again.
 
 ### Task 35: The consent screen and its confirmation (8b, 8c)
 
