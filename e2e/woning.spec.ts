@@ -59,3 +59,20 @@ for (const [id, adres, advies] of [
     await expectAccessible(page);
   });
 }
+
+test('an expired energy label says so in words, with what the owner can do (#45)', async ({
+  page,
+}) => {
+  await page.goto('/nl/wonen/koopwoningen/w-b04e/energielabel');
+
+  await expect(page.getByText('Dit energielabel is niet meer geldig.')).toBeVisible();
+  await expect(page.locator('dl')).toContainText('Geldig tot30 april 2025Niet meer geldig');
+  await expectAccessible(page);
+});
+
+test('a valid energy label has no such message', async ({ page }) => {
+  await page.goto('/nl/wonen/koopwoningen/w-7f3a/energielabel');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Energielabel' })).toBeVisible();
+  await expect(page.getByText('Niet meer geldig')).toHaveCount(0);
+});

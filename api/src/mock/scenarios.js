@@ -172,9 +172,10 @@ const woningen = {
       klasse: 'C',
       klasseNaam: 'C',
       gebouwklasse: 'woning',
-      registratiedatum: '2019-05-17',
-      opnamedatum: '2019-04-30',
-      geldigTot: '2029-04-30',
+      // No longer valid since 1 May 2025, so the sandbox shows an expired label (#45).
+      registratiedatum: '2015-05-17',
+      opnamedatum: '2015-04-30',
+      geldigTot: '2025-04-30',
     },
     gebouwgegevens: {
       gebouw: {

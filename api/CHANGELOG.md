@@ -2,6 +2,15 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.10.0
+
+- `Energielabel` has `geldigheidTekst` (`Niet meer geldig`) and `geldigheidMelding` (`titel`,
+  `tekst`: what the expired label means and what the owner can do), only when `geldigheid` is
+  `verlopen`, in RVO's wording (#45). A new example, `energielabelVerlopen`, shows them.
+  Existing clients can ignore both.
+- `Accept-Language` follows RFC 4647 more closely (#40): the most specific range decides, so
+  `nl-BE;q=0, nl` is now answered in Dutch instead of with 406. `nl-NL;q=0, *` still gives 406.
+
 ## 1.9.0
 
 Additions for the Toestemmingen pages (existing clients can ignore them):

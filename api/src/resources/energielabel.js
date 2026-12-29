@@ -1,7 +1,7 @@
 // GET /woningen/{id}/energielabel: the label, its validity as a status, the documents and
 // the actions the page may offer. The page never compares dates itself.
 import { json } from '../core/http.js';
-import { ISDE } from '../mock/teksten.js';
+import { ISDE, LABEL_VERLOPEN } from '../mock/teksten.js';
 import { ENERGIELABEL } from '../mock/veelgesteldeVragen.js';
 import * as registers from '../sources/registers.js';
 import {
@@ -29,6 +29,7 @@ export async function getEnergielabel(request) {
   const acties = dak
     ? [{ type: 'bekijk-dakisolatie', href: woningHref(woningId, 'dakisolatie') }]
     : [];
+  const status = geldigheid(label.geldigTot);
 
   return json(200, {
     woning: await woningVerwijzing(scenario, bag),
@@ -37,7 +38,11 @@ export async function getEnergielabel(request) {
     registratiedatum: label.registratiedatum,
     opnamedatum: label.opnamedatum,
     geldigTot: label.geldigTot,
-    geldigheid: geldigheid(label.geldigTot),
+    geldigheid: status,
+    // What the page says about an expired label (1.10.0); a valid one needs no words.
+    ...(status === 'verlopen'
+      ? { geldigheidTekst: LABEL_VERLOPEN.tekst, geldigheidMelding: LABEL_VERLOPEN.melding }
+      : {}),
     labelDocument: placeholderLink(
       `Energielabel ${label.klasse} ${bag.postcode.replace(/\s/g, '')} ${bag.huisnummer} (pdf)`
     ),

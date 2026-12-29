@@ -108,8 +108,9 @@ export function resetOperatonWarningForTests() {
 }
 
 async function berekenAdvies(gebouwgegevens, request) {
-  // Only a development host passes request.env; there the local engine is the default.
-  const operaton = operatonConfig(envOf(request), { lokaalStandaard: request.env !== undefined });
+  // Only the Vite dev and preview server says it is a development host (vite/lvgApiPlugin.js);
+  // there the local engine is the default. Passing settings alone does not make a host one (#40).
+  const operaton = operatonConfig(envOf(request), { lokaalStandaard: request.devHost === true });
   if (!operaton) {
     if (!operatonWarned) console.error('[lvg-api] OPERATON_BASE_URL is not set');
     operatonWarned = true;

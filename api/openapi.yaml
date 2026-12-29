@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.9.0
+  version: 1.10.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -74,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.9.0
+                      version: 1.10.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -591,6 +591,61 @@ paths:
                     opnamedatum: '2020-12-06'
                     geldigTot: '2030-12-06'
                     geldigheid: geldig
+                    labelDocument:
+                      tekst: Energielabel C 3000SS 73 B (pdf)
+                      href: '#nog-niet-beschikbaar'
+                      extern: false
+                    opnamegegevens:
+                      tekst: Opnamegegevens (pdf)
+                      href: '#nog-niet-beschikbaar'
+                      extern: false
+                    isde:
+                      link:
+                        tekst: Bekijk uw ISDE-gegevens
+                        href: https://www.rvo.nl/subsidies-financiering/isde
+                        extern: true
+                      uitleg: ISDE is een subsidie voor isolatie, warmtepompen en zonneboilers. Hier ziet u welke ISDE-subsidie u eerder voor deze woning hebt gekregen.
+                    contact:
+                      organisatie: Rijksdienst voor Ondernemend Nederland (RVO)
+                      website:
+                        tekst: www.rvo.nl
+                        href: https://www.rvo.nl/
+                        extern: true
+                    veelgesteldeVragen:
+                      vragen:
+                        - vraag: Hoe lang is een energielabel geldig?
+                          antwoord: Een energielabel is 10 jaar geldig. Bij de gegevens ziet u tot wanneer uw label geldt.
+                        - vraag: Hoe krijg ik een beter energielabel?
+                          antwoord: Maak uw woning zuiniger, bijvoorbeeld met isolatie of zonnepanelen. Laat daarna een nieuw label maken door een erkende energieadviseur.
+                        - vraag: Moet ik een energielabel hebben?
+                          antwoord: U hebt een energielabel nodig als u uw woning verkoopt of verhuurt. Het label moet dan geldig zijn.
+                      meer:
+                        tekst: Bekijk alle veelgestelde vragen
+                        href: '#nog-niet-beschikbaar'
+                        extern: false
+                    acties:
+                      - type: bekijk-dakisolatie
+                        href: /api/v1/woningen/w-7f3a/dakisolatie
+                energielabelVerlopen:
+                  summary: Een energielabel dat niet meer geldig is (vanaf 1.10.0; klok op 7 december 2030)
+                  value:
+                    woning:
+                      id: w-7f3a
+                      adresKort: Voorbeeldlaan 73 B
+                      adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                      overzicht: lijst
+                    label:
+                      klasse: C
+                      naam: C
+                    objectAanduiding: woning
+                    registratiedatum: '2021-02-04'
+                    opnamedatum: '2020-12-06'
+                    geldigTot: '2030-12-06'
+                    geldigheid: verlopen
+                    geldigheidTekst: Niet meer geldig
+                    geldigheidMelding:
+                      titel: Dit energielabel is niet meer geldig.
+                      tekst: Verkoopt of verhuurt u uw woning? Dan heeft u een nieuw energielabel nodig. Een EP-adviseur maakt het nieuwe label voor u.
                     labelDocument:
                       tekst: Energielabel C 3000SS 73 B (pdf)
                       href: '#nog-niet-beschikbaar'
@@ -1860,7 +1915,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.9.0
+        example: 1.10.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:
@@ -2654,6 +2709,22 @@ components:
           type: string
           enum: [geldig, verlopen]
           description: Door de API bepaald uit de datums. De pagina vergelijkt geen datums.
+        geldigheidTekst:
+          type: string
+          description: >-
+            Alleen bij `geldigheid` `verlopen` (vanaf 1.10.0): de tekst van het label naast de
+            datum, `Niet meer geldig`.
+        geldigheidMelding:
+          type: object
+          description: >-
+            Alleen bij `geldigheid` `verlopen` (vanaf 1.10.0): wat de pagina boven de gegevens
+            meldt, en wat de eigenaar kan doen.
+          required: [titel, tekst]
+          properties:
+            titel:
+              type: string
+            tekst:
+              type: string
         labelDocument:
           $ref: '#/components/schemas/Link'
         opnamegegevens:

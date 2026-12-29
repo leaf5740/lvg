@@ -40,6 +40,9 @@ export function createApiMiddleware(handle, env) {
         headers: req.headers,
         body: method === 'GET' || method === 'HEAD' ? undefined : await readBody(req),
         env,
+        // Says explicitly that this is a development host: only then does the API fall back to
+        // the local Operaton engine (api/src/resources/dakisolatie.js).
+        devHost: true,
       });
       res.statusCode = response.status;
       for (const [name, value] of Object.entries(response.headers ?? {})) {

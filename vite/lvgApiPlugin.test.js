@@ -87,6 +87,7 @@ describe('createApiMiddleware', () => {
       headers: { 'accept-language': 'nl' },
       body: '{"a":1}',
       env,
+      devHost: true,
     });
     expect(res.statusCode).toBe(201);
     expect(res.headers['Content-Type']).toBe('application/json');

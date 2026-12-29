@@ -108,10 +108,11 @@ function compile(pattern) {
 // Operations that answer in any language: the contract is meant to be read by tools.
 const LANGUAGE_FREE = new Set(['getOpenapi']);
 
-// Only Dutch is offered for now. Language negotiation as in RFC 9110: Dutch is acceptable when
-// `nl`, `nl-*` or `*` has q above 0, so a browser's own header works. An explicit `nl` or
-// `nl-*` with q=0 refuses Dutch, whatever `*` says. A missing or empty header means any
-// language.
+// Only Dutch is offered for now. Language negotiation as in RFC 9110, the most specific range
+// deciding (RFC 4647): an `nl` range decides by its q; without one, the `nl-*` ranges decide
+// (any above 0 accepts, so a browser that only sends `nl-NL` works; all at q=0 refuse); without
+// those, `*` decides. So `nl-BE;q=0, nl` accepts, and `nl-NL;q=0, *` refuses (#40). A missing
+// or empty header means any language.
 function acceptsDutch(headers) {
   const value = getHeader(headers, 'Accept-Language')?.trim();
   if (!value) return true;
@@ -125,12 +126,12 @@ function acceptsDutch(headers) {
     // Empty list items are ignored (RFC 9110, 5.6.1); a header of only those means any.
     .filter(({ range }) => range !== '');
   if (ranges.length === 0) return true;
-  const explicit = ranges.filter(
-    ({ range }) => range === LANGUAGE || range.startsWith(`${LANGUAGE}-`)
-  );
-  if (explicit.some(({ quality }) => !(quality > 0))) return false;
-  const wildcard = ranges.filter(({ range }) => range === '*');
-  return [...explicit, ...wildcard].some(({ quality }) => quality > 0);
+  const accepted = (matching) => matching.some(({ quality }) => quality > 0);
+  const exact = ranges.filter(({ range }) => range === LANGUAGE);
+  if (exact.length > 0) return !exact.some(({ quality }) => !(quality > 0));
+  const regional = ranges.filter(({ range }) => range.startsWith(`${LANGUAGE}-`));
+  if (regional.length > 0) return accepted(regional);
+  return accepted(ranges.filter(({ range }) => range === '*'));
 }
 
 /**
