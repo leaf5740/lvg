@@ -250,6 +250,9 @@ describe('Feedback in the band (acc only)', () => {
   const laadFrame = async (vlag: string | undefined) => {
     vi.stubEnv('VITE_FEEDBACK', vlag);
     vi.resetModules();
+    // resetModules empties the module cache, so the button's lazy import would load cold during
+    // the render; under a parallel run that can outlast findByRole's timeout. Load it here.
+    if (vlag === 'aan') await import('./feedback/FeedbackKnop');
     return (await import('./StandInFrame')).StandInFrame;
   };
 

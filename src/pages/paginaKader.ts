@@ -1,5 +1,6 @@
 // Shared copy for the top of a page: the breadcrumb label and the first steps of the path.
 import { NIET_BESCHIKBAAR_PAD } from '../api/acties';
+import type { ToestemmingGroep } from '../api/schemas';
 import type { Kruimel } from '../components/Breadcrumb';
 
 export const KRUIMELPAD_LABEL = 'Kruimelpad';
@@ -27,7 +28,7 @@ export const isToestemmingenPad = (pad: string) =>
   pad === TOESTEMMINGEN_PAD || pad.startsWith(`${TOESTEMMINGEN_PAD}/`);
 
 /** The overview with the tab of a group open (10a): Actief is the default, so it has no query. */
-export const toestemmingenTabPad = (groep: 'actief' | 'verlopen') =>
+export const toestemmingenTabPad = (groep: ToestemmingGroep) =>
   groep === 'verlopen' ? `${TOESTEMMINGEN_PAD}?tab=verlopen` : TOESTEMMINGEN_PAD;
 
 export const toestemmingPad = (kenmerk: string) =>

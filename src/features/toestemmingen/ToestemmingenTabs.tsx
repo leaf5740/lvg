@@ -4,9 +4,10 @@
 // focus stays on the chosen tab. The page counts the groups; this only shows the counts.
 import { Link } from 'react-router';
 
+import type { ToestemmingGroep } from '../../api/schemas';
 import styles from './ToestemmingenTabs.module.scss';
 
-export type ToestemmingenTab = 'actief' | 'verlopen';
+export type ToestemmingenTab = ToestemmingGroep;
 
 type Props = { open: ToestemmingenTab; aantallen: Record<ToestemmingenTab, number> };
 

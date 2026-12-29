@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectValidResponse } from '../../test/contract.js';
 import { withoutRoofData } from '../../test/roofData.js';
 import { handle } from '../core/router.js';
+import { SET_BRONNEN } from '../mock/teksten.js';
 import { TOESTEMMINGEN } from '../mock/veelgesteldeVragen.js';
+import { GEGEVENSSETS } from './aannemers.js';
 import {
   csvVeld,
   gebruikVan,
@@ -395,6 +397,20 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
       ]);
     });
 
+    it('keeps the use of an expired consent that was fetched', async () => {
+      const t = (await bekijk('TS-2026-1022-9002', met('een-woning'))).body;
+
+      expect(t.status).toBe('verlopen');
+      expect(t.gegevenssets).toHaveLength(3);
+      expect(t.gebruik).toEqual([
+        {
+          moment: '2026-10-23T09:30:00+02:00',
+          tekst:
+            'WarmteWerken heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen en RVO.',
+        },
+      ]);
+    });
+
     it('gives no use for a consent nothing was fetched with', async () => {
       const t = (await bekijk('TS-2026-1129-9004', met('een-woning'))).body;
 
@@ -522,6 +538,10 @@ describe('use and history of a consent record (API 1.9.0)', () => {
     gegevenssets: VERPLICHT,
     opgehaald: [],
     ...extra,
+  });
+
+  it('has a source for every data set', () => {
+    for (const { id } of GEGEVENSSETS) expect(SET_BRONNEN[id], id).toEqual(expect.any(String));
   });
 
   it('logs no expiry after a withdrawal on or before the last valid day', () => {

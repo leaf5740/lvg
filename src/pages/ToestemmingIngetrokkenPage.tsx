@@ -15,7 +15,6 @@ import {
   KRUIMELPAD_LABEL,
   kruimelsToestemmingen,
   TOESTEMMINGEN,
-  TOESTEMMINGEN_PAD,
   toestemmingenTabPad,
   toestemmingPad,
 } from './paginaKader';
@@ -41,7 +40,7 @@ export function ToestemmingIngetrokkenPage() {
           label: KRUIMELPAD_LABEL,
           items: kruimelsToestemmingen(undefined, 'Ingetrokken'),
         }}
-        terug={{ tekst: TOESTEMMINGEN.tekst, naar: TOESTEMMINGEN_PAD }}
+        terug={TOESTEMMINGEN}
       />
       <ContentCard>
         <Melding type="ok">
@@ -55,7 +54,7 @@ export function ToestemmingIngetrokkenPage() {
         </LuxParagraph>
         {t.opgehaaldeGegevens && <AvgKader gegevens={t.opgehaaldeGegevens} />}
         <div>
-          <KnopLink naar={toestemmingenTabPad('verlopen')}>Terug naar overzicht</KnopLink>
+          <KnopLink naar={toestemmingenTabPad(t.groep)}>Terug naar overzicht</KnopLink>
         </div>
       </ContentCard>
     </>

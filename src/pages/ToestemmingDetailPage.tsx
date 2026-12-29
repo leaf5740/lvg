@@ -21,7 +21,6 @@ import {
   KRUIMELPAD_LABEL,
   kruimelsToestemmingen,
   TOESTEMMINGEN,
-  TOESTEMMINGEN_PAD,
   toestemmingenTabPad,
 } from './paginaKader';
 import styles from './ToestemmingDetailPage.module.scss';
@@ -36,7 +35,7 @@ export function ToestemmingDetailPage() {
       <PageTitle
         titel={t.gedeeldMet}
         kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsToestemmingen(t) }}
-        terug={{ tekst: TOESTEMMINGEN.tekst, naar: TOESTEMMINGEN_PAD }}
+        terug={TOESTEMMINGEN}
         bijTitel={<StatusLabel status={t.status} tekst={t.statusTekst} />}
       />
       <ContentCard>

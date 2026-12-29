@@ -16,7 +16,7 @@ Additions for the Toestemmingen pages (existing clients can ignore them):
 - `ToestemmingenOverzicht` has `veelgesteldeVragen`, without `meer`, with or without consents.
 - The CSV of the overview has a last column `Gebruik`.
 
-Toestemmingen is its own item in the MijnOverheid menu (Part 5); the content follows:
+Toestemmingen is its own item in the MijnOverheid menu (Part 5); the API's copy and cards follow:
 
 - `GET /wonen` no longer has the card `toestemmingen`. Which cards appear was always the API's
   decision; clients show the cards they get.
