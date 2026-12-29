@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Base path the router runs under; set by a deploy, absent locally. */
+  /** Base path the router runs under; `/` when unset. No deploy sets it today (#76). */
   readonly VITE_BASE_PATH?: string;
   /** `off` builds the pages without the stand-in MijnOverheid frame. */
   readonly VITE_FRAME?: string;
