@@ -23,7 +23,9 @@ Each site has its own social card for link previews (the acceptance card is mark
 source is in `docs/social/`, and `render-cards.py` there re-exports the cards to `public/`.
 
 The band of the stand-in MijnOverheid frame shows which site and build you are viewing, for
-example `acc.lvg.open-regels.nl · build c80d7d7 · #17`. A local build shows `local build`.
+example `acc.lvg.open-regels.nl · v2026.12.1 · build 05ecce9 · #115`: the release, the commit
+and the run of the deploy workflow. A local build has no commit or run, and shows
+`lvg.open-regels.nl · v2026.12.1 · local build`.
 
 ## How it works
 
@@ -138,15 +140,36 @@ http://localhost:5173/api/v1/. Changes in `api/` need a dev server restart.
 The API's settings stay on the server and never reach the browser. Override the defaults in
 `.env.local`:
 
-| Variable            | Default (dev server only)           | Purpose                                 |
-| ------------------- | ----------------------------------- | --------------------------------------- |
-| `OPERATON_BASE_URL` | `http://localhost:8081/engine-rest` | The Operaton the API calls              |
-| `OPERATON_USER`     | `demo`, for the local engine only   | Login for the local Operaton            |
-| `OPERATON_PASSWORD` | `demo`, for the local engine only   | Login for the local Operaton            |
-| `LVG_SCENARIOS`     | `on`                                | Lets `X-LVG-Scenario` choose a scenario |
+| Variable              | Default (dev server and preview)    | Purpose                                                   |
+| --------------------- | ----------------------------------- | --------------------------------------------------------- |
+| `OPERATON_BASE_URL`   | `http://localhost:8081/engine-rest` | The Operaton the API calls                                |
+| `OPERATON_USER`       | `demo`, for the local engine only   | Login for the local Operaton                              |
+| `OPERATON_PASSWORD`   | `demo`, for the local engine only   | Login for the local Operaton                              |
+| `LVG_SCENARIOS`       | `on`                                | Lets `X-LVG-Scenario` choose a scenario                   |
+| `LVG_OMGEVING`        | none: the feedback API answers 404  | `acc` or `lokaal` switches the feedback API on            |
+| `ALTCHA_HMAC_KEY`     | none: the feedback API answers 503  | Signs and verifies the feedback form's ALTCHA challenge   |
+| `GITLAB_TOKEN`        | none, and never read locally        | Token the feedback API creates GitLab issues with; secret |
+| `GITLAB_PROJECT_PATH` | none, and never read locally        | The GitLab project for feedback, `showcases/lvg`          |
+| `GITLAB_BASE_URL`     | `https://git.open-regels.nl`        | The GitLab server for feedback                            |
+
+The dev and preview API is given only the `OPERATON_`, `LVG_` and `ALTCHA_` settings, never
+`GITLAB_`, so it never posts feedback to GitLab, even with a `GITLAB_TOKEN` in `.env.local`
+(`docs/runbook.md`, "Feedback in the test band"). The feedback settings are described in full in
+`api/README.md`, "Feedback (acc only)".
 
 To use the public Operaton, set `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest`;
 it gets no login. On Azure, `OPERATON_BASE_URL` is an app setting and has no default.
+
+The build reads these settings; they end up in the bundle, so they hold nothing secret:
+
+| Variable         | Set by                                                | Purpose                                                  |
+| ---------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| `VITE_FEEDBACK`  | the acceptance workflow, and `npm run build:feedback` | `aan` builds the feedback button; anything else omits it |
+| `VITE_SITE_URL`  | each deploy workflow                                  | The site address for the band, page titles and the card  |
+| `VITE_BUILD_SHA` | each deploy workflow                                  | The commit in the band                                   |
+| `VITE_BUILD_RUN` | each deploy workflow                                  | The run number in the band                               |
+| `VITE_FRAME`     | nothing today                                         | `off` builds the pages without the stand-in frame        |
+| `VITE_BASE_PATH` | nothing today                                         | The path the router runs under; `/` when unset (#76)     |
 
 ### Scenarios
 
@@ -160,19 +183,27 @@ the frame; the choice holds for the browser tab. See `docs/runbook.md`.
 | ---------------------------- | ------------------------------------------------------------- |
 | `npm run dev`                | Dependency check, then the dev server with the API            |
 | `npm run build`              | Production build in `dist/`                                   |
+| `npm run build:feedback`     | The same build with the feedback button (`VITE_FEEDBACK=aan`) |
 | `npm run preview`            | Serve the build with the API and the deployed headers         |
 | `npm test`                   | Front-end tests (Vitest, jsdom, axe)                          |
 | `npm run test:api`           | API tests, responses validated against the contract           |
-| `npm run test:e2e`           | Build, then the Playwright walkthroughs (desktop and mobile)  |
+| `npm run test:e2e`           | `build:feedback`, then the Playwright walkthroughs            |
+| `npm run test:scripts`       | Tests of the scripts in `scripts/`                            |
 | `npm run lint`               | ESLint, zero warnings                                         |
 | `npm run typecheck`          | TypeScript, strict (pages and walkthroughs)                   |
 | `npm run lint:contract`      | The contract against the API Design Rules                     |
 | `npm run check-format`       | Check formatting (`npm run format` fixes it)                  |
-| `npm run check-bundle`       | No Operaton address or local login in `dist/`                 |
+| `npm run check-bundle`       | No server-only details in `dist/` (see below)                 |
+| `npm run sbom`               | Write the SBOMs of a release (`docs/runbook.md`, "Release")   |
+| `npm run sbom:check`         | Check the SBOMs against the lockfiles                         |
 | `npm run deps:check`         | Check that both installs match their lockfiles                |
 | `npm run check-previews`     | Find preview environments left behind by closed pull requests |
 | `npm run check-supply-chain` | Check pinned actions against `SECURITY-PIPELINE.md`           |
 | `npm run audit:signatures`   | Verify npm registry signatures                                |
+
+`check-bundle` refuses an Operaton address (`localhost:8081`, `operaton.open-regels.nl`), the
+local login (`demo:demo`), the git server (`git.open-regels.nl`) and `GITLAB_` in every build.
+In a build without `VITE_FEEDBACK=aan` it also refuses the feedback form's strings.
 
 Git hooks run lint-staged on commit, and on push the dependency check, lint, type-check, both
 test suites, the contract lint and the format check.

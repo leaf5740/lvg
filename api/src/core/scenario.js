@@ -1,5 +1,6 @@
 // Which simulated citizen a request is for. The X-LVG-Scenario header is honoured only
-// when LVG_SCENARIOS=on, which is set on acc, previews and locally, never in production.
+// when LVG_SCENARIOS=on: on both sites (acc and the stable release), previews and locally.
+// See docs/runbook.md, "Scenarios".
 import { scenarios } from '../mock/scenarios.js';
 import { getHeader } from './http.js';
 

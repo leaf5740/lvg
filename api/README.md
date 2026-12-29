@@ -89,6 +89,6 @@ too, labelled `acc`. The stable release has no `LVG_OMGEVING` of `acc`, so it an
   answer 404. Numbering (`TS-YYYY-MMDD-NNNN`) is per instance and per day, so two instances,
   or one after a restart, can hand out the same reference. A real consent register replaces
   this.
-- **Operaton** is called at `OPERATON_BASE_URL`. Only the Vite dev server falls back to the
-  local engine; on Azure a missing setting is logged once and the advice shows as unavailable.
+- **Operaton** is called at `OPERATON_BASE_URL`. Only the Vite dev server and `vite preview`
+  fall back to the local engine; on Azure a missing setting is logged once and the advice shows as unavailable.
 - **Logs** carry the name of an error only, never its message (see `SECURITY-PIPELINE.md`).

@@ -163,7 +163,7 @@ npx @azure/static-web-apps-cli start dist --api-location api
 
 The site then runs on http://localhost:4280. The Azure runtime reads its settings from the
 process, not from `.env.local`, and the API uses the local Operaton only on the Vite dev
-server. Set `OPERATON_BASE_URL` in the shell (and `OPERATON_USER`/`OPERATON_PASSWORD` for the
+server and in `vite preview`. Set `OPERATON_BASE_URL` in the shell (and `OPERATON_USER`/`OPERATON_PASSWORD` for the
 local engine), or the advice shows as unavailable.
 
 ## Scenarios
@@ -209,10 +209,14 @@ contract tests) share one sandbox.
 | `npm run lint`          | ESLint without warnings; pages do not import the frame; only `src/api/` fetches |
 | `npm run check-format`  | Prettier                                                                        |
 | `npm run build`         | Production build                                                                |
-| `npm run check-bundle`  | No Operaton URL, `localhost:8081` or `demo:demo` in `dist/`                     |
+| `npm run check-bundle`  | No server-only details in `dist/` (below)                                       |
 
-The pre-push hook and both deploy workflows run them, except `test:e2e`: the workflows run it,
-the pre-push hook does not, and the owner runs it locally before a pull request. The ADR ruleset is vendored in
+`check-bundle` refuses an Operaton address (`localhost:8081`, `operaton.open-regels.nl`), the local login (`demo:demo`), the git server (`git.open-regels.nl`) and `GITLAB_` in every build, and in a build without `VITE_FEEDBACK=aan` also the feedback form's strings.
+
+Both deploy workflows run them all. The pre-push hook (`.husky/pre-push`) runs `deps:check`
+first, then `lint`, `typecheck`, `npm test`, `test:api`, `lint:contract` and `check-format`; it
+does not run `test:e2e`, `build` or `check-bundle`. The owner runs `test:e2e` locally before a
+pull request. The ADR ruleset is vendored in
 `api/.spectral.yaml`; refresh it from `https://static.developer.overheid.nl/adr/ruleset.yaml`
 at the start of each iteration and note the date in its first line. developer.overheid.nl is
 moving its tooling; if it publishes a successor to the Spectral ruleset, record the switch in

@@ -1874,9 +1874,9 @@ components:
       in: header
       required: false
       description: >-
-        Alleen voor ontwikkeling en acceptatie: kiest een nagebootste burger. De API negeert
-        deze header tenzij `LVG_SCENARIOS=on` is ingesteld. Zonder geldige header geldt
-        `een-woning`.
+        Kiest een nagebootste burger. De API gebruikt deze header alleen waar
+        `LVG_SCENARIOS=on` is ingesteld: op de acceptatiesite en de stabiele site, in previews
+        en lokaal. Elders negeert de API de header. Zonder geldige header geldt `een-woning`.
       schema:
         type: string
         enum: [geen-woning, een-woning, drie-woningen]
