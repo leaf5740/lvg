@@ -337,6 +337,10 @@ tot`, and 8b restyled after wireframe 2b when the first build followed only the 
   owner's acceptance test on the preview of #32 (Vite 8.3.8). That test found that only
   Voorbeeldlaan 73 B offered the roof insulation advice with `Drie woningen`; #62 (Task 30b)
   gave the other two properties a roof.
+- **Part 5 designed (29 December 2026):** Toestemmingen moves from Wonen to its own item in the
+  side menu and follows the consent pages of the GBO demo, so a resident who uses both services
+  meets one function under one name. Spec "Part 5, 29 December 2026" and sections 1, 3, 8b, 8c
+  and 10; reference designs in `docs/designs/part-5/`; plan Tasks 32 to 36.
 - **Next:** the promotion of 2026.12.0 to `main`, when the owner says so (Task 31, Step 3).
   Task 23a Step 7 follows on `main`.
 - **Built:** Parts 1b to 4 (Tasks 11 to 30b), on `acc` since 1 December 2026; `main` has Parts

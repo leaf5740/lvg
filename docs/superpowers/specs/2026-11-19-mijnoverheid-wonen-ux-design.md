@@ -1,7 +1,8 @@
 # MijnOverheid Wonen: UX design and front-end architecture
 
 Date: 19 November 2026
-Status: iteration 2. Reviewed with the owner on 19 November 2026. Brought in line with the code
+Status: iteration 2; Part 5 (Toestemmingen, 29 December 2026) is designed and not built yet, and
+sections 1, 3, 8b, 8c and 10 already describe it. Reviewed with the owner on 19 November 2026. Brought in line with the code
 on `acc` and `main` on 9 December 2026: `acc` runs release 2026.12.0 (Parts 1b to 4, API 1.7.0,
 DMN version 23, a sandbox per browser tab, feedback from the test band), `main` still runs
 release 2026.11.0 (Parts 1b to 2b, API 1.4.0) until the owner promotes 2026.12.0. Iteration 1
@@ -218,6 +219,26 @@ Designed with the owner after Part 3 shipped to `acc`. Built in one branch and o
 | Duration on 8b           | The default as one line with an `Aanpassen` button that opens the choices, as in wireframe 2b. Without script, and after a 400, the choices are open                                                  |
 | 8c                       | Restyled after wireframe 2c; its `Beheer gegevens` link now leads to the overview                                                                                                                     |
 
+### Part 5, 29 December 2026
+
+A resident can use several services in MijnOverheid at the same time. The GBO demo (consent for
+an installer, `gbo-toestemmingsportaal-minbzk.simulatie.datastelsel.nl`) has its own
+Toestemmingen in the MijnOverheid menu; LVG had the same function under Wonen, under another
+name. Part 5 makes them one: the same place, the same names, the same steps. Source for the
+comparison: the GBO demo's code (`toestemmingsportaal-frontend/src`) and its screens of
+29 December 2026. Reference designs: `docs/designs/part-5/`.
+
+| Topic                   | Decision                                                                                                                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Place                   | (Owner) Toestemmingen is its own item in the side menu, directly under Lopende zaken. The card on Wonen goes. Routes move to `/nl/toestemmingen`                                                                                         |
+| Name                    | `Beheer gegevens` becomes `Toestemmingen` everywhere a resident reads it; the overview's title is `Mijn toestemmingen`                                                                                                                   |
+| Copy                    | A label, heading, status or button that both demos have gets the GBO demo's words. A better word is changed in both demos together, never in one                                                                                         |
+| Overview                | Tabs `Actief` and `Verlopen`, the columns `Afnemer`, `Onderwerp`, `Geldig tot`, and the GBO demo's four questions                                                                                                                        |
+| Status                  | `Actief`, `Verlopen`, `Ingetrokken`. Whether data was fetched (FR-22) moves out of the status into `Gebruik`                                                                                                                             |
+| Consent screen (8b, 8c) | The GBO demo's title, summary block, confirmation, buttons and counter around LVG's own steps                                                                                                                                            |
+| Kept from LVG           | (Owner) The confirmation page for withdrawing, not the GBO demo's dialog, and the link to Toestemmingen on the property page, the AVG box (FR-24, FR-25), the CSV (FR-20), the choice of duration (FR-11), LUX styling and the G&B frame |
+| Menu item during 8b, 8c | Wonen stays active: the resident starts and ends in Dakisolatie, and the breadcrumb says so. In the GBO demo the request comes from outside, so there Toestemmingen is active                                                            |
+
 ## Goals
 
 - All seven content pages and the consent steps work in the browser on `acc`, desktop and
@@ -295,24 +316,25 @@ Routes are relative to a configurable base path, so MijnOverheid can mount them 
 URL. `:woningId` is an opaque identifier from the API, never an address or a BAG id that
 reveals one.
 
-| Route                                                       | Page                      | Breadcrumb (desktop)                  | Back link (mobile) | API resource                               |
-| ----------------------------------------------------------- | ------------------------- | ------------------------------------- | ------------------ | ------------------------------------------ |
-| `/nl/wonen`                                                 | Wonen (landing)           | Home › Wonen                          | Home               | `GET /api/v1/wonen`                        |
-| `/nl/wonen/koopwoningen`                                    | Koopwoningen (list)       | Home › Wonen › Koopwoningen           | Wonen              | `GET /api/v1/woningen`                     |
-| `/nl/wonen/koopwoningen/:woningId`                          | Woning (summary)          | … › Koopwoningen › [adres]            | Koopwoningen       | `GET /api/v1/woningen/{id}`                |
-| `/nl/wonen/koopwoningen/:woningId/kadaster`                 | Kadastrale gegevens       | … › [adres] › Kadaster                | [adres]            | `GET /api/v1/woningen/{id}/kadaster`       |
-| `/nl/wonen/koopwoningen/:woningId/woz`                      | WOZ-gegevens              | … › [adres] › WOZ                     | [adres]            | `GET /api/v1/woningen/{id}/woz`            |
-| `/nl/wonen/koopwoningen/:woningId/energielabel`             | Energielabel              | … › [adres] › Energielabel            | [adres]            | `GET /api/v1/woningen/{id}/energielabel`   |
-| `/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie` | Dakisolatie (new)         | … › Energielabel › Dakisolatie        | Energielabel       | `GET /api/v1/woningen/{id}/dakisolatie`    |
-| `…/dakisolatie/aannemer`                                    | Kies een aannemer (new)   | … › Dakisolatie › Aannemer kiezen     | Dakisolatie        | `GET /api/v1/woningen/{id}/aannemers`      |
-| `…/dakisolatie/toestemming`                                 | Toestemming (new)         | … › Dakisolatie › Toestemming         | Aannemer kiezen    | `POST /api/v1/woningen/{id}/toestemmingen` |
-| `…/dakisolatie/toestemming/:kenmerk`                        | Toestemming gegeven (new) | … › Dakisolatie › Toestemming gegeven | Dakisolatie        | `GET /api/v1/toestemmingen/{kenmerk}`      |
-| `/nl/wonen/beheer-gegevens`                                 | Beheer gegevens (Part 4)  | Home › Wonen › Beheer gegevens        | Wonen              | `GET /api/v1/toestemmingen`                |
-| `/nl/wonen/beheer-gegevens/:kenmerk`                        | Toestemming (detail)      | … › Beheer gegevens › [gedeeldMet]    | Beheer gegevens    | `GET /api/v1/toestemmingen/{kenmerk}`      |
-| `/nl/wonen/beheer-gegevens/:kenmerk/intrekken`              | Toestemming intrekken     | … › [gedeeldMet] › Intrekken          | [gedeeldMet]       | `POST …/{kenmerk}/intrekking`              |
-| `/nl/wonen/beheer-gegevens/:kenmerk/ingetrokken`            | Toestemming ingetrokken   | … › [gedeeldMet] › Ingetrokken        | Beheer gegevens    | `GET /api/v1/toestemmingen/{kenmerk}`      |
-| `/nl/wonen/nog-niet-beschikbaar`                            | Nog niet beschikbaar      | Home › Wonen › Nog niet beschikbaar   | Wonen              | none                                       |
-| any other path                                              | Pagina niet gevonden      | Home                                  | Home               | none                                       |
+| Route                                                       | Page                      | Breadcrumb (desktop)                | Back link (mobile) | API resource                                         |
+| ----------------------------------------------------------- | ------------------------- | ----------------------------------- | ------------------ | ---------------------------------------------------- |
+| `/nl/wonen`                                                 | Wonen (landing)           | Home › Wonen                        | Home               | `GET /api/v1/wonen`                                  |
+| `/nl/wonen/koopwoningen`                                    | Koopwoningen (list)       | Home › Wonen › Koopwoningen         | Wonen              | `GET /api/v1/woningen`                               |
+| `/nl/wonen/koopwoningen/:woningId`                          | Woning (summary)          | … › Koopwoningen › [adres]          | Koopwoningen       | `GET /api/v1/woningen/{id}`                          |
+| `/nl/wonen/koopwoningen/:woningId/kadaster`                 | Kadastrale gegevens       | … › [adres] › Kadaster              | [adres]            | `GET /api/v1/woningen/{id}/kadaster`                 |
+| `/nl/wonen/koopwoningen/:woningId/woz`                      | WOZ-gegevens              | … › [adres] › WOZ                   | [adres]            | `GET /api/v1/woningen/{id}/woz`                      |
+| `/nl/wonen/koopwoningen/:woningId/energielabel`             | Energielabel              | … › [adres] › Energielabel          | [adres]            | `GET /api/v1/woningen/{id}/energielabel`             |
+| `/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie` | Dakisolatie (new)         | … › Energielabel › Dakisolatie      | Energielabel       | `GET /api/v1/woningen/{id}/dakisolatie`              |
+| `…/dakisolatie/aannemer`                                    | Kies een aannemer (new)   | … › Dakisolatie › Aannemer kiezen   | Dakisolatie        | `GET /api/v1/woningen/{id}/aannemers`                |
+| `…/dakisolatie/toestemming`                                 | Toestemming geven         | … › Dakisolatie › Toestemming geven | Aannemer kiezen    | `POST /api/v1/woningen/{id}/toestemmingen`           |
+| `…/dakisolatie/toestemming/:kenmerk`                        | Toestemming geregistreerd | … › Dakisolatie › Bevestiging       | Dakisolatie        | `GET /api/v1/toestemmingen/{kenmerk}`                |
+| `/nl/toestemmingen` (`?tab=verlopen`)                       | Mijn toestemmingen        | Home › Toestemmingen › Overzicht    | Home               | `GET /api/v1/toestemmingen`                          |
+| `/nl/toestemmingen/:kenmerk`                                | Toestemming (detail)      | Home › Toestemmingen › [gedeeldMet] | Toestemmingen      | `GET /api/v1/toestemmingen/{kenmerk}`                |
+| `/nl/toestemmingen/:kenmerk/intrekken`                      | Toestemming intrekken?    | … › [gedeeldMet] › Intrekken        | [gedeeldMet]       | `POST …/{kenmerk}/intrekking`                        |
+| `/nl/toestemmingen/:kenmerk/ingetrokken`                    | Toestemming ingetrokken   | Home › Toestemmingen › Ingetrokken  | Toestemmingen      | `GET /api/v1/toestemmingen/{kenmerk}`                |
+| `/nl/wonen/beheer-gegevens` and below                       | none (Part 5)             |                                     |                    | redirects to the same path under `/nl/toestemmingen` |
+| `/nl/wonen/nog-niet-beschikbaar`                            | Nog niet beschikbaar      | Home › Wonen › Nog niet beschikbaar | Wonen              | none                                                 |
+| any other path                                              | Pagina niet gevonden      | Home                                | Home               | none                                                 |
 
 `[adres]` is the short address from the API (`Voorbeeldlaan 73 B`), never taken from the URL.
 The breadcrumbs of the Part 3 pages run through Energielabel (`… › [adresKort] › Energielabel
@@ -362,7 +384,7 @@ could take them over.
 | Forms              | Radio groups, checkboxes and buttons (consent steps, Part 3)                                               | `LuxFormFieldRadioGroup`, `LuxFormFieldCheckbox`, `LuxCheckbox`, `LuxButton` |
 | Button link        | A link that looks like a LUX button: it navigates and submits nothing                                      | `KnopLink` (`primair`, `secundair`)                                          |
 | Status tag         | A small rounded tag with the status as text, coloured per status (Part 4)                                  | `StatusLabel`                                                                |
-| Chips              | The elements of a data set as small bordered tags (consent steps, Beheer gegevens)                         | part of `Gegevenssets`; `GegevensChips` from Part 4                          |
+| Chips              | The elements of a data set as small bordered tags (consent steps)                                          | `GegevensChips`, in `Gegevenssets`                                           |
 | Loading            | `Gegevens laden…`                                                                                          | `LoadState` (`aria-busy`)                                                    |
 
 The red "Dit is een schets" text in the designs is a Figma marker and is not built.
@@ -391,14 +413,14 @@ Links whose real target is unknown still lead to "Nog niet beschikbaar".
 ### 1. Wonen (landing)
 
 From the deck, page 2, and `wonen - mobile.pdf`. Three cards in a grid: two columns on desktop,
-one on mobile. Part 4 adds a fourth card (not in the design), so the grid is two by two.
+one on mobile. Part 4 added a fourth card for the consents (not in the design);
+Part 5 removes it, because Toestemmingen is an item in the side menu.
 
 | Card                    | Content                                                                                                                                                                            | Button                      | Target in this iteration                     |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------- |
 | Berichten over uw Buurt | **Bron: Officiële Bekendmakingen** · U vindt hier berichten over vergunningen in uw buurt, zoals evenementen en bouwplannen. Ook vindt u de bekendmakingen van nieuwe regelgeving. | `Berichten over uw Buurt ›` | External link from the API (placeholder URL) |
 | Ik ben woningeigenaar   | **Bron: LVG** · Bekijk de gegevens van uw koopwoning: de kadastrale gegevens, de WOZ-waarde en het energielabel. U ziet ook wat betere dakisolatie kost en oplevert.               | `Bekijk koopwoningen ›`     | Koopwoningen                                 |
 | Ik ben huurder          | **Bron: LVG** · Huurt u een woning? Hier vindt u straks de gegevens over uw huurwoning en over huurtoeslag.                                                                        | `Bekijk huurwoningen ›`     | Page "Nog niet beschikbaar" (out of scope)   |
-| Uw toestemmingen        | **Bron: LVG** · Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.                           | `Beheer gegevens ›`         | Beheer gegevens (Part 4, section 10)         |
 
 The API decides which cards appear (`acties`). Following the deck note, the landing page stays
 visible as long as there are separate pages for buyers and renters.
@@ -437,8 +459,9 @@ WOZ-gegevens ›`.
 4. **Energielabel:** the label scale as a data-list row (one continuous bar), Opnamedatum. Link
    `Bekijk energielabel ›`.
 
-From Part 4, below the main card: the action `beheer-gegevens` as `Beheer gegevens ›` with
-`Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.` (section 10).
+From Part 4, below the main card: the action `beheer-gegevens` as `Toestemmingen ›` (Part 5; was
+`Beheer gegevens ›`) with `Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.`
+(section 10).
 
 Followed by the FAQ card. A section whose source failed shows its own short error line
 (`Deze gegevens zijn nu niet beschikbaar.`) while the other sections stay visible: the API
@@ -619,10 +642,16 @@ wireframe 2b)
 The loader finds the contractor in the API's list. An unknown or missing `aannemer` redirects to
 8a; the API stays the authority (its 400 on submit).
 
-- Title `Toestemming voor het delen van uw gegevens`; breadcrumb `… › Energielabel ›
-Dakisolatie › Toestemming`; back link `Aannemer kiezen` (to 8a).
-- One card. At the top a shaded summary (light blue, `--lux-color-...-subtle`) with a data list:
-  `Aanvrager`: `[naam] — het bedrijf ontvangt de gegevens`; `Doel`: `[doel]`.
+Part 5 gives this page the GBO demo's frame around LVG's three steps; reference designs
+`toestemming-geven-desktop` and `toestemming-geven-mobiel` in `docs/designs/part-5/`.
+
+- Title `Welke gegevens mag [naam] opvragen?`; breadcrumb `… › Energielabel ›
+Dakisolatie › Toestemming geven`; back link `Aannemer kiezen` (to 8a).
+- One card. At the top a light grey block with a data list, two columns from 768 px, label above
+  value: `Wie vraagt`: `[naam]` with `Vooraf gecontroleerde organisatie` small below it; `Doel`:
+  `[doel]`; `Geldig tot`: the `verlooptOp` of the duration chosen in step 2, so it changes with it.
+- Then `Kies welke gegevens u wilt delen. U kunt uw toestemming later intrekken onder
+Toestemmingen.` (`Toestemmingen` bold, not a link: a link would lose the citizen's choices).
 - Three numbered steps. Each heading is an H2 with the number in a filled circle (hidden from
   a screen reader, which hears `1.` instead); the step's content is indented to the heading's
   text on desktop and starts at the card's edge on mobile.
@@ -653,26 +682,35 @@ gegevens uitzetten.` Then one bordered block per data set, in the API's order
 - **Step 3, `In het kort`:** `[toestemmingstekst.kort]`, then the link-style button `Lees de
 volledige juridische tekst` (`JuridischeTekst`, `aria-expanded`), which opens the paragraphs of
   `[toestemmingstekst.juridisch]` below it.
-- A dashed line, then the checkbox `Ik heb gelezen welke gegevens worden gedeeld, met wie en
-waarvoor.`
-- Buttons: `Toestemming geven` (primary, submit) and `Weigeren` (secondary). `Toestemming
-geven` is disabled until the box is ticked. The hint `Vink eerst aan dat u alles hebt gelezen.`
-  (small, italic) is linked with `aria-describedby` and disappears once ticked. Desktop: the
-  hint sits beside the buttons, as in the wireframe. **Part 4, below 768 px:** the hint sits
-  directly under the checkbox, above the buttons, and both buttons are full width, primary first.
+- A bordered block with the checkbox `Ik heb gelezen wie mijn gegevens opvraagt, met welk doel,
+welke gegevens dat zijn en tot wanneer de toestemming geldt.` (Part 5; the dashed line goes).
+- Buttons: `Geef toestemming` (primary, submit) and `Weiger` (secondary), and on the right the
+  small counter `[n] van [m] onderdelen geselecteerd`: the ticked and required sets, and all sets.
+  `Geef toestemming` is disabled until the box is ticked. The hint `Bevestig eerst dat u de
+informatie hebt gelezen. Daarna kunt u toestemming geven.` (small) is linked with
+  `aria-describedby` and disappears once ticked. Desktop: the hint sits under the buttons. Below
+  768 px: the hint sits directly under the checkbox, above the buttons; both buttons are full
+  width, primary first, and the counter follows them.
+- Not taken from the GBO demo: its warning when a set is left out. LVG's optional sets are free
+  to leave out (FR-38), and a warning on the default choice would press the citizen to share more.
 - `Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.` (small)
 - Submitting posts through a router `action`: `{ aannemerId, gegevenssets: [required ids,
 checked optional ids], termijnDagen }` to `POST /woningen/{id}/toestemmingen`. On 201 the
   action redirects to 8c with the `kenmerk`. On 400 the page stays, keeps the citizen's choices,
   and shows a `Melding` (`error`) with the API's `burgerActie` at the top of the form, which
   takes focus. Other errors go to the route's error state.
-- `Weigeren` sends nothing to the API and navigates to Dakisolatie with the state
-  `{ geweigerd: true }`.
+- `Weiger` sends nothing to the API and navigates to Dakisolatie with the state
+  `{ geweigerd: true }`, where the message says `U gaf geen toestemming. Er zijn geen gegevens
+gedeeld.` (Part 5).
 
 **8c. Toestemming gegeven** (`…/dakisolatie/toestemming/[kenmerk]`, wireframe 2c)
 
-- Title `Toestemming gegeven`; breadcrumb `… › Energielabel › Dakisolatie › Toestemming
-gegeven`; back link `Dakisolatie`.
+- **Part 5:** title `Toestemming geregistreerd`; breadcrumb `… › Energielabel › Dakisolatie ›
+Bevestiging`; back link `Dakisolatie`. The lead sentence is `U gaf toestemming aan [gedeeldMet].
+U kunt deze later intrekken onder Toestemmingen.`, with `Toestemmingen` as the link of the action
+  `beheer-gegevens`; it replaces the lead sentence and the last line described below. The label
+  `Kenmerk` becomes `Toestemmings-ID`. The GBO demo's countdown is not taken over: the citizen
+  started inside MijnOverheid, so there is no other site to return to. The rest stays as in Part 4.
 - As built in Part 3: a `Melding` (`ok`) and a data list in a plain card. **Part 4,** after
   wireframe 2c, one card with, centred: a check icon in a green circle (48 px, `aria-hidden`)
   and the sentence `[gedeeldMet] kan uw gegevens nu ophalen om een offerte te maken.` in the
@@ -732,124 +770,118 @@ grey page background uses LUX's dark blue.
 - `Pagina niet gevonden`: `Deze pagina bestaat niet (meer).` Link `Naar Wonen ›`.
 - `Nog niet beschikbaar`: `Deze pagina is nog in ontwikkeling.` Link back.
 
-### 10. Beheer gegevens (Part 4, from the consent wireframes, round 1)
+### 10. Toestemmingen (Part 5; was Beheer gegevens in Part 4)
 
-Wireframes 1a (overview), 1b (detail and withdrawing) and 1c (rights after withdrawing), with
-their FR references (FR-20 to FR-25, FR-31). One page for all of the citizen's consents, across
-properties, under Wonen. The wireframe's left menu and tabs belong to the old "Mijn woning"
-site and are not built; the MijnOverheid frame provides the navigation. Reference designs:
-`docs/designs/part-4/`.
+One place for all of the citizen's consents, across properties, as its own item in the
+MijnOverheid menu. Part 4 built these pages under Wonen from wireframes 1a, 1b and 1c, with
+their FR references (FR-20 to FR-25, FR-31); Part 5 gives them the place, names and order of the
+GBO demo. Reference designs: `docs/designs/part-5/` (those of section 10 in `part-4/` are history).
 
-Every consent has one of four statuses, decided by the API and shown as a tag with its text
-(`StatusLabel`); colour only supports the text:
+The API decides the status and the group; the page never derives either:
 
-| `status`      | Tag text (`statusTekst`)      | Colour (tag background, text) | Meaning                                         |
-| ------------- | ----------------------------- | ----------------------------- | ----------------------------------------------- |
-| `actief`      | `Actief · nog niet opgehaald` | light blue, dark blue         | Valid; the company has not fetched anything yet |
-| `opgehaald`   | `Opgehaald · nog geldig`      | light green, dark green       | Valid; the company fetched data at least once   |
-| `verlopen`    | `Verlopen`                    | light grey, dark grey         | The end date has passed                         |
-| `ingetrokken` | `Ingetrokken`                 | light red, dark red           | The citizen withdrew it                         |
+| `status`      | Tag text (`statusTekst`) | `groep` (tab) | Colour (tag background, text) |
+| ------------- | ------------------------ | ------------- | ----------------------------- |
+| `actief`      | `Actief`                 | `actief`      | light blue, dark blue         |
+| `opgehaald`   | `Actief`                 | `actief`      | light blue, dark blue         |
+| `verlopen`    | `Verlopen`               | `verlopen`    | light grey, dark grey         |
+| `ingetrokken` | `Ingetrokken`            | `verlopen`    | light red, dark red           |
 
-Each colour pair meets 4.5:1. The page never derives a status from dates.
+`actief` and `opgehaald` look the same on purpose: one word in two colours would raise a question
+the page does not answer. Whether data was fetched is said in words (`gebruikTekst`, `Gebruik`).
 
-**10a. Beheer gegevens** (`/nl/wonen/beheer-gegevens`, wireframe 1a)
+**10a. Mijn toestemmingen** (`/nl/toestemmingen`)
 
-- Loader `haalToestemmingen` (`GET /toestemmingen`). Title `Beheer gegevens`; breadcrumb
-  `Home › Wonen › Beheer gegevens`; back link `Wonen`.
-- Card with the title `Toestemmingen aan bedrijven` and the text `Hier ziet u aan welke
-bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. De nieuwste staat
-bovenaan.`
-- A list (`ToestemmingenLijst`), newest first as the API sends it. Each item is one full-width
-  link to 10b, like the rows of Koopwoningen, separated by very light lines, with a blue `›`
-  at the right:
-  - line 1: `[gedeeldMet]` (bold, brand blue);
-  - line 2, small and subdued: `[doel] · [woning.adresKort] · [aantalGegevenssets]
-gegevenssets` (`1 gegevensset` for one; the API sends the count, the page only chooses the
-    word);
-  - the status tag; and `[datum.label] [datum.waarde]` (`Geldig tot 15 december 2026`,
-    `Verlopen op 21 november 2026`, `Ingetrokken op 11 november 2026`), label from the API.
-  - From 768 px the item is a grid: name and line 2 on the left, the tag, the date, the
-    chevron; below 768 px they stack, with the tag above the date.
-- Below the list, with the action `download-overzicht`: a secondary button `Download overzicht
-(CSV)` with a download icon (`DownloadKnop`). It fetches the CSV through `src/api/` and saves
-  it as `toestemmingen.csv`. A failure shows a `Melding` (`error`) with the `burgerActie` under
-  the button, which takes focus.
-- Without consents: `U heeft nog geen toestemming gegeven aan een bedrijf.` and no download
-  button (the API leaves the action out).
-- No FAQ card and no contact card in this iteration.
-- Print: the frame and the download button are hidden (`@media print`), so the browser's print
-  to PDF gives a clean overview.
+- Loader `haalToestemmingen`. Title `Mijn toestemmingen`; breadcrumb `Home › Toestemmingen ›
+Overzicht`; back link `Home`.
+- One card without a title. At the top two tabs, `Actief ([n])` and `Verlopen ([n])`, each with
+  the number of consents in its group. They are links to `/nl/toestemmingen` and
+  `/nl/toestemmingen?tab=verlopen` in a `nav` with the label `Soort toestemmingen`; the open one
+  has `aria-current="page"`. Any other `tab` value shows Actief. Links, because the choice is in
+  the address (Back works) and no arrow-key pattern is needed. Focus stays on the chosen tab.
+- The list (`ToestemmingenLijst`): the consents of the open group, in the API's order (newest
+  first). Each item is one full-width link to 10b with a blue `›`. From 768 px a header line
+  (`aria-hidden`: each row says it itself) names the columns:
+  - `Afnemer`: `[gedeeldMet]`, bold, brand blue;
+  - `Onderwerp`: `[onderwerp]`, and below it, small and subdued, `[woning.adresKort] ·
+[gebruikTekst]`;
+  - third column on Actief `Geldig tot`: `[datum.waarde]`, with `[datum.label]` visually hidden in
+    front of it. On Verlopen the column is `Status` and shows both: `Ingetrokken op 9 december
+2026`. The GBO demo shows the original end date there, which does not tell a withdrawn consent
+    from an expired one.
+  - Below 768 px the header line goes, the cells stack, and `[datum.label]` is visible.
+- An empty tab: `U heeft geen actieve toestemmingen.` or `U heeft geen verlopen of ingetrokken
+toestemmingen.`
+- Below the list, on both tabs, with the action `download-overzicht`: the secondary button
+  `Download overzicht (CSV)` (`DownloadKnop`), as built in Part 4. The file holds both groups.
+- Then the FAQ card with the API's `veelgesteldeVragen`, the GBO demo's four questions word for
+  word:
+  1. `Wat is een toestemming?` `Een toestemming geeft een organisatie het recht om bij een
+overheidsbron gegevens over u op te halen, zonder dat u die zelf hoeft op te sturen. U geeft per
+onderwerp aan welke gegevens gedeeld mogen worden en hoe lang.`
+  2. `Hoe trek ik een toestemming in?` `Klik op de toestemming in het overzicht en kies
+"Toestemming intrekken". De organisatie kan vanaf dat moment uw gegevens niet meer ophalen.`
+  3. `Welke organisaties kunnen mij om toestemming vragen?` `Alleen organisaties die zijn
+aangesloten op de Gemeenschappelijke Bronontsluiting (GBO) en die voldoen aan de voorwaarden van
+uw sector.`
+  4. `Ik heb een vraag over een toestemming.` `Neem contact op met de helpdesk van MijnOverheid.
+Klik op "Contact" onderaan deze pagina.`
+- Print: as in Part 4, the frame and the download button are hidden.
 
-**10b. Toestemming voor [gedeeldMet]** (`/nl/wonen/beheer-gegevens/[kenmerk]`, wireframe 1b)
+**10b. Toestemming voor [gedeeldMet]** (`/nl/toestemmingen/[kenmerk]`)
 
-- Loader `haalToestemming`. Title `[gedeeldMet]`; breadcrumb `Home › Wonen › Beheer gegevens ›
-[gedeeldMet]`; back link `Beheer gegevens`.
-- Card 1, title `Over deze toestemming` with the status tag on its right (below the title on
-  mobile), then a data list: `Woning`
-  (`[woning.adres]`), `Doel` (`[doel]`), `Gegeven op` (`[gegevenOp]`, date and time),
-  `[datum.label]` (`[datum.waarde]`), `Kenmerk` (`[kenmerk]`).
-- Section `Gedeelde gegevens` (H3): the sets as chips, as on 8b, with the small text `U ziet
-hier niet de gegevens zelf.`
-- Section `Logboek` (H3): `Wat er met deze toestemming is gebeurd, de nieuwste bovenaan.` and an
-  ordered list of `logboek`, each `[moment]` (date and time, bold) and `[tekst]`, with a thin
-  line on the left as in the wireframe. The log is the API's (FR-31).
-- Card 2, only with the action `trek-in`, title `Toestemming intrekken`: `Trekt u deze
-toestemming in? Dan kan [gedeeldMet] geen nieuwe gegevens meer ophalen. Gegevens die het
-bedrijf al heeft, blijven bij het bedrijf.` and a secondary `KnopLink` `Trek toestemming in`
-  to 10c. The wireframe's red block is not used: the action is reversible by giving consent
-  again, and the confirmation page carries the weight.
-- Without `trek-in` (expired or withdrawn): no card 2. A withdrawn consent with
-  `opgehaaldeGegevens` shows the box of 10d (`Al opgehaalde gegevens verwijderen?`) instead.
-- Then `Naar Beheer gegevens ›`.
-- An unknown `kenmerk`: the 404 page `Deze toestemming is niet gevonden`, `Deze toestemming
-bestaat niet (meer).`, `Naar Beheer gegevens ›` (the `toestemming` variant, now with a link
-  per route: under Dakisolatie to Dakisolatie, under Beheer gegevens to the overview).
+- Loader `haalToestemming`. Title `[gedeeldMet]` with the status tag beside it (not part of the
+  H1); breadcrumb `Home › Toestemmingen › [gedeeldMet]`; back link `Toestemmingen`.
+- Card 1, no title, a data list: `Toestemmings-ID` (`[kenmerk]`), `Onderwerp` (`[onderwerp]`),
+  `Woning` (`[woning.adres]`), `Doel` (`[doel]`), `[datum.label]` (`[datum.waarde]`).
+- Card 2, `Gedeelde gegevens`: the sets as a plain bold list, and small `U ziet hier niet de
+gegevens zelf.`
+- Card 3, `Gebruik`: an ordered list of `gebruik`, each with `[moment]` (date and time, subdued,
+  on the left from 768 px), `[tekst]`, and below it `Voor: [doel]`. Without entries: `Deze
+toestemming is nog niet gebruikt.` The GBO demo's `Details` (processing activity, legal basis) is
+  left out: LVG's mock has no such data.
+- Card 4, `Geschiedenis`: an ordered list of `geschiedenis` with a dot, `[tekst]` (bold) and
+  `[moment]` below it.
+- A withdrawn consent with `opgehaaldeGegevens` then shows the box of 10d (`Al opgehaalde
+gegevens verwijderen?`).
+- Then, side by side: with the action `trek-in` a secondary `KnopLink` with its `tekst`
+  (`Toestemming intrekken`) to 10c, and `Terug naar overzicht ›`, to the tab of the consent's
+  `groep`. The card that explained withdrawing goes; 10c explains it.
+- An unknown `kenmerk`: the 404 page as before, with `Naar Toestemmingen ›` and the breadcrumb
+  `Home › Toestemmingen › …`; under Dakisolatie still `Naar Dakisolatie ›` under Wonen.
 
-**10c. Toestemming intrekken** (`/nl/wonen/beheer-gegevens/[kenmerk]/intrekken`)
+**10c. Toestemming intrekken?** (`/nl/toestemmingen/[kenmerk]/intrekken`)
 
-- Loader `haalToestemming`; without the action `trek-in` it redirects to 10b (the API decides
-  whether withdrawing is possible). Title `Toestemming intrekken`; breadcrumb `… › Beheer
-gegevens › [gedeeldMet] › Intrekken`; back link `[gedeeldMet]`.
-- Card: `Weet u zeker dat u uw toestemming voor [gedeeldMet] wilt intrekken?` (lead), a data
-  list `Bedrijf`, `Doel`, `Woning`, then the H2 `Wat gebeurt er dan?` with a list:
-  - `[gedeeldMet] kan vanaf nu geen gegevens meer ophalen.`
-  - `Gegevens die het bedrijf al heeft, blijven bij het bedrijf. U kunt het bedrijf vragen ze
-te verwijderen.`
-  - `U kunt de toestemming niet terugzetten. Wilt u later toch gegevens delen? Dan geeft u
-opnieuw toestemming.`
-- A router `Form` with `method="post"`: `Ja, trek mijn toestemming in` (`LuxButton`, primary,
-  submit) and `Annuleren` (`KnopLink`, secondary, to 10b). Mobile: full width, primary first.
-- The action posts to `POST /toestemmingen/{kenmerk}/intrekking`. On 201 it redirects to 10d.
-  On 409 (already withdrawn or expired) the page shows a `Melding` (`error`) with the
-  `burgerActie`, which takes focus, and the submit button goes (the `Annuleren` link stays,
-  now `Terug`). A 404 goes to the not-found page.
+- Loader and redirect as in Part 4: without `trek-in`, to 10b. Title `Toestemming intrekken?`;
+  breadcrumb `Home › Toestemmingen › [gedeeldMet] › Intrekken`; back link `[gedeeldMet]`.
+- Card: lead `U staat op het punt uw toestemming aan [gedeeldMet] in te trekken.` (name bold) and a
+  list:
+  - `[gedeeldMet] kan vanaf dat moment uw gegevens niet meer opvragen.`
+  - `Gegevens die het bedrijf al heeft, blijven bij het bedrijf. U kunt het bedrijf vragen ze te
+verwijderen.` (LVG's own line, FR-24)
+  - `Lopende processen kunnen hierdoor stagneren.`
+  - `U kunt later opnieuw toestemming geven via dezelfde dienst.`
+- A router `Form` with `method="post"`: `Ja, intrekken` (primary, submit) and `Annuleren`
+  (`KnopLink`, secondary, to 10b). Mobile: full width, primary first. The action, the 409 and the
+  404 as in Part 4.
 
-**10d. Toestemming ingetrokken** (`/nl/wonen/beheer-gegevens/[kenmerk]/ingetrokken`,
-wireframe 1c)
+**10d. Toestemming ingetrokken** (`/nl/toestemmingen/[kenmerk]/ingetrokken`)
 
-- Loader `haalToestemming`; with a `status` other than `ingetrokken` it redirects to 10b.
-  Title `Toestemming ingetrokken`; breadcrumb `… › Beheer gegevens › [gedeeldMet] ›
-Ingetrokken`; back link `Beheer gegevens`.
-- A `Melding` (`ok`): `[gedeeldMet] kan geen nieuwe gegevens meer ophalen. Probeert het bedrijf
-het toch, dan wordt dat geweigerd.`
-- Data list: `Ingetrokken op` (`[ingetrokkenOp]`, date and time), `Kenmerk`.
-- With `opgehaaldeGegevens` (the company fetched data before the withdrawal), a section in a
-  light yellow box (`Melding`-like, local `AvgKader`, no warning icon: it is information) with
-  the H2 `Al opgehaalde gegevens verwijderen?`, the API's `opgehaaldeGegevens.uitleg` (B1, from
-  `teksten.js`, for example `Op 26 november 2026 heeft IsolatieGroep Rotterdam al gegevens
-opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat
-vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).`), and a data
-  list `Contact`: `[contact.naam]` (`Privacyfunctionaris`), `E-mail` as a `mailto:` link
-  (`[contact.email]`). FR-24 and FR-25.
-- `Naar Beheer gegevens ›`.
+- Loader and redirect as in Part 4. Title `Toestemming ingetrokken`; breadcrumb `Home ›
+Toestemmingen › Ingetrokken`; back link `Toestemmingen`.
+- A `Melding` (`ok`): `[gedeeldMet] kan deze gegevens niet meer ophalen. Het toestemmingsregister
+is direct bijgewerkt; bij een volgende aanvraag krijgt [gedeeldMet] een weigering.`
+- `De toestemming staat nu in het overzicht onder Verlopen.` (`Verlopen` bold).
+- With `opgehaaldeGegevens`: the AVG box (`AvgKader`) as in Part 4 (FR-24, FR-25).
+- A primary `KnopLink` `Terug naar overzicht` to `/nl/toestemmingen?tab=verlopen`. The data list
+  (`Ingetrokken op`, `Kenmerk`) goes; 10b has both.
 
 **Entrances**
 
-- Wonen (section 1): a fourth card, see there.
-- Woning (section 3): below the main card, the action `beheer-gegevens` as `Beheer gegevens ›`
-  (`MeerLink`) with the text `Bekijk aan welke bedrijven u gegevens over uw woningen hebt
-gegeven.`
-- 8c: the line `U kunt deze toestemming altijd intrekken via Beheer gegevens.`
+- The side menu, on every page.
+- Woning (section 3): below the main card, `Toestemmingen ›`.
+- 8c: the link in the lead sentence.
+- The old addresses under `/nl/wonen/beheer-gegevens` redirect to the same page under
+  `/nl/toestemmingen`, replacing the history entry.
 
 **Sandbox note** in the stand-in frame's band, on every page (the frame does not know the
 route): `Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering. Toestemmingen die u
@@ -860,9 +892,14 @@ hier geeft of intrekt, worden niet bewaard.`
 The stand-in frame reproduces the frame visible in the designs, only far enough to read the
 content in context: a header with the hanging Rijksoverheid logo, `MijnOverheid`, the citizen's
 name `R. Janssen` with a person icon and a blue `Uitloggen` (inactive); the side menu (Home, Berichtenbox with a badge,
-Lopende zaken, Identiteit, Financiën, Werk, Gezondheid, Wonen (active), Vervoer, Onderwijs,
-Instellingen; all except Wonen inactive); and the dark footer with its four columns.
+Lopende zaken, Toestemmingen, Identiteit, Financiën, Werk, Gezondheid, Wonen, Vervoer, Onderwijs,
+Instellingen; all except Toestemmingen and Wonen inactive); and the dark footer with its four columns.
 
+- **Part 5:** Toestemmingen and Wonen are links. The one whose pages are shown is active
+  (`aria-current="page"`): Toestemmingen for every path under `/nl/toestemmingen`, otherwise Wonen.
+  Toestemmingen is not in the G&B design; its icon is a square with a check mark, drawn filled
+  like the others. Below 768 px the menu was hidden, which would leave Toestemmingen without an
+  entrance on a phone; it now shows only its two links, side by side above the content.
 - A band above the header says: `Nagebootst MijnOverheid-kader. Geen onderdeel van de
 oplevering.` From Part 4 it adds: `Toestemmingen die u hier geeft of intrekt, worden niet
 bewaard.` (open question 13). In print the frame is hidden.
@@ -1119,6 +1156,33 @@ ingetrokken of verlopen. Bekijk het overzicht.`
   contact `{ naam: 'Privacyfunctionaris', email: 'privacy@[slug].example' }` (the reserved
   `.example` domain, so no real address is shown).
 
+**Contract additions for Part 5 (API 1.9.0)**
+
+All additions are backwards compatible. The page may not group or name consents itself, so the
+API delivers what the tabs, the columns and the sections need.
+
+- `ToestemmingInLijst` and `Toestemming` gain `groep` (`actief` for the statuses `actief` and
+  `opgehaald`, `verlopen` for `verlopen` and `ingetrokken`) and `onderwerp` (`Gegevens over uw
+woning (LVG)`).
+- `ToestemmingInLijst` gains `gebruikTekst`: `Gebruikt` when data was fetched, otherwise `Nog niet
+gebruikt`.
+- `Toestemming` gains two lists of `{ moment, tekst }`: `gebruik`, newest first, one entry per
+  fetch (`[naam] heeft gegevens ontvangen van [bronnen].`), and `geschiedenis`, oldest first
+  (`Uitgegeven`, `Ingetrokken`, `Verlopen`; the last two under the rules of the log). `[bronnen]`
+  names the sources of the consent's sets: `de Landelijke Voorziening Gebouwen`, and `en RVO` when
+  Energiegegevens is shared. `logboek` stays for existing clients and is marked `deprecated`.
+- `ToestemmingenOverzicht` gains `veelgesteldeVragen` (the existing schema `VeelgesteldeVragen`,
+  without `meer`), with or without consents.
+- `status` keeps its four values. `statusTekst` becomes `Actief` for both `actief` and
+  `opgehaald`.
+- The CSV gains a last column `Gebruik` with `gebruikTekst`, so the file still says what the
+  status text no longer does.
+- `GET /wonen` no longer has the card `toestemmingen`. The action type `beheer-gegevens` keeps its
+  name (a contract value, not copy); its `tekst` becomes `Toestemmingen`. `trek-in` gets the
+  `tekst` `Toestemming intrekken`.
+- Copy that names Beheer gegevens follows: the juridical text (`U kunt deze toestemming altijd
+intrekken onder Toestemmingen.`) and the 404 of a consent (`Ga naar Toestemmingen.`).
+
 The API derives the status in this order: `ingetrokken` when withdrawn; `verlopen` when
 `geldigTot` is before today; `opgehaald` when the log has a fetch; otherwise `actief`. Dates use
 the API's clock (`vandaag()`), so the mock history stays consistent on any day.
@@ -1349,7 +1413,9 @@ here" and issue #37).
    For the Logius intake.
 10. **Intake and namespace.** The intake (code conditions 14.1) assigns the extension's
     namespace and route (`/wonen/...`) and settles its place in the navigation. Not yet
-    scheduled.
+    scheduled. Part 5 adds a second one: Toestemmingen as an item in the main menu is a change to
+    MijnOverheid's navigation, which the ART decides (code conditions 8.4), and it is not clear
+    whether LVG, GBO or MijnOverheid delivers that page.
 11. **Figma access.** The owner's account has view rights only. Editor access for
     steven.gort@ictu.nl lets later iterations read the frames directly.
 12. **Desktop landing page.** The Figma export lacks it; the deck's version is used.
@@ -1361,7 +1427,11 @@ here" and issue #37).
     own sandbox, so visitors no longer see each other's consents.
 14. **Consent texts.** The short summary and the legal text on 8b are mock copy. DvTP or the
     provider has to deliver the real wording.
-15. **Consent statuses and the log.** The status names, the log texts and the AVG text after
+15. **Words shared with the GBO demo.** Part 5 takes over four words that are not B1: `Afnemer`,
+    `Toestemmings-ID`, `Uitgegeven` and `Lopende processen kunnen hierdoor stagneren`. To propose
+    to the GBO demo's owner, for both demos at once: `Organisatie`, `Kenmerk`, `Toestemming
+gegeven` and `Het bedrijf kan uw aanvraag dan misschien niet afronden`.
+    Also earlier: **consent statuses and the log.** The status names, the log texts and the AVG text after
     withdrawing are mock copy in B1 (Part 4). Which events does the real log (LDV, FR-31) show,
     and in what words? For G&B and DvTP.
 16. **Export.** CSV only; FR-20 also names PDF. Is the browser's print to PDF enough?
