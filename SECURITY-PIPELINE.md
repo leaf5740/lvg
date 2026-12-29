@@ -141,6 +141,26 @@ because retargeting does not trigger that workflow. If the check stays on
 The audit fails on a high or critical advisory in shipped dependencies.
 Development-only findings are reported without failing it.
 
+**A run that could not finish is not clean** (#70). When npm cannot reach the registry, gets an
+HTTP error or an HTML page, or prints a report without `vulnerabilities` or `metadata`,
+`scripts/audit-tree.mjs` exits 2 ("could not run") with npm's reason. Only exit 0 closes the
+tracking issue, so a failed request can no longer close an issue about an advisory that is
+still there.
+
+**Accepted advisories** (#69). An advisory that was assessed and accepted, because there is no
+fix yet or it does not apply to how the package is used here, goes in
+`scripts/npm-audit-accepted.txt`: its id (`GHSA-…`), a `#`, and the reason. The audit lists it
+under its own heading and does not fail on it. Accepting is by id, so another advisory in the
+same package fails as usual. A line without a valid id or a reason, or a missing file, stops the
+audit with exit 2. An accepted id that the audit no longer finds is reported, so its line and its
+row below can go. The workflow audits `acc` and `main` with the script and the list from the
+branch it runs on, and a change to either runs it on the pull request. The format is the one
+open-regels/norm-editor uses.
+
+| Advisory | Package | Reason | Accepted on | Look again |
+| -------- | ------- | ------ | ----------- | ---------- |
+| _None._  |         |        |             |            |
+
 On 18 November 2026 the development tree carries GHSA-fc5q-39xc-vjpf in
 `picomatch`, through Vite, Tailwind and `lint-staged`. No patched release exists
 yet.

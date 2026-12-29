@@ -12,39 +12,78 @@
 // audits production dependencies (`--omit=dev`) for the pass/fail verdict:
 // a dev-only advisory is not shipped. Dev findings are still printed.
 //
+// An advisory that was assessed and accepted is listed under its own heading and
+// does not fail the audit (#69). The list is scripts/npm-audit-accepted.txt, or the
+// file in NPM_AUDIT_ACCEPTED: one advisory id (GHSA-…), a `#` and the reason per
+// line. Accepting is by id, so another advisory in the same package still fails.
+// The format is the one open-regels/norm-editor uses.
+//
 // Usage: node scripts/audit-tree.mjs <label>
-// Exit: 0 when no production high/critical advisory, 1 when there is one,
-// 2 when the audit itself could not run — which must not read as "clean".
+// Exit: 0 when no production high/critical advisory that is not accepted, 1 when
+// there is one, 2 when the audit itself could not run — which must not read as
+// "clean": npm's own error report (registry unreachable, an HTTP error, an HTML
+// page), output that is not JSON, a report without `vulnerabilities` or
+// `metadata`, or a missing or malformed list of accepted advisories (#70).
 import { execFileSync } from 'node:child_process';
+import { appendFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const label = process.argv[2] ?? 'HEAD';
+const ID = 'GHSA(?:-[a-z0-9]{4}){3}';
+const ORDER = { critical: 0, high: 1, moderate: 2, low: 3, info: 4 };
+const FAILING = new Set(['critical', 'high']);
 
-function audit(omitDev) {
-  const args = ['audit', '--package-lock-only', '--json'];
-  if (omitDev) args.push('--omit=dev');
-  let out;
-  try {
-    // npm exits non-zero when it finds anything, so the output is on stdout
-    // either way; a real failure is a parse failure, handled below.
-    out = execFileSync('npm', args, {
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-      shell: process.platform === 'win32',
+/** An error that means "the audit could not run", exit 2. */
+class KonNietDraaien extends Error {}
+
+/**
+ * The accepted advisory ids in the text of the list. Comment lines (`#`) and empty
+ * lines are skipped; any other line must be an id, a `#` and a reason.
+ */
+export function acceptedIds(text) {
+  return text
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*(#|$)/.test(line))
+    .map((line) => {
+      const entry = line.match(new RegExp(`^\\s*(${ID})\\s+#\\s*\\S`));
+      if (!entry) {
+        throw new KonNietDraaien(
+          `a line in the list of accepted advisories is not a GHSA id, a # and a reason: ${line.trim()}`
+        );
+      }
+      return entry[1];
     });
-  } catch (e) {
-    out = e.stdout ?? '';
-  }
-  try {
-    return JSON.parse(out);
-  } catch {
-    return null;
-  }
 }
 
+/**
+ * The report in npm's output, checked: npm prints JSON when it fails too, with an
+ * `error` or a `message` and no `vulnerabilities`, so a parsable object is not enough.
+ */
+export function reportFrom(out) {
+  let report;
+  try {
+    report = JSON.parse(out);
+  } catch {
+    throw new KonNietDraaien('npm audit gave output that is not JSON');
+  }
+  if (!report || typeof report !== 'object') {
+    throw new KonNietDraaien('npm audit gave no report');
+  }
+  if (report.error || !report.vulnerabilities || !report.metadata) {
+    const why = report.error?.summary || report.message || report.error?.code || 'no reason given';
+    throw new KonNietDraaien(`npm audit failed: ${String(why).replace(/\s+/g, ' ').trim()}`);
+  }
+  return report;
+}
+
+// The GHSA id of an advisory, from its address.
+const idOf = (url) =>
+  url?.match(new RegExp(`^https://github\\.com/advisories/(${ID})$`))?.[1] ?? null;
+
 // One row per advisory: its title, severity, and which packages carry it.
-function byAdvisory(report) {
+export function byAdvisory(report) {
   const advisories = new Map();
-  for (const entry of Object.values(report.vulnerabilities ?? {})) {
+  for (const entry of Object.values(report.vulnerabilities)) {
     for (const via of entry.via ?? []) {
       if (typeof via === 'string') continue; // an indirect edge, not an advisory
       const key = via.url ?? via.title;
@@ -52,6 +91,7 @@ function byAdvisory(report) {
         title: via.title,
         severity: via.severity,
         url: via.url,
+        id: idOf(via.url),
         packages: new Set(),
       };
       row.packages.add(via.name ?? entry.name);
@@ -61,63 +101,127 @@ function byAdvisory(report) {
   return [...advisories.values()];
 }
 
-const prod = audit(true);
-const all = audit(false);
-if (!prod || !all) {
-  console.error(`::error::${label}: npm audit produced no parsable report`);
-  process.exit(2);
-}
+/**
+ * The verdict and the Markdown section for one tree, from the production and the full
+ * report and the accepted ids.
+ */
+export function summarise(label, prod, all, accepted) {
+  const isAccepted = (a) => a.id !== null && accepted.includes(a.id);
+  const prodAdvisories = byAdvisory(prod);
+  const allAdvisories = byAdvisory(all);
+  const prodKeys = new Set(prodAdvisories.map((a) => a.url ?? a.title));
+  const devOnly = allAdvisories.filter((a) => !prodKeys.has(a.url ?? a.title));
+  const acceptedFound = [...prodAdvisories, ...devOnly].filter(isAccepted);
+  const open = prodAdvisories.filter((a) => !isAccepted(a));
+  const blocking = open.filter((a) => FAILING.has(a.severity));
+  const devOpen = devOnly.filter((a) => !isAccepted(a));
+  const foundIds = new Set(allAdvisories.map((a) => a.id));
+  const unused = accepted.filter((id) => !foundIds.has(id));
 
-const prodAdvisories = byAdvisory(prod);
-const allAdvisories = byAdvisory(all);
-const devOnly = allAdvisories.filter((a) => !prodAdvisories.some((p) => p.title === a.title));
-const blocking = prodAdvisories.filter((a) => a.severity === 'high' || a.severity === 'critical');
+  const fmt = (rows) =>
+    [...rows]
+      .sort((a, b) => (ORDER[a.severity] ?? 9) - (ORDER[b.severity] ?? 9))
+      .map(
+        (a) =>
+          `- **${a.severity}** ${a.title}${a.url ? ` (${a.url})` : ''}\n  packages: ${[...a.packages].sort().join(', ')}`
+      )
+      .join('\n');
 
-const order = { critical: 0, high: 1, moderate: 2, low: 3, info: 4 };
-const fmt = (rows) =>
-  rows
-    .sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9))
-    .map(
-      (a) =>
-        `- **${a.severity}** ${a.title}${a.url ? ` (${a.url})` : ''}\n  packages: ${[...a.packages].sort().join(', ')}`
-    )
-    .join('\n');
-
-const lines = [];
-lines.push(`### ${label}`);
-lines.push('');
-lines.push(
-  `production: ${prodAdvisories.length} advisor${prodAdvisories.length === 1 ? 'y' : 'ies'} ` +
-    `across ${Object.keys(prod.vulnerabilities ?? {}).length} package entries; ` +
-    `dev-only: ${devOnly.length}`
-);
-lines.push('');
-if (prodAdvisories.length) lines.push(fmt(prodAdvisories));
-if (devOnly.length) {
-  lines.push('');
-  lines.push('<details><summary>dev-only advisories</summary>');
-  lines.push('');
-  lines.push(fmt(devOnly));
-  lines.push('');
-  lines.push('</details>');
-}
-if (!prodAdvisories.length && !devOnly.length) lines.push('No advisories.');
-
-const body = lines.join('\n');
-console.log(body);
-if (process.env.GITHUB_STEP_SUMMARY) {
-  const { appendFileSync } = await import('node:fs');
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, body + '\n\n');
-}
-if (process.env.AUDIT_REPORT_FILE) {
-  const { appendFileSync } = await import('node:fs');
-  appendFileSync(process.env.AUDIT_REPORT_FILE, body + '\n\n');
-}
-
-if (blocking.length) {
-  console.error(
-    `::error::${label}: ${blocking.length} high or critical advisory in production dependencies`
+  const lines = [`### ${label}`, ''];
+  lines.push(
+    `production: ${open.length} advisor${open.length === 1 ? 'y' : 'ies'} ` +
+      `across ${Object.keys(prod.vulnerabilities).length} package entries; ` +
+      `dev-only: ${devOpen.length}; accepted: ${acceptedFound.length}`
   );
-  process.exit(1);
+  lines.push('');
+  if (open.length) lines.push(fmt(open));
+  if (acceptedFound.length) {
+    lines.push('');
+    lines.push('**Accepted** (does not fail; SECURITY-PIPELINE.md has the reason)');
+    lines.push('');
+    lines.push(fmt(acceptedFound));
+  }
+  if (unused.length) {
+    lines.push('');
+    lines.push('**Accepted, but not found any more** (remove the line and its row)');
+    lines.push('');
+    lines.push(unused.map((id) => `- \`${id}\` in \`scripts/npm-audit-accepted.txt\``).join('\n'));
+  }
+  if (devOpen.length) {
+    lines.push('');
+    lines.push('<details><summary>dev-only advisories</summary>');
+    lines.push('');
+    lines.push(fmt(devOpen));
+    lines.push('');
+    lines.push('</details>');
+  }
+  if (!open.length && !devOpen.length && !acceptedFound.length) lines.push('No advisories.');
+
+  return { body: lines.join('\n'), blocking, unused };
 }
-process.exit(0);
+
+function audit(omitDev) {
+  const args = ['audit', '--package-lock-only', '--json'];
+  if (omitDev) args.push('--omit=dev');
+  let out;
+  try {
+    // npm exits non-zero when it finds anything and when it fails, so the report on
+    // stdout decides either way (reportFrom).
+    out = execFileSync('npm', args, {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'inherit'],
+      shell: process.platform === 'win32',
+    });
+  } catch (e) {
+    out = e.stdout ?? '';
+  }
+  return reportFrom(out);
+}
+
+function readAccepted() {
+  const file =
+    process.env.NPM_AUDIT_ACCEPTED ??
+    join(fileURLToPath(new URL('.', import.meta.url)), 'npm-audit-accepted.txt');
+  let text;
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch {
+    throw new KonNietDraaien(`the list of accepted advisories is missing: ${file}`);
+  }
+  return acceptedIds(text);
+}
+
+function report(body) {
+  console.log(body);
+  for (const file of [process.env.GITHUB_STEP_SUMMARY, process.env.AUDIT_REPORT_FILE]) {
+    if (file) appendFileSync(file, body + '\n\n');
+  }
+}
+
+function main() {
+  const label = process.argv[2] ?? 'HEAD';
+  try {
+    const accepted = readAccepted();
+    const { body, blocking } = summarise(label, audit(true), audit(false), accepted);
+    report(body);
+    if (blocking.length) {
+      console.error(
+        `::error::${label}: ${blocking.length} high or critical advisory in production dependencies`
+      );
+      return 1;
+    }
+    return 0;
+  } catch (e) {
+    // Anything that stops the audit, expected or not, is "could not run": exit 1
+    // would read as an advisory, exit 0 as clean.
+    const why = e instanceof KonNietDraaien ? e.message : `unexpected error: ${e?.message ?? e}`;
+    report(`### ${label}\n\n- **The audit could not run**: ${why}`);
+    console.error(`::error::${label}: the audit could not run: ${why}`);
+    return 2;
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  process.exitCode = main();
+}
