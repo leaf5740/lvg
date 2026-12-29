@@ -1306,7 +1306,7 @@ Nothing a page shows changes in this task.
 - [x] **Step 3:** Contract, handlers and examples (generated from the handlers, clock at
       19 November 2026, as for 1.6.0), then the zod schemas.
 - [x] **Step 4:** All checks. In `e2e/beheer-gegevens.spec.ts` only the CSV header changes.
-- [ ] **Step 5:** After owner go-ahead, commit `feat: API 1.9.0, groups, use and history of a consent`.
+- [x] **Step 5:** After owner go-ahead, commit `feat: API 1.9.0, groups, use and history of a consent`.
 
 Notes, 29 December 2026: two files outside the list changed with the task:
 `api/src/core/http.test.js` (expects `API-Version` 1.9.0) and
@@ -1369,7 +1369,7 @@ consents are kept for two days, so no request can show that case.
       shows only the action type, the redirect with its tests, and `api/CHANGELOG.md`'s history.
 - [x] **Step 4:** All checks; compare with `wonen-desktop.png` and the menus in
       `toestemmingen-actief-desktop.png` and `toestemmingen-mobiel.png`.
-- [ ] **Step 5:** After owner go-ahead, commit `feat: Toestemmingen as its own item in the side menu`.
+- [x] **Step 5:** After owner go-ahead, commit `feat: Toestemmingen as its own item in the side menu`.
 
 Notes, 29 December 2026: controller ruling, so that Step 3's grep shows only the action type,
 the redirect with its tests and `api/CHANGELOG.md`'s history: every name a resident reads changes
@@ -1423,7 +1423,7 @@ query as well as the rest of the path (`?tab=verlopen`).
       `Terug naar overzicht`; the download holds both groups from either tab; axe on both tabs.
 - [x] **Step 5:** All checks; compare with the `toestemmingen-*` and `toestemming-detail`,
       `-intrekken`, `-ingetrokken` references at 1280 px and 375 px.
-- [ ] **Step 6:** After owner go-ahead, commit `feat: Mijn toestemmingen after the GBO demo`.
+- [x] **Step 6:** After owner go-ahead, commit `feat: Mijn toestemmingen after the GBO demo`.
 
 Notes, 29 December 2026: `statusTekst` of `actief` also became `Actief` (was `Actief · nog niet
 opgehaald`), as the spec's status table and contract additions say; the brief named only
@@ -1456,7 +1456,7 @@ the grey page. `ContentCard` lost its now unused `bijTitel`. The overview route 
 - [x] **Step 3:** Implement, and update the walkthroughs.
 - [x] **Step 4:** All checks; compare with the three `toestemming-ge*` references at 1280 px and
       375 px.
-- [ ] **Step 5:** After owner go-ahead, commit `feat: the consent screen after the GBO demo`.
+- [x] **Step 5:** After owner go-ahead, commit `feat: the consent screen after the GBO demo`.
 
 Notes, 29 December 2026: the counter is a polite live region (`role="status"`): it changes
 only when the resident ticks a set, and is read after the checkbox's own state. Without the action
@@ -1468,6 +1468,6 @@ width below 768 px only, as the spec says (Part 4 had it full width at every wid
 - [ ] **Step 1:** Push and open a pull request into `acc`. On the preview, the owner walks Wonen →
       Dakisolatie → toestemming → Toestemmingen → intrekken → Verlopen beside the GBO demo, on
       desktop and at 375 px, and once by keyboard only.
-- [ ] **Step 2:** Record the part in `docs/runbook.md` and update `CLAUDE.md`, "Current work".
+- [x] **Step 2:** Record the part in `docs/runbook.md` and update `CLAUDE.md`, "Current work".
 - [ ] **Step 3:** The release and the promotion to `main` follow Task 31, Step 3: `main` is still at
       2026.11.0 and has no consent pages yet.

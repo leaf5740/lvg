@@ -1,9 +1,10 @@
 # MijnOverheid Wonen: UX design and front-end architecture
 
 Date: 19 November 2026
-Status: iteration 2; Part 5 (Toestemmingen, 29 December 2026) is designed and not built yet, and
-sections 1, 3, 8b, 8c and 10 already describe it. Reviewed with the owner on 19 November 2026. Brought in line with the code
-on `acc` and `main` on 9 December 2026: `acc` runs release 2026.12.0 (Parts 1b to 4, API 1.7.0,
+Status: iteration 2; Part 5 (Toestemmingen, 29 December 2026) is built on
+`feat/toestemmingen`, awaiting its pull request into `acc`; sections 1, 3, 8b, 8c and 10 describe
+it. Reviewed with the owner on 19 November 2026. Brought in line with the code on `acc` and
+`main` on 9 December 2026: `acc` runs release 2026.12.0 (Parts 1b to 4, API 1.7.0,
 DMN version 23, a sandbox per browser tab, feedback from the test band), `main` still runs
 release 2026.11.0 (Parts 1b to 2b, API 1.4.0) until the owner promotes 2026.12.0. Iteration 1
 delivered the LVG API (plan Part 1); iteration 2 adds Logius's code and authentication
@@ -608,9 +609,9 @@ deze pagina.` instead of the button.
 
 Then the contact card (`LVG`) and the FAQ card.
 
-After the citizen refuses on 8b, this page shows `Melding` (`info`) `U heeft geen gegevens
-gedeeld.` above card 1. The message travels as router navigation state (`{ geweigerd: true }`),
-not in the URL, and disappears on reload.
+After the citizen refuses on 8b, this page shows `Melding` (`info`) `U gaf geen toestemming.
+Er zijn geen gegevens gedeeld.` (Part 5) above card 1. The message travels as router navigation
+state (`{ geweigerd: true }`), not in the URL, and disappears on reload.
 
 ### 8. Toestemming (Part 3, from the consent wireframes; fixes in Part 4, Task 28)
 
