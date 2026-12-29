@@ -7,11 +7,12 @@ import { ContentCard } from '../components/ContentCard';
 import { Koppeling } from '../components/Koppeling';
 import { PageTitle } from '../components/PageTitle';
 import {
-  BEHEER_PAD,
   dakisolatiePad,
   HOME,
   KOOPWONINGEN_PAD,
   KRUIMELPAD_LABEL,
+  TOESTEMMINGEN,
+  TOESTEMMINGEN_PAD,
   WONEN,
   WONEN_PAD,
 } from './paginaKader';
@@ -21,7 +22,7 @@ const SOORTEN = {
     titel: 'Pagina niet gevonden',
     tekst: 'Deze pagina bestaat niet (meer).',
     link: { tekst: 'Naar Wonen', naar: WONEN_PAD },
-    terug: { tekst: 'Home', naar: HOME.naar ?? WONEN_PAD },
+    terug: HOME,
   },
   woning: {
     titel: 'Deze woning is niet gevonden',
@@ -31,17 +32,17 @@ const SOORTEN = {
   },
 } as const;
 
-// A consent under Dakisolatie has its property; one under Beheer gegevens has none.
+// A consent under Dakisolatie has its property; one under Toestemmingen has none.
 type Props = { soort?: keyof typeof SOORTEN } | { soort: 'toestemming'; woningId?: string };
 
 /**
  * A consent's not-found page leads back where the citizen came from: the Dakisolatie page of its
- * property, or Beheer gegevens.
+ * property, under Wonen, or Toestemmingen (Part 5).
  */
 const toestemming = (woningId?: string) => {
   const terug = woningId
     ? { tekst: 'Dakisolatie', naar: dakisolatiePad(woningId) }
-    : { tekst: 'Beheer gegevens', naar: BEHEER_PAD };
+    : { tekst: TOESTEMMINGEN.tekst, naar: TOESTEMMINGEN_PAD };
   return {
     titel: 'Deze toestemming is niet gevonden',
     tekst: 'Deze toestemming bestaat niet (meer).',
@@ -49,6 +50,10 @@ const toestemming = (woningId?: string) => {
     terug,
   };
 };
+
+// With its property the consent is under Wonen (Dakisolatie), otherwise under Toestemmingen.
+const sectieVanToestemming = (props: Props) =>
+  props.soort === 'toestemming' && props.woningId ? WONEN : TOESTEMMINGEN;
 
 export function NietGevondenPage(props: Props) {
   const soort = props.soort ?? 'pagina';
@@ -60,7 +65,7 @@ export function NietGevondenPage(props: Props) {
     soort === 'woning'
       ? [HOME, WONEN, { tekst: 'Koopwoningen', naar: KOOPWONINGEN_PAD }, { tekst: pagina.titel }]
       : soort === 'toestemming'
-        ? [HOME, WONEN, { tekst: pagina.titel }]
+        ? [HOME, sectieVanToestemming(props), { tekst: pagina.titel }]
         : [HOME, { tekst: pagina.titel }];
   return (
     <>

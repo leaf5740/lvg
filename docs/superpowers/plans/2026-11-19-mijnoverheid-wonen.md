@@ -1355,7 +1355,7 @@ consents are kept for two days, so no request can show that case.
   and groups without a link are hidden with CSS. One `nav`, rendered once: a second copy for
   mobile would double every link for the tests and for a screen reader.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - Frame: Toestemmingen comes right after Lopende zaken and links to `/nl/toestemmingen`;
     `aria-current` is on Toestemmingen at `/nl/toestemmingen` and at a consent below it, and on
     Wonen at `/nl/wonen` and at 8b; exactly one item has it; no axe violations.
@@ -1364,12 +1364,27 @@ consents are kept for two days, so no request can show that case.
   - `RouteFout` and `NietGevondenPage`: breadcrumb and link per section.
   - Walkthroughs, on both projects (desktop and `mobiel`): from Wonen through the side menu to the
     overview and back to Wonen; `/nl/toestemmingen` in the list of pages no wider than the viewport.
-- [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement. `git grep -in "beheer.gegevens" -- src api e2e README.md` afterwards
+- [x] **Step 2:** Run the tests. Expected: FAIL.
+- [x] **Step 3:** Implement. `git grep -in "beheer.gegevens" -- src api e2e README.md` afterwards
       shows only the action type, the redirect with its tests, and `api/CHANGELOG.md`'s history.
-- [ ] **Step 4:** All checks; compare with `wonen-desktop.png` and the menus in
+- [x] **Step 4:** All checks; compare with `wonen-desktop.png` and the menus in
       `toestemmingen-actief-desktop.png` and `toestemmingen-mobiel.png`.
 - [ ] **Step 5:** After owner go-ahead, commit `feat: Toestemmingen as its own item in the side menu`.
+
+Notes, 29 December 2026: controller ruling, so that Step 3's grep shows only the action type,
+the redirect with its tests and `api/CHANGELOG.md`'s history: every name a resident reads changes
+from Beheer gegevens to the spec's names in this task, not only those in the file list. That
+covers the H1 `Mijn toestemmingen` and the document title, the breadcrumbs and back links of the
+route table, `Naar Toestemmingen ›` on the 404 and on 10b and 10d (Task 34 restructures those
+pages), the Woning entrance `Toestemmingen ›`, 8c's last line minimally (`U kunt deze toestemming
+altijd intrekken via Toestemmingen.`, Task 35 restructures 8c), the API's action `tekst`, the
+juridical sentence and the 404's `Ga naar Toestemmingen.`, and `README.md`.
+
+Notes, 29 December 2026: files outside the list changed with the task: `src/api/schemas.ts` (a
+comment), `src/pages/WoningPage.module.scss` (the class `.beheer` became `.toestemmingen`), and
+`api/src/resources/aannemers.test.js` (the juridical sentence). 10d's breadcrumb has no company,
+as in the route table: `kruimelsToestemmingen(undefined, 'Ingetrokken')`. The redirect keeps the
+query as well as the rest of the path (`?tab=verlopen`).
 
 ### Task 34: The overview, a consent, and withdrawing it
 

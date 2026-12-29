@@ -46,8 +46,9 @@ describe('WonenPage', () => {
       'Berichten over uw Buurt',
       'Ik ben woningeigenaar',
       'Ik ben huurder',
-      'Uw toestemmingen',
     ]);
+    // Part 5: Toestemmingen is an item in the side menu, no longer a card here.
+    expect(screen.queryByText('Uw toestemmingen')).not.toBeInTheDocument();
     expect(within(kaarten[0]!).getByText('Bron: Officiële Bekendmakingen')).toBeInTheDocument();
     expect(
       within(kaarten[1]!).getByText(/Bekijk de gegevens van uw koopwoning/)

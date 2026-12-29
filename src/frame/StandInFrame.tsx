@@ -1,9 +1,10 @@
 // A stand-in for the MijnOverheid frame, after the delivered design ("koopwoningen - desktop"):
-// the band that says it is a stand-in, the header with the hanging logo, the side menu with
-// Wonen active, and the footer. Everything except Wonen is inert text. Not part of the
-// delivery; content never imports from here.
+// the band that says it is a stand-in, the header with the hanging logo, the side menu, and the
+// footer. In the menu only Toestemmingen and Wonen are links (Part 5); the one whose pages are
+// shown is active. Everything else is inert text. Not part of the delivery; content never
+// imports from here.
 import { type ReactNode, Suspense } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 
 import { LinkNaar } from '../components/LinkNaar';
 import { BuildLine } from './BuildLine';
@@ -16,10 +17,23 @@ import styles from './StandInFrame.module.scss';
 // The side menu in its groups, as in the design.
 const MENU = [
   ['Home', 'Berichtenbox'],
-  ['Lopende zaken'],
+  ['Lopende zaken', 'Toestemmingen'],
   ['Identiteit', 'Financiën', 'Werk', 'Gezondheid', 'Wonen', 'Vervoer', 'Onderwijs'],
   ['Instellingen'],
 ];
+
+// The live items and their paths. The frame keeps its own paths: it never imports from the
+// content. Toestemmingen is active for every path under its own; Wonen for the rest, including
+// 8b and 8c under Dakisolatie (spec, Part 5).
+const LINKS: Record<string, string> = {
+  Toestemmingen: '/nl/toestemmingen',
+  Wonen: '/nl/wonen',
+};
+
+const actiefItem = (pad: string) =>
+  pad === LINKS.Toestemmingen || pad.startsWith(`${LINKS.Toestemmingen}/`)
+    ? 'Toestemmingen'
+    : 'Wonen';
 
 // Mock content for the stand-in, from the delivered design. All inert text.
 const NAAM_BURGER = 'R. Janssen';
@@ -70,7 +84,9 @@ type Props = { scenario: string; scenarioKeuze?: boolean; children: ReactNode };
 
 export function StandInFrame({ scenario, scenarioKeuze = TOON_SCENARIO_KEUZE, children }: Props) {
   const [zoek] = useSearchParams();
+  const { pathname } = useLocation();
   if (zoek.get('kader') === 'uit') return <>{children}</>;
+  const actief = actiefItem(pathname);
 
   return (
     <div className={styles.kader}>
@@ -113,21 +129,25 @@ export function StandInFrame({ scenario, scenarioKeuze = TOON_SCENARIO_KEUZE, ch
       <div className={styles.midden}>
         <nav aria-label="Menu MijnOverheid" className={styles.menu}>
           {MENU.map((groep) => (
-            <ul key={groep[0]} className={styles.menuGroep}>
+            <ul
+              key={groep[0]}
+              className={`${styles.menuGroep} ${groep.some((item) => LINKS[item]) ? styles.metLink : ''}`}
+            >
               {groep.map((item) => {
                 const Icoon = KaderIconen[item];
                 const icoon = Icoon ? <Icoon className={styles.menuIcoon} /> : null;
+                const naar = LINKS[item];
                 return (
-                  <li key={item}>
-                    {item === 'Wonen' ? (
+                  <li key={item} className={naar ? undefined : styles.inert}>
+                    {naar ? (
                       <LinkNaar
-                        naar="/nl/wonen"
-                        aria-current="page"
-                        className={styles.actief}
+                        naar={naar}
+                        aria-current={item === actief ? 'page' : undefined}
+                        className={`${styles.menuLink} ${item === actief ? styles.actief : ''}`}
                         icon={icoon ?? undefined}
                         iconPosition="start"
                       >
-                        Wonen
+                        {item}
                       </LinkNaar>
                     ) : (
                       <span className={styles.menuItem}>

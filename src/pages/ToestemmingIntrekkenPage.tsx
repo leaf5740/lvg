@@ -15,7 +15,7 @@ import { KnopLink } from '../components/KnopLink';
 import { Melding } from '../components/Melding';
 import { PageTitle } from '../components/PageTitle';
 import formulier from './Formulier.module.scss';
-import { KRUIMELPAD_LABEL, kruimelsBeheer, toestemmingPad } from './paginaKader';
+import { KRUIMELPAD_LABEL, kruimelsToestemmingen, toestemmingPad } from './paginaKader';
 import styles from './ToestemmingIntrekkenPage.module.scss';
 
 const TITEL = 'Toestemming intrekken';
@@ -56,7 +56,7 @@ export function ToestemmingIntrekkenPage() {
     <>
       <PageTitle
         titel={TITEL}
-        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsBeheer(t, 'Intrekken') }}
+        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsToestemmingen(t, 'Intrekken') }}
         terug={{ tekst: t.gedeeldMet, naar: terug }}
       />
       <ContentCard>

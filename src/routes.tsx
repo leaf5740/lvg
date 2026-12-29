@@ -1,6 +1,6 @@
 // The route table of the spec ("Information architecture"). Loaders fetch through src/api/;
 // pages only present what they get.
-import { type LoaderFunctionArgs, redirect, type RouteObject } from 'react-router';
+import { type LoaderFunctionArgs, redirect, replace, type RouteObject } from 'react-router';
 
 import { NIET_BESCHIKBAAR_PAD } from './api/acties';
 import { ApiError } from './api/client';
@@ -16,15 +16,15 @@ import {
 } from './api/wonen';
 import { LoadState } from './components/LoadState';
 import { AannemerKiezenPage } from './pages/AannemerKiezenPage';
-import { BeheerGegevensPage } from './pages/BeheerGegevensPage';
 import { DakisolatiePage } from './pages/DakisolatiePage';
 import { EnergielabelPage } from './pages/EnergielabelPage';
 import { Hoofdinhoud } from './pages/Hoofdinhoud';
 import { KadasterPage } from './pages/KadasterPage';
 import { KoopwoningenPage, koopwoningenLoader } from './pages/KoopwoningenPage';
+import { MijnToestemmingenPage } from './pages/MijnToestemmingenPage';
 import { NietBeschikbaarPage } from './pages/NietBeschikbaarPage';
 import { NietGevondenPage } from './pages/NietGevondenPage';
-import { BEHEER_PAD } from './pages/paginaKader';
+import { TOESTEMMINGEN_PAD } from './pages/paginaKader';
 import { RouteFout } from './pages/RouteFout';
 import { ToestemmingDetailPage } from './pages/ToestemmingDetailPage';
 import { ToestemmingGegevenPage } from './pages/ToestemmingGegevenPage';
@@ -49,6 +49,20 @@ function parameter(params: LoaderFunctionArgs['params'], naam: string): string {
 }
 
 const woning = ({ params }: LoaderFunctionArgs) => parameter(params, 'woningId');
+
+// Part 4 had the consents under Wonen. Their old addresses lead to the same page under
+// Toestemmingen, with the rest of the path and the query as they were, and replace their
+// history entry, so Back does not land on the redirect again. The rest comes from the splat,
+// not from the request URL, which still holds the router's basename; `replace` adds it again.
+const OUD_TOESTEMMINGEN_PAD = '/nl/wonen/beheer-gegevens';
+const naarToestemmingen = ({ request, params }: LoaderFunctionArgs) => {
+  const rest = (params['*'] ?? '')
+    .split('/')
+    .filter(Boolean)
+    .map((deel) => `/${encodeURIComponent(deel)}`)
+    .join('');
+  return replace(`${TOESTEMMINGEN_PAD}${rest}${new URL(request.url).search}`);
+};
 
 /** Shown while the first page's data loads, before anything else can render. */
 export const eersteLaden = (
@@ -113,24 +127,26 @@ export const routes: RouteObject[] = [
             loader: ({ params }) => haalToestemming(parameter(params, 'kenmerk')),
             element: <ToestemmingGegevenPage />,
           },
+          { path: OUD_TOESTEMMINGEN_PAD, loader: naarToestemmingen },
+          { path: `${OUD_TOESTEMMINGEN_PAD}/*`, loader: naarToestemmingen },
           {
-            path: BEHEER_PAD,
+            path: TOESTEMMINGEN_PAD,
             loader: () => haalToestemmingen(),
-            element: <BeheerGegevensPage />,
+            element: <MijnToestemmingenPage />,
           },
           {
-            path: `${BEHEER_PAD}/:kenmerk`,
+            path: `${TOESTEMMINGEN_PAD}/:kenmerk`,
             loader: ({ params }) => haalToestemming(parameter(params, 'kenmerk')),
             element: <ToestemmingDetailPage />,
           },
           {
-            path: `${BEHEER_PAD}/:kenmerk/intrekken`,
+            path: `${TOESTEMMINGEN_PAD}/:kenmerk/intrekken`,
             loader: ({ params }) => intrekkenLoader(parameter(params, 'kenmerk')),
             action: ({ params }) => intrekkenAction(parameter(params, 'kenmerk')),
             element: <ToestemmingIntrekkenPage />,
           },
           {
-            path: `${BEHEER_PAD}/:kenmerk/ingetrokken`,
+            path: `${TOESTEMMINGEN_PAD}/:kenmerk/ingetrokken`,
             loader: ({ params }) => ingetrokkenLoader(parameter(params, 'kenmerk')),
             element: <ToestemmingIngetrokkenPage />,
           },

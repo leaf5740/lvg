@@ -7,32 +7,42 @@ export const WONEN_PAD = '/nl/wonen';
 export const KOOPWONINGEN_PAD = '/nl/wonen/koopwoningen';
 
 // MijnOverheid's own home page is outside these pages, so its step has no target here yet.
-export const HOME: Kruimel = { tekst: 'Home', naar: NIET_BESCHIKBAAR_PAD };
-export const WONEN: Kruimel = { tekst: 'Wonen', naar: WONEN_PAD };
+// `satisfies` keeps `naar` a string, so these steps can serve as back links too.
+export const HOME = { tekst: 'Home', naar: NIET_BESCHIKBAAR_PAD } satisfies Kruimel;
+export const WONEN = { tekst: 'Wonen', naar: WONEN_PAD } satisfies Kruimel;
 
 /** The page of one property; the id is opaque, from the API. */
 export const woningPad = (woningId: string) =>
   `${KOOPWONINGEN_PAD}/${encodeURIComponent(woningId)}`;
 
-/** Beheer gegevens: all of the citizen's consents, across properties (spec, section 10). */
-export const BEHEER_PAD = '/nl/wonen/beheer-gegevens';
-export const BEHEER: Kruimel = { tekst: 'Beheer gegevens', naar: BEHEER_PAD };
+/**
+ * Toestemmingen: all of the citizen's consents, across properties, as its own item in the
+ * MijnOverheid menu (spec, section 10). Part 4 had these pages under Wonen.
+ */
+export const TOESTEMMINGEN_PAD = '/nl/toestemmingen';
+export const TOESTEMMINGEN = { tekst: 'Toestemmingen', naar: TOESTEMMINGEN_PAD } satisfies Kruimel;
 
-export const toestemmingPad = (kenmerk: string) => `${BEHEER_PAD}/${encodeURIComponent(kenmerk)}`;
+/** Whether a path is in the Toestemmingen section: the overview or a page below it. */
+export const isToestemmingenPad = (pad: string) =>
+  pad === TOESTEMMINGEN_PAD || pad.startsWith(`${TOESTEMMINGEN_PAD}/`);
+
+export const toestemmingPad = (kenmerk: string) =>
+  `${TOESTEMMINGEN_PAD}/${encodeURIComponent(kenmerk)}`;
 
 /**
- * The breadcrumb under Beheer gegevens: Home › Wonen › Beheer gegevens, then the company of a
- * consent (a link when a page follows it) and the page itself.
+ * The breadcrumb under Toestemmingen (spec, route table): Home › Toestemmingen, then the page
+ * (`Overzicht`, `Ingetrokken`) or the company of a consent, a link when a page follows it
+ * (`[gedeeldMet] › Intrekken`).
  */
-export function kruimelsBeheer(
+export function kruimelsToestemmingen(
   toestemming?: { kenmerk: string; gedeeldMet: string },
   pagina?: string
 ): Kruimel[] {
-  if (!toestemming) return [HOME, WONEN, { tekst: 'Beheer gegevens' }];
+  if (!toestemming) return [HOME, TOESTEMMINGEN, { tekst: pagina ?? 'Overzicht' }];
   const bedrijf = pagina
     ? { tekst: toestemming.gedeeldMet, naar: toestemmingPad(toestemming.kenmerk) }
     : { tekst: toestemming.gedeeldMet };
-  return [HOME, WONEN, BEHEER, bedrijf, ...(pagina ? [{ tekst: pagina }] : [])];
+  return [HOME, TOESTEMMINGEN, bedrijf, ...(pagina ? [{ tekst: pagina }] : [])];
 }
 
 export const dakisolatiePad = (woningId: string) =>

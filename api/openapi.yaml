@@ -129,14 +129,6 @@ paths:
                           type: bekijk-huurwoningen
                           href: '#nog-niet-beschikbaar'
                           tekst: Bekijk huurwoningen
-                      - id: toestemmingen
-                        titel: Uw toestemmingen
-                        bron: LVG
-                        tekst: Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.
-                        actie:
-                          type: beheer-gegevens
-                          href: /api/v1/toestemmingen
-                          tekst: Beheer gegevens
         '400':
           $ref: '#/components/responses/BadRequest'
         '406':
@@ -302,7 +294,7 @@ paths:
                     acties:
                       - type: beheer-gegevens
                         href: /api/v1/toestemmingen
-                        tekst: Beheer gegevens
+                        tekst: Toestemmingen
                     bag:
                       status: beschikbaar
                       adres: Voorbeeldlaan 73 B, Rotterdam
@@ -931,7 +923,7 @@ paths:
 
                             Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
 
-                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
 
                             Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij IsolatieGroep Rotterdam. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-4e07
@@ -993,7 +985,7 @@ paths:
 
                             Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
 
-                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
 
                             Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij EcoTherm Isolatie. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-c3b8
@@ -1055,7 +1047,7 @@ paths:
 
                             Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
 
-                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
 
                             Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij DakTotaal B.V.. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-17fa
@@ -1117,7 +1109,7 @@ paths:
 
                             Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
 
-                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
 
                             Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij WarmteWerken. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-6d53
@@ -1179,7 +1171,7 @@ paths:
 
                             Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
 
-                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
 
                             Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij IsolatieXpert. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-a820
@@ -1241,7 +1233,7 @@ paths:
 
                             Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
 
-                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
 
                             Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij GreenRoof Solutions. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
         '400':
@@ -1340,7 +1332,7 @@ paths:
                         tekst: Terug naar uw woning
                       - type: beheer-gegevens
                         href: /api/v1/toestemmingen
-                        tekst: Beheer gegevens
+                        tekst: Toestemmingen
                       - type: trek-in
                         href: /api/v1/toestemmingen/TS-2026-1119-0001/intrekking
                         tekst: Trek toestemming in
@@ -1433,7 +1425,7 @@ paths:
                         tekst: Terug naar uw woning
                       - type: beheer-gegevens
                         href: /api/v1/toestemmingen
-                        tekst: Beheer gegevens
+                        tekst: Toestemmingen
                       - type: trek-in
                         href: /api/v1/toestemmingen/TS-2026-1114-9003/intrekking
                         tekst: Trek toestemming in
@@ -1674,7 +1666,7 @@ paths:
                         tekst: Terug naar uw woning
                       - type: beheer-gegevens
                         href: /api/v1/toestemmingen
-                        tekst: Beheer gegevens
+                        tekst: Toestemmingen
         '404':
           $ref: '#/components/responses/NotFound'
         '406':

@@ -1,7 +1,7 @@
 // 8c. Toestemming gegeven (spec, section 8; wireframe 2c): a check mark and one lead sentence,
 // what was shared with whom and until when in a shaded summary, the way back to the property as
-// a button, and how to withdraw (Beheer gegevens). The H1 already says "Toestemming gegeven",
-// so the card repeats no heading.
+// a button, and how to withdraw (Toestemmingen, in the side menu from Part 5). The H1 already
+// says "Toestemming gegeven", so the card repeats no heading.
 import { LuxParagraph } from '@lux-design-system/components-react';
 import { useLoaderData } from 'react-router';
 
@@ -26,7 +26,7 @@ export function ToestemmingGegevenPage() {
     const actie = data.acties.find((kandidaat) => kandidaat.type === type);
     return actie ? routeVoorActie(actie, { woningId: woning.id }) : null;
   };
-  const beheer = doel('beheer-gegevens');
+  const toestemmingen = doel('beheer-gegevens');
   const terug = doel('terug-naar-woning');
 
   return (
@@ -71,10 +71,10 @@ export function ToestemmingGegevenPage() {
             <KnopLink naar={terug.naar}>Terug naar uw woning</KnopLink>
           </div>
         )}
-        {beheer && (
+        {toestemmingen && (
           <LuxParagraph className={styles.intrekken}>
             U kunt deze toestemming altijd intrekken via{' '}
-            <Koppeling doel={beheer}>Beheer gegevens</Koppeling>.
+            <Koppeling doel={toestemmingen}>Toestemmingen</Koppeling>.
           </LuxParagraph>
         )}
       </ContentCard>

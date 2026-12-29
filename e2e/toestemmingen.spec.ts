@@ -1,4 +1,4 @@
-// Beheer gegevens with the real API: the overview, the detail of a consent, withdrawing it by
+// Toestemmingen with the real API: the side menu, the overview, the detail of a consent, withdrawing it by
 // keyboard, the CSV download, and the sandbox per browser tab with "Opnieuw beginnen". Each
 // step is checked with axe; CSP violations fail the test.
 //
@@ -11,7 +11,7 @@ import { type Page } from '@playwright/test';
 import { expect, expectAccessible, test } from './support';
 
 const DAK = '/nl/wonen/koopwoningen/w-7f3a/energielabel/dakisolatie';
-const BEHEER = '/nl/wonen/beheer-gegevens';
+const TOESTEMMINGEN = '/nl/toestemmingen';
 const BOM = String.fromCharCode(0xfeff);
 
 /** Gives a consent to IsolatieGroep Rotterdam through 8b and returns its reference. */
@@ -29,31 +29,63 @@ const overzicht = (page: Page) => page.getByRole('region', { name: 'Toestemminge
 const rijen = (page: Page) => overzicht(page).getByRole('listitem').getByRole('link');
 
 async function naarOverzicht(page: Page) {
-  await page.goto(BEHEER);
-  await expect(page.getByRole('heading', { level: 1, name: 'Beheer gegevens' })).toBeVisible();
+  await page.goto(TOESTEMMINGEN);
+  await expect(page.getByRole('heading', { level: 1, name: 'Mijn toestemmingen' })).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('lvg-scenario', 'een-woning'));
 });
 
-test('from Wonen to the overview: four rows, five after giving a consent', async ({ page }) => {
+const menu = (page: Page) => page.getByRole('navigation', { name: 'Menu MijnOverheid' });
+
+// Part 5: Toestemmingen is its own item in the side menu, on a phone too (both projects).
+test('from Wonen through the side menu to the overview and back to Wonen', async ({ page }) => {
   await page.goto('/nl/wonen');
-  await page
-    .getByRole('region', { name: 'Uw toestemmingen' })
-    .getByRole('link', { name: /Beheer gegevens/ })
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Beheer gegevens' })).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`${BEHEER}$`));
+  await expect(page.getByRole('heading', { level: 1, name: 'Wonen' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Uw toestemmingen' })).toHaveCount(0);
+  await expect(menu(page).getByRole('link', { name: 'Wonen' })).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+
+  await menu(page).getByRole('link', { name: 'Toestemmingen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mijn toestemmingen' })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${TOESTEMMINGEN}$`));
+  await expect(menu(page).getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+  await expect(menu(page).locator('[aria-current]')).toHaveCount(1);
+  await expectAccessible(page);
+
+  await menu(page).getByRole('link', { name: 'Wonen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Wonen' })).toBeVisible();
+  await expect(page).toHaveURL(/\/nl\/wonen$/);
+});
+
+test('an old address under Wonen leads to the same consent under Toestemmingen', async ({
+  page,
+}) => {
+  await page.goto('/nl/wonen/beheer-gegevens/TS-2026-1126-9003');
+
+  await expect(page).toHaveURL(/\/nl\/toestemmingen\/TS-2026-1126-9003$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('from the overview: four rows, five after giving a consent', async ({ page }) => {
+  await naarOverzicht(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Mijn toestemmingen' })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${TOESTEMMINGEN}$`));
   await expect(rijen(page)).toHaveCount(4);
   await expectAccessible(page);
 
   const kenmerk = await geefToestemming(page);
-  await page.getByRole('link', { name: 'Beheer gegevens' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Toestemmingen' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Beheer gegevens' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mijn toestemmingen' })).toBeVisible();
   await expect(rijen(page)).toHaveCount(5);
-  await expect(rijen(page).first()).toHaveAttribute('href', `${BEHEER}/${kenmerk}`);
+  await expect(rijen(page).first()).toHaveAttribute('href', `${TOESTEMMINGEN}/${kenmerk}`);
 });
 
 test('withdrawing a fetched consent by keyboard, with the AVG box', async ({ page }) => {
@@ -95,9 +127,9 @@ test('withdrawing a fetched consent by keyboard, with the AVG box', async ({ pag
   ).toHaveAttribute('href', 'mailto:privacy@isolatiegroep-rotterdam.example');
   await expectAccessible(page);
 
-  await page.getByRole('link', { name: /Naar Beheer gegevens/ }).focus();
+  await page.getByRole('link', { name: /Naar Toestemmingen/ }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: 'Beheer gegevens' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mijn toestemmingen' })).toBeVisible();
   await expect(overzicht(page).locator('a[href$="-9003"]')).toContainText('Ingetrokken');
 
   // The confirmation page cannot be opened again to withdraw twice.
@@ -105,7 +137,7 @@ test('withdrawing a fetched consent by keyboard, with the AVG box', async ({ pag
   const detail = await overzicht(page).locator('a[href$="-9003"]').getAttribute('href');
   await page.goto(`${detail}/intrekken`);
   await expect(page).toHaveURL(new RegExp(`${detail}$`));
-  expect(pad).toBe(BEHEER);
+  expect(pad).toBe(TOESTEMMINGEN);
 });
 
 test('downloads the overview as toestemmingen.csv', async ({ page }) => {
@@ -129,9 +161,9 @@ test('downloads the overview as toestemmingen.csv', async ({ page }) => {
 
 test('without consents the overview says so and offers no download', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('lvg-scenario', 'geen-woning'));
-  await page.goto(BEHEER);
+  await page.goto(TOESTEMMINGEN);
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Beheer gegevens' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mijn toestemmingen' })).toBeVisible();
   await expect(
     page.getByText('U heeft nog geen toestemming gegeven aan een bedrijf.')
   ).toBeVisible();
@@ -155,9 +187,9 @@ test('Opnieuw beginnen brings back the history as delivered', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await naarOverzicht(page);
   await expect(rijen(page)).toHaveCount(4);
-  await expect(overzicht(page).locator(`a[href="${BEHEER}/${kenmerk}"]`)).toHaveCount(0);
+  await expect(overzicht(page).locator(`a[href="${TOESTEMMINGEN}/${kenmerk}"]`)).toHaveCount(0);
   await expect(overzicht(page).locator('a[href$="-9003"]')).toContainText('Opgehaald · nog geldig');
-  await page.goto(`${BEHEER}/${kenmerk}`);
+  await page.goto(`${TOESTEMMINGEN}/${kenmerk}`);
   await expect(
     page.getByRole('heading', { level: 1, name: 'Deze toestemming is niet gevonden' })
   ).toBeVisible();
@@ -172,6 +204,6 @@ test('another browser tab does not see the consents given here', async ({ browse
   await naarOverzicht(tabblad);
 
   await expect(rijen(tabblad)).toHaveCount(4);
-  await expect(overzicht(tabblad).locator(`a[href="${BEHEER}/${kenmerk}"]`)).toHaveCount(0);
+  await expect(overzicht(tabblad).locator(`a[href="${TOESTEMMINGEN}/${kenmerk}"]`)).toHaveCount(0);
   await ander.close();
 });

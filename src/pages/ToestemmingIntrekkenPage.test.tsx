@@ -16,7 +16,7 @@ import {
   intrekkenLoader,
 } from './ToestemmingIntrekkenPage';
 
-const BEHEER = '/nl/wonen/beheer-gegevens';
+const TOESTEMMINGEN = '/nl/toestemmingen';
 const KENMERK = 'TS-2026-1114-9003';
 const opgehaald = () => structuredClone(contractExample('getToestemming', 200)) as Toestemming;
 const ingetrokken = () => structuredClone(contractExample('createIntrekking', 201)) as Toestemming;
@@ -30,7 +30,7 @@ function toon(trekIn: TrekIn = vi.fn(() => Promise.resolve(ingetrokken()))) {
         element: <Hoofdinhoud />,
         children: [
           {
-            path: '/nl/wonen/beheer-gegevens/:kenmerk/intrekken',
+            path: '/nl/toestemmingen/:kenmerk/intrekken',
             loader: () => intrekkenLoader(KENMERK, () => Promise.resolve(opgehaald())),
             action: () => intrekkenAction(KENMERK, trekIn),
             element: <ToestemmingIntrekkenPage />,
@@ -39,7 +39,7 @@ function toon(trekIn: TrekIn = vi.fn(() => Promise.resolve(ingetrokken()))) {
         ],
       },
     ],
-    { initialEntries: [`${BEHEER}/${KENMERK}/intrekken`] }
+    { initialEntries: [`${TOESTEMMINGEN}/${KENMERK}/intrekken`] }
   );
   render(<RouterProvider router={router} />);
   return router;
@@ -58,7 +58,7 @@ describe('intrekkenLoader', () => {
     const antwoord = await intrekkenLoader(KENMERK, () => Promise.resolve(ingetrokken()));
 
     expect(antwoord).toBeInstanceOf(Response);
-    expect((antwoord as Response).headers.get('Location')).toBe(`${BEHEER}/${KENMERK}`);
+    expect((antwoord as Response).headers.get('Location')).toBe(`${TOESTEMMINGEN}/${KENMERK}`);
   });
 });
 
@@ -71,8 +71,10 @@ describe('ToestemmingIntrekkenPage', () => {
     const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
     expect(
       within(kruimelpad).getByRole('link', { name: 'IsolatieGroep Rotterdam' })
-    ).toHaveAttribute('href', `${BEHEER}/${KENMERK}`);
-    expect(kruimelpad).toHaveTextContent(/IsolatieGroep Rotterdam.*Intrekken$/);
+    ).toHaveAttribute('href', `${TOESTEMMINGEN}/${KENMERK}`);
+    expect(kruimelpad).toHaveTextContent(
+      /^Home.*Toestemmingen.*IsolatieGroep Rotterdam.*Intrekken$/
+    );
   });
 
   it('asks for confirmation and says what happens', async () => {
@@ -102,7 +104,7 @@ describe('ToestemmingIntrekkenPage', () => {
     ]);
     expect(screen.getByRole('link', { name: 'Annuleren' })).toHaveAttribute(
       'href',
-      `${BEHEER}/${KENMERK}`
+      `${TOESTEMMINGEN}/${KENMERK}`
     );
   });
 
@@ -114,7 +116,7 @@ describe('ToestemmingIntrekkenPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Ja, trek mijn toestemming in' }));
 
     await vi.waitFor(() =>
-      expect(router.state.location.pathname).toBe(`${BEHEER}/${KENMERK}/ingetrokken`)
+      expect(router.state.location.pathname).toBe(`${TOESTEMMINGEN}/${KENMERK}/ingetrokken`)
     );
     expect(trekIn).toHaveBeenCalledWith(KENMERK);
   });
@@ -141,7 +143,7 @@ describe('ToestemmingIntrekkenPage', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Terug' })).toHaveAttribute(
       'href',
-      `${BEHEER}/${KENMERK}`
+      `${TOESTEMMINGEN}/${KENMERK}`
     );
   });
 

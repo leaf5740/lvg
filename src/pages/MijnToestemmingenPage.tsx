@@ -1,4 +1,4 @@
-// 10a. Beheer gegevens (spec, section 10; wireframe 1a): all of the citizen's consents to
+// 10a. Mijn toestemmingen (spec, section 10; wireframe 1a): all of the citizen's consents to
 // companies, across properties, newest first as the API sends them, and a CSV download of the
 // overview when the API offers it. The page derives no status and compares no dates.
 import { LuxParagraph } from '@lux-design-system/components-react';
@@ -8,16 +8,16 @@ import type { ToestemmingenOverzicht } from '../api/schemas';
 import { haalToestemmingenCsv } from '../api/wonen';
 import { ContentCard } from '../components/ContentCard';
 import { PageTitle } from '../components/PageTitle';
-import { DownloadKnop } from '../features/beheer/DownloadKnop';
-import { ToestemmingenLijst } from '../features/beheer/ToestemmingenLijst';
-import styles from './BeheerGegevensPage.module.scss';
-import { KRUIMELPAD_LABEL, kruimelsBeheer, toestemmingPad, WONEN_PAD } from './paginaKader';
+import { DownloadKnop } from '../features/toestemmingen/DownloadKnop';
+import { ToestemmingenLijst } from '../features/toestemmingen/ToestemmingenLijst';
+import styles from './MijnToestemmingenPage.module.scss';
+import { HOME, KRUIMELPAD_LABEL, kruimelsToestemmingen, toestemmingPad } from './paginaKader';
 
-const TITEL = 'Beheer gegevens';
+const TITEL = 'Mijn toestemmingen';
 
 type Props = { haalCsv?: () => Promise<Blob> };
 
-export function BeheerGegevensPage({ haalCsv = haalToestemmingenCsv }: Props) {
+export function MijnToestemmingenPage({ haalCsv = haalToestemmingenCsv }: Props) {
   const { toestemmingen, acties } = useLoaderData<ToestemmingenOverzicht>();
   const download = acties.find((actie) => actie.type === 'download-overzicht');
 
@@ -25,8 +25,8 @@ export function BeheerGegevensPage({ haalCsv = haalToestemmingenCsv }: Props) {
     <>
       <PageTitle
         titel={TITEL}
-        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsBeheer() }}
-        terug={{ tekst: 'Wonen', naar: WONEN_PAD }}
+        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsToestemmingen() }}
+        terug={HOME}
       />
       <ContentCard titel="Toestemmingen aan bedrijven" className={styles.kaart}>
         <LuxParagraph>

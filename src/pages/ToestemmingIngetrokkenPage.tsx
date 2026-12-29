@@ -11,13 +11,13 @@ import { DataList } from '../components/DataList';
 import { Koppeling } from '../components/Koppeling';
 import { Melding } from '../components/Melding';
 import { PageTitle } from '../components/PageTitle';
-import { AvgKader } from '../features/beheer/AvgKader';
+import { AvgKader } from '../features/toestemmingen/AvgKader';
 import { formatDatumTijd } from '../lib/format';
 import {
-  BEHEER,
-  BEHEER_PAD,
   KRUIMELPAD_LABEL,
-  kruimelsBeheer,
+  kruimelsToestemmingen,
+  TOESTEMMINGEN,
+  TOESTEMMINGEN_PAD,
   toestemmingPad,
 } from './paginaKader';
 
@@ -38,8 +38,11 @@ export function ToestemmingIngetrokkenPage() {
     <>
       <PageTitle
         titel={TITEL}
-        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsBeheer(t, 'Ingetrokken') }}
-        terug={{ tekst: BEHEER.tekst, naar: BEHEER_PAD }}
+        kruimelpad={{
+          label: KRUIMELPAD_LABEL,
+          items: kruimelsToestemmingen(undefined, 'Ingetrokken'),
+        }}
+        terug={{ tekst: TOESTEMMINGEN.tekst, naar: TOESTEMMINGEN_PAD }}
       />
       <ContentCard>
         <Melding type="ok">
@@ -58,8 +61,8 @@ export function ToestemmingIngetrokkenPage() {
         />
         {t.opgehaaldeGegevens && <AvgKader gegevens={t.opgehaaldeGegevens} />}
         <LuxParagraph>
-          <Koppeling doel={{ naar: BEHEER_PAD }} pijl>
-            Naar Beheer gegevens
+          <Koppeling doel={{ naar: TOESTEMMINGEN_PAD }} pijl>
+            Naar Toestemmingen
           </Koppeling>
         </LuxParagraph>
       </ContentCard>

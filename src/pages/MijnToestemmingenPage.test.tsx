@@ -9,10 +9,10 @@ import type { ToestemmingenOverzicht } from '../api/schemas';
 import { expectNoAxeViolations } from '../test/axe';
 import { contractExample } from '../test/contractExamples';
 import { verbodenFetch } from '../test/render';
-import { BeheerGegevensPage } from './BeheerGegevensPage';
+import { MijnToestemmingenPage } from './MijnToestemmingenPage';
 import { Hoofdinhoud } from './Hoofdinhoud';
 
-const BEHEER = '/nl/wonen/beheer-gegevens';
+const TOESTEMMINGEN = '/nl/toestemmingen';
 const overzicht = () =>
   structuredClone(contractExample('listToestemmingen', 200)) as ToestemmingenOverzicht;
 
@@ -25,12 +25,16 @@ function toon(
       {
         element: <Hoofdinhoud />,
         children: [
-          { path: BEHEER, loader: () => data, element: <BeheerGegevensPage haalCsv={haalCsv} /> },
+          {
+            path: TOESTEMMINGEN,
+            loader: () => data,
+            element: <MijnToestemmingenPage haalCsv={haalCsv} />,
+          },
           { path: '*', element: <p>Andere pagina</p> },
         ],
       },
     ],
-    { initialEntries: [BEHEER] }
+    { initialEntries: [TOESTEMMINGEN] }
   );
   render(<RouterProvider router={router} />);
   return router;
@@ -45,18 +49,25 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('BeheerGegevensPage', () => {
-  it('has a title, a breadcrumb through Wonen and a back link to it', async () => {
+describe('MijnToestemmingenPage', () => {
+  // Part 5: its own item in the side menu, outside Wonen (spec, route table).
+  it('is titled Mijn toestemmingen, under Toestemmingen, with a back link to Home', async () => {
     toon();
 
-    const kop = await screen.findByRole('heading', { level: 1, name: 'Beheer gegevens' });
+    const kop = await screen.findByRole('heading', { level: 1, name: 'Mijn toestemmingen' });
     await vi.waitFor(() => expect(kop).toHaveFocus());
+    expect(document.title).toContain('Mijn toestemmingen');
     const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
-    expect(within(kruimelpad).getByRole('link', { name: 'Wonen' })).toHaveAttribute(
+    expect(within(kruimelpad).getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
       'href',
-      '/nl/wonen'
+      TOESTEMMINGEN
     );
-    expect(kruimelpad).toHaveTextContent(/Wonen.*Beheer gegevens$/);
+    expect(kruimelpad).toHaveTextContent(/^Home.*Toestemmingen.*Overzicht$/);
+    expect(kruimelpad).not.toHaveTextContent('Wonen');
+    const terug = screen
+      .getAllByRole('link', { name: 'Home' })
+      .filter((link) => !kruimelpad.contains(link));
+    expect(terug).toHaveLength(1);
   });
 
   it('lists every consent in the API order as a link, with its status and date', async () => {
@@ -70,10 +81,10 @@ describe('BeheerGegevensPage', () => {
     );
     const links = within(kaart).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      `${BEHEER}/TS-2026-1117-9004`,
-      `${BEHEER}/TS-2026-1114-9003`,
-      `${BEHEER}/TS-2026-1025-9001`,
-      `${BEHEER}/TS-2026-1010-9002`,
+      `${TOESTEMMINGEN}/TS-2026-1117-9004`,
+      `${TOESTEMMINGEN}/TS-2026-1114-9003`,
+      `${TOESTEMMINGEN}/TS-2026-1025-9001`,
+      `${TOESTEMMINGEN}/TS-2026-1010-9002`,
     ]);
     expect(links[0]).toHaveAccessibleName(/EcoTherm Isolatie/);
     expect(links[0]).toHaveTextContent(

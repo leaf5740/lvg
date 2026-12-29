@@ -75,10 +75,10 @@ describe('ToestemmingGegevenPage', () => {
 
     expect(
       await screen.findByText(/U kunt deze toestemming altijd intrekken via/)
-    ).toHaveTextContent('U kunt deze toestemming altijd intrekken via Beheer gegevens.');
-    expect(screen.getByRole('link', { name: 'Beheer gegevens' })).toHaveAttribute(
+    ).toHaveTextContent('U kunt deze toestemming altijd intrekken via Toestemmingen.');
+    expect(screen.getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
       'href',
-      '/nl/wonen/beheer-gegevens'
+      '/nl/toestemmingen'
     );
     const terug = screen.getByRole('link', { name: 'Terug naar uw woning' });
     expect(terug).toHaveAttribute('href', WONING);
@@ -119,6 +119,10 @@ describe('ToestemmingGegevenPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Deze toestemming bestaat niet (meer).')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Naar Dakisolatie/ })).toHaveAttribute('href', DAK);
+    // With its property, the consent stays under Wonen (Part 5).
+    const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
+    expect(kruimelpad).toHaveTextContent(/^Home.*Wonen.*Deze toestemming is niet gevonden$/);
+    expect(kruimelpad).not.toHaveTextContent('Toestemmingen');
     await expectNoAxeViolations(document.body);
   });
 

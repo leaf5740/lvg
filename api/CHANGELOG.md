@@ -16,6 +16,15 @@ Additions for the Toestemmingen pages (existing clients can ignore them):
 - `ToestemmingenOverzicht` has `veelgesteldeVragen`, without `meer`, with or without consents.
 - The CSV of the overview has a last column `Gebruik`.
 
+Toestemmingen is its own item in the MijnOverheid menu (Part 5); the content follows:
+
+- `GET /wonen` no longer has the card `toestemmingen`. Which cards appear was always the API's
+  decision; clients show the cards they get.
+- The action type `beheer-gegevens` keeps its name (a contract value); its `tekst` is now
+  `Toestemmingen`, in `Woning` and in `Toestemming`.
+- The juridical text of a consent says `U kunt deze toestemming altijd intrekken onder
+Toestemmingen.`, and the 404 of a consent `Ga naar Toestemmingen.`
+
 ## 1.8.0
 
 - A new tag, `Testomgeving`, for operations that exist only in the acceptance environment

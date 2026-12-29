@@ -303,7 +303,7 @@ export type ToestemmingAanvraag = {
   termijnDagen: number;
 };
 
-// Beheer gegevens (API 1.6.0). The API decides the status; the page never derives it.
+// Toestemmingen (API 1.6.0). The API decides the status; the page never derives it.
 export const ToestemmingStatus = z.enum(['actief', 'opgehaald', 'verlopen', 'ingetrokken']);
 export type ToestemmingStatus = z.infer<typeof ToestemmingStatus>;
 

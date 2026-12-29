@@ -88,6 +88,10 @@ describe('GET /woningen/{id}/aannemers', () => {
       for (const onderwerp of ['Voorbeeldtekst', 'vrijwillig', 'intrekken', 'AVG', 'dagen']) {
         expect(toestemmingstekst.juridisch).toContain(onderwerp);
       }
+      // Part 5: withdrawing is done under the menu item Toestemmingen.
+      expect(toestemmingstekst.juridisch).toContain(
+        'U kunt deze toestemming altijd intrekken onder Toestemmingen.'
+      );
     }
   });
 

@@ -12,15 +12,15 @@ import { Hoofdinhoud } from './Hoofdinhoud';
 import { RouteFout } from './RouteFout';
 import { ToestemmingDetailPage } from './ToestemmingDetailPage';
 
-const BEHEER = '/nl/wonen/beheer-gegevens';
-const PATROON = '/nl/wonen/beheer-gegevens/:kenmerk';
+const TOESTEMMINGEN = '/nl/toestemmingen';
+const PATROON = '/nl/toestemmingen/:kenmerk';
 const opgehaald = () => structuredClone(contractExample('getToestemming', 200)) as Toestemming;
 const ingetrokken = () => structuredClone(contractExample('createIntrekking', 201)) as Toestemming;
 
 const toon = (data: Toestemming = opgehaald()) =>
   renderPagina({
     patroon: PATROON,
-    pad: `${BEHEER}/${data.kenmerk}`,
+    pad: `${TOESTEMMINGEN}/${data.kenmerk}`,
     data,
     element: <ToestemmingDetailPage />,
   });
@@ -37,17 +37,22 @@ afterEach(() => {
 });
 
 describe('ToestemmingDetailPage', () => {
-  it('is named after the company, with a breadcrumb through Beheer gegevens', async () => {
+  it('is named after the company, with a breadcrumb through Toestemmingen', async () => {
     toon();
 
     const kop = await screen.findByRole('heading', { level: 1, name: 'IsolatieGroep Rotterdam' });
     await vi.waitFor(() => expect(kop).toHaveFocus());
     const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
-    expect(within(kruimelpad).getByRole('link', { name: 'Beheer gegevens' })).toHaveAttribute(
+    expect(within(kruimelpad).getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
       'href',
-      BEHEER
+      TOESTEMMINGEN
     );
-    expect(kruimelpad).toHaveTextContent(/Beheer gegevens.*IsolatieGroep Rotterdam$/);
+    expect(kruimelpad).toHaveTextContent(/^Home.*Toestemmingen.*IsolatieGroep Rotterdam$/);
+    expect(kruimelpad).not.toHaveTextContent('Wonen');
+    const terug = screen
+      .getAllByRole('link', { name: 'Toestemmingen' })
+      .filter((link) => !kruimelpad.contains(link));
+    expect(terug.map((link) => link.getAttribute('href'))).toEqual([TOESTEMMINGEN]);
   });
 
   it('describes the consent, with its status beside the card title', async () => {
@@ -102,11 +107,11 @@ describe('ToestemmingDetailPage', () => {
     );
     expect(within(intrekken).getByRole('link', { name: 'Trek toestemming in' })).toHaveAttribute(
       'href',
-      `${BEHEER}/TS-2026-1114-9003/intrekken`
+      `${TOESTEMMINGEN}/TS-2026-1114-9003/intrekken`
     );
-    expect(screen.getByRole('link', { name: /Naar Beheer gegevens/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Naar Toestemmingen/ })).toHaveAttribute(
       'href',
-      BEHEER
+      TOESTEMMINGEN
     );
   });
 
@@ -139,7 +144,7 @@ describe('ToestemmingDetailPage', () => {
     ]);
   });
 
-  it('says a consent it does not know is not found, with the way back to Beheer gegevens', async () => {
+  it('says a consent it does not know is not found, with the way back to Toestemmingen', async () => {
     const router = createMemoryRouter(
       [
         {
@@ -160,16 +165,16 @@ describe('ToestemmingDetailPage', () => {
           ],
         },
       ],
-      { initialEntries: [`${BEHEER}/TS-onbekend`] }
+      { initialEntries: [`${TOESTEMMINGEN}/TS-onbekend`] }
     );
     render(<RouterProvider router={router} />);
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Deze toestemming is niet gevonden' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Naar Beheer gegevens/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Naar Toestemmingen/ })).toHaveAttribute(
       'href',
-      BEHEER
+      TOESTEMMINGEN
     );
   });
 

@@ -22,7 +22,7 @@ describe('routeVoorActie', () => {
       '/api/v1/woningen/w-7f3a/aannemers',
       `${WONING}/energielabel/dakisolatie/aannemer`,
     ],
-    ['beheer-gegevens', '/api/v1/toestemmingen', '/nl/wonen/beheer-gegevens'],
+    ['beheer-gegevens', '/api/v1/toestemmingen', '/nl/toestemmingen'],
   ])('maps %s to its page', (type, href, naar) => {
     expect(routeVoorActie({ type, href }, context)).toEqual({ naar });
   });
@@ -47,7 +47,7 @@ describe('routeVoorActie', () => {
     const actie = { type: 'trek-in', href: '/api/v1/toestemmingen/TS-2026-1114-9003/intrekking' };
 
     expect(routeVoorActie(actie, { kenmerk: 'TS-2026-1114-9003' })).toEqual({
-      naar: '/nl/wonen/beheer-gegevens/TS-2026-1114-9003/intrekken',
+      naar: '/nl/toestemmingen/TS-2026-1114-9003/intrekken',
     });
     expect(routeVoorActie(actie, {})).toBeNull();
   });

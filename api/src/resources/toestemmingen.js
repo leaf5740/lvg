@@ -83,7 +83,7 @@ const nietGevonden = () =>
     404,
     'Toestemming niet gevonden',
     'Deze toestemming bestaat niet (meer).',
-    'Ga naar Beheer gegevens.'
+    'Ga naar Toestemmingen.'
   );
 
 const isGewoonObject = (value) =>
@@ -239,7 +239,7 @@ async function toestemmingVan(record, scenario) {
         href: woningHref(record.woningId),
         tekst: 'Terug naar uw woning',
       },
-      { type: 'beheer-gegevens', href: OVERZICHT_HREF, tekst: 'Beheer gegevens' },
+      { type: 'beheer-gegevens', href: OVERZICHT_HREF, tekst: 'Toestemmingen' },
       ...(magIntrekken
         ? [
             {

@@ -14,10 +14,15 @@ import { KnopLink } from '../components/KnopLink';
 import { Koppeling } from '../components/Koppeling';
 import { PageTitle } from '../components/PageTitle';
 import { StatusLabel } from '../components/StatusLabel';
-import { AvgKader } from '../features/beheer/AvgKader';
-import { Logboek } from '../features/beheer/Logboek';
+import { AvgKader } from '../features/toestemmingen/AvgKader';
+import { Logboek } from '../features/toestemmingen/Logboek';
 import { formatDatum, formatDatumTijd } from '../lib/format';
-import { BEHEER, BEHEER_PAD, KRUIMELPAD_LABEL, kruimelsBeheer } from './paginaKader';
+import {
+  KRUIMELPAD_LABEL,
+  kruimelsToestemmingen,
+  TOESTEMMINGEN,
+  TOESTEMMINGEN_PAD,
+} from './paginaKader';
 import styles from './ToestemmingDetailPage.module.scss';
 
 function Onderdeel({
@@ -50,8 +55,8 @@ export function ToestemmingDetailPage() {
     <>
       <PageTitle
         titel={t.gedeeldMet}
-        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsBeheer(t) }}
-        terug={{ tekst: BEHEER.tekst, naar: BEHEER_PAD }}
+        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsToestemmingen(t) }}
+        terug={{ tekst: TOESTEMMINGEN.tekst, naar: TOESTEMMINGEN_PAD }}
       />
       <ContentCard
         titel="Over deze toestemming"
@@ -92,8 +97,8 @@ export function ToestemmingDetailPage() {
         t.opgehaaldeGegevens && <AvgKader gegevens={t.opgehaaldeGegevens} />
       )}
       <LuxParagraph className={styles.terug}>
-        <Koppeling doel={{ naar: BEHEER_PAD }} pijl opAchtergrond>
-          Naar Beheer gegevens
+        <Koppeling doel={{ naar: TOESTEMMINGEN_PAD }} pijl opAchtergrond>
+          Naar Toestemmingen
         </Koppeling>
       </LuxParagraph>
     </>

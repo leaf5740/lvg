@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -106,6 +106,112 @@ describe('routes', () => {
     expect(await screen.findByText('Gegevens laden…')).toBeInTheDocument();
     expect(JSON.stringify(waarschuwing.mock.calls)).not.toContain('HydrateFallback');
     waarschuwing.mockRestore();
+  });
+
+  // Part 5: Toestemmingen moved out of Wonen; old addresses lead to the same page there, and
+  // replace their history entry, so Back does not return to the redirect.
+  it.each([
+    ['/nl/wonen/beheer-gegevens', '/nl/toestemmingen'],
+    ['/nl/wonen/beheer-gegevens/', '/nl/toestemmingen'],
+    ['/nl/wonen/beheer-gegevens/TS-2026-1126-9003', '/nl/toestemmingen/TS-2026-1126-9003'],
+    [
+      '/nl/wonen/beheer-gegevens/TS-2026-1126-9003/intrekken',
+      '/nl/toestemmingen/TS-2026-1126-9003/intrekken',
+    ],
+    [
+      '/nl/wonen/beheer-gegevens/TS-2026-1126-9003/ingetrokken',
+      '/nl/toestemmingen/TS-2026-1126-9003/ingetrokken',
+    ],
+    ['/nl/wonen/beheer-gegevens?tab=verlopen', '/nl/toestemmingen?tab=verlopen'],
+  ])('sends the old address %s to %s', async (oud, nieuw) => {
+    vi.stubGlobal('fetch', api);
+
+    const router = toon(oud);
+
+    await vi.waitFor(() =>
+      expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(nieuw)
+    );
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  // MijnOverheid may mount the pages under its own base path (VITE_BASE_PATH, main.tsx).
+  it('keeps the base path, the kenmerk and the query when it sends an old address on', async () => {
+    vi.stubGlobal('fetch', api);
+    const router = createMemoryRouter(routes, {
+      basename: '/mo',
+      initialEntries: ['/mo/nl/wonen/beheer-gegevens/TS-2026-1126-9003/intrekken?van=oud'],
+    });
+    render(<RouterProvider router={router} />);
+
+    await vi.waitFor(() =>
+      expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(
+        '/mo/nl/toestemmingen/TS-2026-1126-9003/intrekken?van=oud'
+      )
+    );
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  it('leads back to Toestemmingen when a consent is not found there', async () => {
+    vi.stubGlobal('fetch', api);
+
+    toon('/nl/toestemmingen/TS-onbekend');
+
+    const kop = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Deze toestemming is niet gevonden',
+    });
+    expect(kop).toBeInTheDocument();
+    const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
+    expect(within(kruimelpad).getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
+      'href',
+      '/nl/toestemmingen'
+    );
+    expect(kruimelpad).toHaveTextContent(
+      /^Home.*Toestemmingen.*Deze toestemming is niet gevonden$/
+    );
+    expect(kruimelpad).not.toHaveTextContent('Wonen');
+    expect(screen.getByRole('link', { name: /Naar Toestemmingen/ })).toHaveAttribute(
+      'href',
+      '/nl/toestemmingen'
+    );
+    await expectNoAxeViolations(document.body);
+  });
+
+  it.each([
+    ['/nl/toestemmingen', 'Toestemmingen', '/nl/toestemmingen'],
+    ['/nl/toestemmingen/TS-2026-1126-9003', 'Toestemmingen', '/nl/toestemmingen'],
+    ['/nl/wonen/koopwoningen', 'Wonen', '/nl/wonen'],
+  ])('shows an error at %s under its own section, %s', async (pad, sectie, naar) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        json(
+          503,
+          {
+            type: 'about:blank',
+            title: 'Gegevens niet beschikbaar',
+            status: 503,
+            burgerActie: 'Probeer het later opnieuw.',
+          },
+          'application/problem+json'
+        )
+      )
+    );
+
+    toon(pad);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Er ging iets mis' })
+    ).toBeVisible();
+    const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
+    expect(within(kruimelpad).getByRole('link', { name: sectie })).toHaveAttribute('href', naar);
+    expect(kruimelpad).toHaveTextContent(new RegExp(`^Home.*${sectie}.*Er ging iets mis$`));
+    // The back link (mobile) leads to the same section.
+    const terug = screen
+      .getAllByRole('link', { name: sectie })
+      .filter((link) => !kruimelpad.contains(link));
+    expect(terug).toHaveLength(1);
+    expect(terug[0]).toHaveAttribute('href', naar);
   });
 
   it('shows "Nog niet beschikbaar" for a placeholder link', async () => {

@@ -149,6 +149,7 @@ describe('GET /toestemmingen/{kenmerk}', () => {
 
     expect(response.status).toBe(404);
     expectValidResponse('getToestemming', response);
+    expect(response.body.burgerActie).toBe('Ga naar Toestemmingen.');
   });
 
   it('keeps consents of today and the previous day only', async () => {
@@ -351,7 +352,12 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
         'beheer-gegevens',
         'trek-in',
       ]);
-      expect(t.acties.find((a) => a.type === 'beheer-gegevens').href).toBe('/api/v1/toestemmingen');
+      // Part 5: the action keeps its type; it now names the menu item (spec, contract additions).
+      expect(t.acties.find((a) => a.type === 'beheer-gegevens')).toEqual({
+        type: 'beheer-gegevens',
+        href: '/api/v1/toestemmingen',
+        tekst: 'Toestemmingen',
+      });
       expect(t.acties.find((a) => a.type === 'trek-in')).toEqual({
         type: 'trek-in',
         href: '/api/v1/toestemmingen/TS-2026-1126-9003/intrekking',

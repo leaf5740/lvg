@@ -7,6 +7,8 @@ export const NIET_BESCHIKBAAR_PAD = '/nl/wonen/nog-niet-beschikbaar';
 const PLACEHOLDER_HREF = '#nog-niet-beschikbaar';
 
 const KOOPWONINGEN = '/nl/wonen/koopwoningen';
+/** Toestemmingen, its own item in the MijnOverheid menu from Part 5. */
+const TOESTEMMINGEN = '/nl/toestemmingen';
 
 export type Bestemming = { naar: string } | { extern: string };
 export type ActieContext = { woningId?: string; kenmerk?: string };
@@ -21,9 +23,10 @@ const ROUTES: Record<string, (woning: string) => string> = {
   'deel-met-aannemer': (woning) => `${woning}/energielabel/dakisolatie/aannemer`,
 };
 
-// Actions that lead to a page outside any property (API 1.6.0).
+// Actions that lead to a page outside any property (API 1.6.0). The type keeps its name, a
+// contract value; only its page moved in Part 5.
 const ALGEMEEN: Record<string, string> = {
-  'beheer-gegevens': '/nl/wonen/beheer-gegevens',
+  'beheer-gegevens': TOESTEMMINGEN,
 };
 
 export function routeVoorActie(actie: Actie, context: ActieContext = {}): Bestemming | null {
@@ -35,7 +38,7 @@ export function routeVoorActie(actie: Actie, context: ActieContext = {}): Bestem
   // Withdrawing goes through a confirmation page first (spec, 10c).
   if (actie.type === 'trek-in') {
     return context.kenmerk
-      ? { naar: `${ALGEMEEN['beheer-gegevens']}/${encodeURIComponent(context.kenmerk)}/intrekken` }
+      ? { naar: `${TOESTEMMINGEN}/${encodeURIComponent(context.kenmerk)}/intrekken` }
       : null;
   }
 
