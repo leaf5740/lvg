@@ -18,8 +18,12 @@ import { FaqCard } from './FaqCard';
 import { InfoToggle } from './InfoToggle';
 import { Koppeling } from './Koppeling';
 import { LabelTegel } from './LabelTegel';
+import { KnopLink } from './KnopLink';
 import { LoadState } from './LoadState';
+import { Melding } from './Melding';
+import { GegevensChips } from './GegevensChips';
 import { PageTitle } from './PageTitle';
+import { StatusLabel } from './StatusLabel';
 import { Tabel } from './Tabel';
 
 beforeEach(() => {
@@ -46,6 +50,27 @@ describe('ContentCard', () => {
 });
 
 describe('DataList', () => {
+  it('can place an info button right after the value instead of at the end of the row', () => {
+    const { container } = render(
+      <DataList
+        infoNaWaarde
+        items={[{ label: 'R-waarde', waarde: '2,8', info: <button type="button">i</button> }]}
+      />
+    );
+
+    const waarde = container.querySelector('dd')!;
+    expect(waarde.className).toMatch(/naWaarde/);
+    expect(waarde.querySelector('button')).not.toBeNull();
+  });
+
+  it('has a compact variant with label and value on one line', () => {
+    const { container } = render(
+      <DataList compact items={[{ label: 'Kosten', waarde: '€ 277' }]} />
+    );
+
+    expect(container.querySelector('dl')!.className).toMatch(/compact/);
+  });
+
   it('leaves out a row whose value the API did not send', () => {
     const { container } = render(
       <DataList
@@ -308,6 +333,26 @@ describe('Tabel', () => {
     ).toEqual(['Doel', 'Kosten']);
     await expectNoAxeViolations(container);
   });
+
+  it('can hide its caption visually, and keep amounts on one line, right-aligned', async () => {
+    const { container } = render(
+      <Tabel
+        caption="Alle opties"
+        verborgenBijschrift
+        getallen
+        kolommen={['Doel', 'Kosten na subsidie']}
+        rijen={[{ sleutel: 'r3', kop: 'R 3', cellen: ['€ 277'] }]}
+      />
+    );
+
+    const tabel = screen.getByRole('table', { name: 'Alle opties' });
+    expect(tabel.querySelector('caption')?.className).toMatch(/verborgen/);
+    expect(within(tabel).getByRole('cell').className).toMatch(/getal/);
+    const [eerste, tweede] = within(tabel).getAllByRole('columnheader');
+    expect(eerste?.className).not.toMatch(/getal/);
+    expect(tweede?.className).toMatch(/getal/);
+    await expectNoAxeViolations(container);
+  });
 });
 
 describe('LoadState', () => {
@@ -337,6 +382,84 @@ describe('ErrorState', () => {
     expect(screen.getByText('Probeer het later opnieuw.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Probeer opnieuw' }));
     expect(opnieuw).toHaveBeenCalledOnce();
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('Melding', () => {
+  it.each([
+    ['info', 'utrecht-alert--info', null],
+    ['ok', 'utrecht-alert--ok', null],
+    ['error', 'utrecht-alert--error', 'alert'],
+  ] as const)(
+    'shows a %s box with LUX classes, announced only for an error',
+    async (type, klasse, rol) => {
+      const { container } = render(
+        <Melding type={type}>
+          <p>Tekst</p>
+        </Melding>
+      );
+
+      const doos = container.firstElementChild!;
+      expect(doos).toHaveClass('utrecht-alert', klasse);
+      expect(doos.querySelector('svg')).not.toBeNull();
+      expect(screen.queryByRole('alert')).toBe(rol ? screen.getByRole(rol) : null);
+      await expectNoAxeViolations(container);
+    }
+  );
+
+  it('marks an ok box with a check icon, not the info icon', () => {
+    const { container } = render(<Melding type="ok">Goed</Melding>);
+    const { container: info } = render(<Melding type="info">Let op</Melding>);
+
+    expect(container.querySelector('svg')?.innerHTML).not.toBe(
+      info.querySelector('svg')?.innerHTML
+    );
+  });
+});
+
+describe('KnopLink', () => {
+  it('is a link to a route that looks like a LUX button', async () => {
+    const { container } = renderMetRouter(
+      <>
+        <KnopLink naar="/nl/wonen/volgende">Offerte aanvragen</KnopLink>
+        <KnopLink naar="/nl/wonen/terug" soort="secundair">
+          Terug
+        </KnopLink>
+      </>
+    );
+
+    const primair = await screen.findByRole('link', { name: 'Offerte aanvragen' });
+    expect(primair).toHaveAttribute('href', '/nl/wonen/volgende');
+    expect(primair).toHaveClass('utrecht-button', 'utrecht-button--primary-action');
+    expect(screen.getByRole('link', { name: 'Terug' })).toHaveClass(
+      'utrecht-button--secondary-action'
+    );
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('StatusLabel', () => {
+  it.each(['actief', 'opgehaald', 'verlopen', 'ingetrokken'] as const)(
+    "shows the API's text for %s, with a colour per status",
+    async (status) => {
+      const { container } = render(<StatusLabel status={status} tekst={`Tekst ${status}`} />);
+
+      const label = screen.getByText(`Tekst ${status}`);
+      expect(label.className).toMatch(new RegExp(status));
+      await expectNoAxeViolations(container);
+    }
+  );
+});
+
+describe('GegevensChips', () => {
+  it('lists the items as chips', async () => {
+    const { container } = render(<GegevensChips items={['Woning en dak', 'Huidige isolatie']} />);
+
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Woning en dak',
+      'Huidige isolatie',
+    ]);
     await expectNoAxeViolations(container);
   });
 });

@@ -1,0 +1,8 @@
+// The end date of an expired label with its tag beside it; the tag wraps under the date when the
+// row is narrow.
+.geldigTot {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100);
+  align-items: center;
+}

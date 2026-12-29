@@ -17,7 +17,11 @@ const CASES: Case[] = [
   ['AannemersOverzicht', schemas.AannemersOverzicht, 'listAannemers', 200],
   ['Toestemming', schemas.Toestemming, 'createToestemming', 201],
   ['Toestemming', schemas.Toestemming, 'getToestemming', 200],
+  ['Toestemming', schemas.Toestemming, 'createIntrekking', 201],
+  ['ToestemmingenOverzicht', schemas.ToestemmingenOverzicht, 'listToestemmingen', 200],
   ['Probleem', schemas.Probleem, 'getWoning', 404],
+  ['AltchaUitdaging', schemas.AltchaUitdaging, 'getFeedbackUitdaging', 200],
+  ['FeedbackOntvangen', schemas.FeedbackOntvangen, 'createFeedback', 201],
 ];
 
 describe('response schemas', () => {
@@ -41,10 +45,54 @@ describe('response schemas', () => {
     }
   });
 
+  it('rejects a consent in the list with a status it does not know', () => {
+    const { toestemmingen } = schemas.ToestemmingenOverzicht.parse(
+      contractExample('listToestemmingen', 200)
+    );
+    const onbekend = { ...toestemmingen[0], status: 'geannuleerd' };
+
+    expect(schemas.ToestemmingInLijst.safeParse(onbekend).success).toBe(false);
+  });
+
+  it('rejects a consent with a group it does not know', () => {
+    const consent = contractExample('getToestemming', 200) as Record<string, unknown>;
+
+    expect(schemas.Toestemming.safeParse({ ...consent, groep: 'oud' }).success).toBe(false);
+  });
+
+  it('keeps the use, the history and the questions about consents', () => {
+    const consent = schemas.Toestemming.parse(contractExample('createIntrekking', 201));
+    const overzicht = schemas.ToestemmingenOverzicht.parse(
+      contractExample('listToestemmingen', 200)
+    );
+
+    expect(consent.gebruik).toHaveLength(1);
+    expect(consent.geschiedenis.map((regel) => regel.tekst)).toEqual(['Uitgegeven', 'Ingetrokken']);
+    expect(overzicht.veelgesteldeVragen.vragen).toHaveLength(4);
+  });
+
   it('rejects a calculated advice without options', () => {
     const advies = { status: 'berekend', berekendOp: '2026-11-19', uitgangspunten: [] };
 
     expect(schemas.Advies.safeParse(advies).success).toBe(false);
+  });
+
+  it('rejects a contractor without its consent text', () => {
+    const { aannemers } = schemas.AannemersOverzicht.parse(contractExample('listAannemers', 200));
+    const [eerste] = aannemers;
+    expect(eerste?.toestemmingstekst.kort).toContain(eerste?.naam);
+
+    const zonder: Record<string, unknown> = { ...eerste };
+    delete zonder.toestemmingstekst;
+    expect(schemas.Aannemer.safeParse(zonder).success).toBe(false);
+  });
+
+  it('accepts an option without a payback time', () => {
+    const { advies } = schemas.Dakisolatie.parse(contractExample('getDakisolatie', 200));
+    if (advies.status !== 'berekend') throw new Error('the first example is a calculated advice');
+    const optie = { ...advies.opties[0], terugverdientijdJaar: null };
+
+    expect(schemas.Isolatieoptie.safeParse(optie).success).toBe(true);
   });
 
   it('rejects an unavailable advice without a message', () => {

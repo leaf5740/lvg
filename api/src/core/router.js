@@ -3,8 +3,14 @@
 import { getAannemers } from '../resources/aannemers.js';
 import { getDakisolatie } from '../resources/dakisolatie.js';
 import { getEnergielabel } from '../resources/energielabel.js';
+import { createFeedback, getFeedbackUitdaging } from '../resources/feedback.js';
 import { getKadaster } from '../resources/kadaster.js';
-import { createToestemming, getToestemming } from '../resources/toestemmingen.js';
+import {
+  createIntrekking,
+  createToestemming,
+  getToestemming,
+  listToestemmingen,
+} from '../resources/toestemmingen.js';
 import { getWoning, listWoningen } from '../resources/woningen.js';
 import { getWonen } from '../resources/wonen.js';
 import { getWoz } from '../resources/woz.js';
@@ -57,10 +63,31 @@ export const routes = [
   },
   {
     method: 'GET',
+    pattern: '/toestemmingen',
+    operationId: 'listToestemmingen',
+    handler: listToestemmingen,
+    // JSON for the page, CSV for the download (spec, "Contract additions for Part 4").
+    vormen: ['application/json', 'text/csv'],
+  },
+  {
+    method: 'GET',
     pattern: '/toestemmingen/{kenmerk}',
     operationId: 'getToestemming',
     handler: getToestemming,
   },
+  {
+    method: 'POST',
+    pattern: '/toestemmingen/{kenmerk}/intrekking',
+    operationId: 'createIntrekking',
+    handler: createIntrekking,
+  },
+  {
+    method: 'GET',
+    pattern: '/feedback/uitdaging',
+    operationId: 'getFeedbackUitdaging',
+    handler: getFeedbackUitdaging,
+  },
+  { method: 'POST', pattern: '/feedback', operationId: 'createFeedback', handler: createFeedback },
 ];
 
 // '/woningen/{woningId}/woz' → /^\/woningen\/([^/]+)\/woz$/ with names ['woningId'].
@@ -81,10 +108,11 @@ function compile(pattern) {
 // Operations that answer in any language: the contract is meant to be read by tools.
 const LANGUAGE_FREE = new Set(['getOpenapi']);
 
-// Only Dutch is offered for now. Language negotiation as in RFC 9110: Dutch is acceptable when
-// `nl`, `nl-*` or `*` has q above 0, so a browser's own header works. An explicit `nl` or
-// `nl-*` with q=0 refuses Dutch, whatever `*` says. A missing or empty header means any
-// language.
+// Only Dutch is offered for now. Language negotiation as in RFC 9110, the most specific range
+// deciding (RFC 4647): an `nl` range decides by its q; without one, the `nl-*` ranges decide
+// (any above 0 accepts, so a browser that only sends `nl-NL` works; all at q=0 refuse); without
+// those, `*` decides. So `nl-BE;q=0, nl` accepts, and `nl-NL;q=0, *` refuses (#40). A missing
+// or empty header means any language.
 function acceptsDutch(headers) {
   const value = getHeader(headers, 'Accept-Language')?.trim();
   if (!value) return true;
@@ -98,12 +126,52 @@ function acceptsDutch(headers) {
     // Empty list items are ignored (RFC 9110, 5.6.1); a header of only those means any.
     .filter(({ range }) => range !== '');
   if (ranges.length === 0) return true;
-  const explicit = ranges.filter(
-    ({ range }) => range === LANGUAGE || range.startsWith(`${LANGUAGE}-`)
-  );
-  if (explicit.some(({ quality }) => !(quality > 0))) return false;
-  const wildcard = ranges.filter(({ range }) => range === '*');
-  return [...explicit, ...wildcard].some(({ quality }) => quality > 0);
+  const accepted = (matching) => matching.some(({ quality }) => quality > 0);
+  const exact = ranges.filter(({ range }) => range === LANGUAGE);
+  if (exact.length > 0) return !exact.some(({ quality }) => !(quality > 0));
+  const regional = ranges.filter(({ range }) => range.startsWith(`${LANGUAGE}-`));
+  if (regional.length > 0) return accepted(regional);
+  return accepted(ranges.filter(({ range }) => range === '*'));
+}
+
+/**
+ * The form to answer in, for an operation that offers more than one (`vormen`, in the
+ * server's order of preference). Accept is read as RFC 9110 says: each offered type takes the
+ * q of the most specific range that matches it (the exact type, then its type with any
+ * subtype, then any type); the
+ * highest q above 0 wins, a tie goes to the first offered. A missing or empty header means
+ * any. Returns null when none is acceptable (406).
+ */
+export function kiesVorm(headers, vormen) {
+  const value = getHeader(headers, 'Accept')?.trim();
+  if (!value) return vormen[0];
+  const ranges = value
+    .split(',')
+    .map((item) => {
+      const [range, ...params] = item.split(';').map((part) => part.trim().toLowerCase());
+      const q = params.find((p) => p.startsWith('q='));
+      return { range, quality: q === undefined ? 1 : Number(q.slice(2)) };
+    })
+    .filter(({ range }) => range !== '');
+  if (ranges.length === 0) return vormen[0];
+  const qualityOf = (vorm) => {
+    const [type] = vorm.split('/');
+    const match =
+      ranges.find(({ range }) => range === vorm) ??
+      ranges.find(({ range }) => range === `${type}/*`) ??
+      ranges.find(({ range }) => range === '*/*');
+    return match ? match.quality : 0;
+  };
+  let beste = null;
+  let besteQ = 0;
+  for (const vorm of vormen) {
+    const q = qualityOf(vorm);
+    if (q > besteQ) {
+      beste = vorm;
+      besteQ = q;
+    }
+  }
+  return beste;
 }
 
 // A path segment that is not valid percent-encoding names nothing: null, so the route's 404.
@@ -147,10 +215,20 @@ export function createHandler(table) {
 
       if (!route) return notFound();
 
+      const vorm = route.vormen ? kiesVorm(request.headers, route.vormen) : undefined;
+      if (route.vormen && !vorm) {
+        return problem(
+          406,
+          'Vorm niet beschikbaar',
+          'Dit overzicht is er alleen als JSON of als CSV-bestand.',
+          'Download het overzicht opnieuw.'
+        );
+      }
+
       const values = route.match.slice(1).map(decodeSegment);
       if (values.includes(null)) return notFound();
       const params = Object.fromEntries(route.names.map((name, i) => [name, values[i]]));
-      return await route.handler({ ...request, params, operationId: route.operationId });
+      return await route.handler({ ...request, params, operationId: route.operationId, vorm });
     } catch (error) {
       if (error instanceof ProblemError) return error.toResponse();
       // Log the error's name only: its message or stack can contain request data.

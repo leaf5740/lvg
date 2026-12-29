@@ -1,4 +1,5 @@
-// GET /wonen: the landing cards. The API decides which cards appear and where they lead.
+// GET /wonen: the landing cards. The API decides which cards appear and where they lead. From
+// 1.9.0 the consents have no card here: Toestemmingen is an item in the side menu (Part 5).
 import { json } from '../core/http.js';
 import { WONEN_KAARTEN } from '../mock/teksten.js';
 import { PLACEHOLDER_HREF } from './shared.js';

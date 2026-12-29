@@ -43,6 +43,9 @@ describe('handle', () => {
     ['upper case and spaces', ' NL-nl ; q=0.5 , en'],
     ['any language with a lower weight', '*;q=0.5'],
     ['a header of empty items only', ' , '],
+    // RFC 4647: the range nl-BE does not match the tag nl, so it cannot refuse it (#40).
+    ['a region refused while Dutch itself is accepted', 'nl-BE;q=0, nl'],
+    ['one region refused while another is accepted', 'nl-BE;q=0, nl-NL'],
   ])('accepts %s', async (_, value) => {
     const response = await get('/api/v1/woningen', { 'Accept-Language': value });
 
@@ -58,6 +61,7 @@ describe('handle', () => {
     ['an English browser', 'en-US,en;q=0.9'],
     ['Dutch refused explicitly before a wildcard', 'nl;q=0, *'],
     ['regional Dutch refused explicitly before a wildcard', 'nl-NL;q=0, *'],
+    ['Dutch itself refused while a region is accepted', 'nl;q=0, nl-NL'],
   ])('refuses %s with 406', async (_, value) => {
     const response = await get('/api/v1/woningen', { 'Accept-Language': value });
 
@@ -72,7 +76,7 @@ describe('handle', () => {
     const response = await get(path, headers);
 
     expect(response.headers['Content-Language']).toBe('nl');
-    expect(response.headers['API-Version']).toBe('1.4.0');
+    expect(response.headers['API-Version']).toBe('1.10.0');
   });
 
   it('serves the contract in any language', async () => {

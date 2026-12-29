@@ -5,6 +5,8 @@ import { z } from 'zod';
 
 const datum = z.iso.date();
 const geheel = z.number().int();
+// A date and time with its offset, as the API sends it (2026-11-17T09:12:00+01:00).
+const moment = z.iso.datetime({ offset: true });
 
 export const Probleem = z.object({
   type: z.string(),
@@ -15,6 +17,20 @@ export const Probleem = z.object({
   burgerActie: z.string(),
 });
 export type Probleem = z.infer<typeof Probleem>;
+
+/** An ALTCHA challenge for the feedback form (acc only). The field names are ALTCHA's. */
+export const AltchaUitdaging = z.object({
+  algorithm: z.string(),
+  challenge: z.string(),
+  maxnumber: geheel.optional(),
+  salt: z.string(),
+  signature: z.string(),
+});
+export type AltchaUitdaging = z.infer<typeof AltchaUitdaging>;
+
+/** The answer to a sent feedback form: the number of the issue it became. */
+export const FeedbackOntvangen = z.object({ nummer: geheel });
+export type FeedbackOntvangen = z.infer<typeof FeedbackOntvangen>;
 
 export const Actie = z.object({
   type: z.string(),
@@ -105,6 +121,8 @@ export type WoningenOverzicht = z.infer<typeof WoningenOverzicht>;
 // GET /woningen/{id}: every section carries its own status.
 export const Woning = z.object({
   woning: WoningVerwijzing,
+  // From API 1.6.0: actions for the whole property, such as beheer-gegevens.
+  acties: z.array(Actie),
   bag: z.object({
     status: SectieStatus,
     adres: z.string().optional(),
@@ -183,6 +201,9 @@ export const Energielabel = z.object({
   opnamedatum: datum,
   geldigTot: datum,
   geldigheid: z.enum(['geldig', 'verlopen']),
+  // From API 1.10.0, only for an expired label: the API's words, so the page derives nothing.
+  geldigheidTekst: z.string().optional(),
+  geldigheidMelding: z.object({ titel: z.string(), tekst: z.string() }).optional(),
   labelDocument: Link.optional(),
   opnamegegevens: Link.optional(),
   isde: LinkMetUitleg.optional(),
@@ -202,7 +223,8 @@ export const Isolatieoptie = z.object({
   subsidieEur: z.number(),
   nettoKostenEur: z.number(),
   besparingPerJaarEur: z.number(),
-  terugverdientijdJaar: z.number(),
+  // Null when the option saves nothing (API 1.5.0).
+  terugverdientijdJaar: z.number().nullable(),
   toelichting: z.string().optional(),
 });
 export type Isolatieoptie = z.infer<typeof Isolatieoptie>;
@@ -255,12 +277,18 @@ export type Gegevensset = z.infer<typeof Gegevensset>;
 export const Termijn = z.object({ dagen: geheel, verlooptOp: datum, standaard: z.boolean() });
 export type Termijn = z.infer<typeof Termijn>;
 
+// The consent text, with the contractor's name filled in by the API (API 1.5.0). `juridisch`
+// holds paragraphs separated by a blank line.
+export const Toestemmingstekst = z.object({ kort: z.string(), juridisch: z.string() });
+export type Toestemmingstekst = z.infer<typeof Toestemmingstekst>;
+
 export const Aannemer = z.object({
   id: z.string(),
   naam: z.string(),
   specialisme: z.string(),
   gegevenssets: z.array(Gegevensset),
   termijnen: z.array(Termijn),
+  toestemmingstekst: Toestemmingstekst,
 });
 export type Aannemer = z.infer<typeof Aannemer>;
 
@@ -278,6 +306,27 @@ export type ToestemmingAanvraag = {
   termijnDagen: number;
 };
 
+// Toestemmingen (API 1.6.0). The API decides the status; the page never derives it.
+export const ToestemmingStatus = z.enum(['actief', 'opgehaald', 'verlopen', 'ingetrokken']);
+export type ToestemmingStatus = z.infer<typeof ToestemmingStatus>;
+
+// The tab a consent belongs under (API 1.9.0).
+export const ToestemmingGroep = z.enum(['actief', 'verlopen']);
+export type ToestemmingGroep = z.infer<typeof ToestemmingGroep>;
+
+export const ToestemmingDatum = z.object({ label: z.string(), waarde: datum });
+export type ToestemmingDatum = z.infer<typeof ToestemmingDatum>;
+
+export const Logregel = z.object({ moment, tekst: z.string() });
+export type Logregel = z.infer<typeof Logregel>;
+
+export const OpgehaaldeGegevens = z.object({
+  opgehaaldOp: moment,
+  uitleg: z.string(),
+  contact: z.object({ naam: z.string(), email: z.email() }),
+});
+export type OpgehaaldeGegevens = z.infer<typeof OpgehaaldeGegevens>;
+
 export const Toestemming = z.object({
   kenmerk: z.string(),
   woning: WoningVerwijzing,
@@ -286,6 +335,39 @@ export const Toestemming = z.object({
   gegevenssets: z.array(z.string()),
   geldigTot: datum,
   termijnDagen: geheel,
+  status: ToestemmingStatus,
+  statusTekst: z.string(),
+  datum: ToestemmingDatum,
+  gegevenOp: moment,
+  ingetrokkenOp: moment.optional(),
+  logboek: z.array(Logregel),
+  groep: ToestemmingGroep,
+  onderwerp: z.string(),
+  gebruik: z.array(Logregel),
+  geschiedenis: z.array(Logregel),
+  opgehaaldeGegevens: OpgehaaldeGegevens.optional(),
   acties: z.array(Actie),
 });
+
+export const ToestemmingInLijst = z.object({
+  kenmerk: z.string(),
+  woning: WoningVerwijzing,
+  gedeeldMet: z.string(),
+  doel: z.string(),
+  aantalGegevenssets: geheel,
+  status: ToestemmingStatus,
+  statusTekst: z.string(),
+  datum: ToestemmingDatum,
+  groep: ToestemmingGroep,
+  onderwerp: z.string(),
+  gebruikTekst: z.string(),
+});
+export type ToestemmingInLijst = z.infer<typeof ToestemmingInLijst>;
+
+export const ToestemmingenOverzicht = z.object({
+  toestemmingen: z.array(ToestemmingInLijst),
+  acties: z.array(Actie),
+  veelgesteldeVragen: VeelgesteldeVragen,
+});
+export type ToestemmingenOverzicht = z.infer<typeof ToestemmingenOverzicht>;
 export type Toestemming = z.infer<typeof Toestemming>;

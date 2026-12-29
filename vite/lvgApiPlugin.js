@@ -15,7 +15,7 @@ const DEFAULTS = {
 
 /** The API's settings for local development: .env files over the defaults. */
 export function devApiEnv(mode, cwd) {
-  return { ...DEFAULTS, ...loadEnv(mode, cwd, ['OPERATON_', 'LVG_']) };
+  return { ...DEFAULTS, ...loadEnv(mode, cwd, ['OPERATON_', 'LVG_', 'ALTCHA_']) };
 }
 
 const readBody = (req) =>
@@ -40,12 +40,19 @@ export function createApiMiddleware(handle, env) {
         headers: req.headers,
         body: method === 'GET' || method === 'HEAD' ? undefined : await readBody(req),
         env,
+        // Says explicitly that this is a development host: only then does the API fall back to
+        // the local Operaton engine (api/src/resources/dakisolatie.js).
+        devHost: true,
       });
       res.statusCode = response.status;
       for (const [name, value] of Object.entries(response.headers ?? {})) {
         res.setHeader(name, value);
       }
-      res.end(response.body === undefined ? undefined : JSON.stringify(response.body));
+      // A text body (the CSV overview) goes as it is; anything else is JSON.
+      const { body } = response;
+      res.end(
+        body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body)
+      );
     } catch (error) {
       // The name only: a message can carry request data, as in the API itself.
       console.error('[lvg-api dev]', error instanceof Error ? error.name : typeof error);

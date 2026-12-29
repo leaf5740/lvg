@@ -1,8 +1,10 @@
 // The top of every page: breadcrumb (desktop) or back link (mobile), and the H1. Sets the
 // document title, with the environment marker (ACC · / LOCAL ·), and moves focus to the H1, so a screen reader announces the new page.
 // The H1 is a native element with LUX's heading class: LuxHeading does not forward the ref
-// that focusing needs.
-import { useEffect, useRef } from 'react';
+// that focusing needs. `bijTitel` (a status tag, 10b) sits beside the H1 and outside it, so the
+// H1's name stays the title. The effect runs on `titel` only: a tab that changes only the query
+// does not move focus away from that tab (10a).
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import { getDocumentTitle } from '../lib/siteInfo';
 import { Breadcrumb, type Kruimel } from './Breadcrumb';
@@ -14,15 +16,22 @@ type Props = {
   titel: string;
   kruimelpad: { label: string; items: Kruimel[] };
   terug: { tekst: string; naar: string };
+  bijTitel?: ReactNode;
 };
 
-export function PageTitle({ titel, kruimelpad, terug }: Props) {
+export function PageTitle({ titel, kruimelpad, terug, bijTitel }: Props) {
   const kop = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     document.title = getDocumentTitle(titel);
     kop.current?.focus();
   }, [titel]);
+
+  const kopElement = (
+    <h1 ref={kop} tabIndex={-1} className={`utrecht-heading-1 ${styles.kop}`}>
+      {titel}
+    </h1>
+  );
 
   return (
     <header className={styles.titel}>
@@ -35,9 +44,14 @@ export function PageTitle({ titel, kruimelpad, terug }: Props) {
       >
         {terug.tekst}
       </LinkNaar>
-      <h1 ref={kop} tabIndex={-1} className={`utrecht-heading-1 ${styles.kop}`}>
-        {titel}
-      </h1>
+      {bijTitel ? (
+        <div className={styles.kopregel}>
+          {kopElement}
+          {bijTitel}
+        </div>
+      ) : (
+        kopElement
+      )}
     </header>
   );
 }

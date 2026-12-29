@@ -1,0 +1,30 @@
+@use '../../styles/mixins' as *;
+
+.gebruik {
+  display: grid;
+  gap: var(--lux-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regel {
+  display: grid;
+  gap: var(--lux-space-50);
+}
+
+.moment {
+  color: var(--lux-color-foreground-subdued);
+}
+
+.wat {
+  display: grid;
+}
+
+// From 768 px the moment stands on the left, in the label column of a data list.
+@media (min-width: $breekpunt-desktop) {
+  .regel {
+    grid-template-columns: $label-kolom minmax(0, 1fr);
+    gap: $kolom-afstand;
+  }
+}

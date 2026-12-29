@@ -1,7 +1,9 @@
 // Building blocks shared by the resources: the property reference, placeholders for copy
-// and links that G&B has not delivered yet, and the scenario of a request.
+// and links that G&B has not delivered yet, and the scenario and sandbox session of a
+// request.
 import { ProblemError } from '../core/http.js';
 import { resolveScenario } from '../core/scenario.js';
+import { resolveSessie } from '../core/session.js';
 import * as registers from '../sources/registers.js';
 
 /** Where a link points while its real target is not known yet. */
@@ -15,16 +17,11 @@ export const envOf = (request) => request.env ?? process.env;
 
 export const scenarioOf = (request) => resolveScenario(request.headers, envOf(request));
 
-/** Today's date in the Netherlands, as YYYY-MM-DD. */
-export const vandaag = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
+/** The sandbox of a browser tab (Task 30a): consents are kept per session and scenario. */
+export const sessieOf = (request) => resolveSessie(request.headers);
 
-/** A YYYY-MM-DD date plus a number of days, as YYYY-MM-DD. */
-export const plusDagen = (datum, dagen) => {
-  const date = new Date(`${datum}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + dagen);
-  return date.toISOString().slice(0, 10);
-};
+// Dates and times in the Netherlands live in core/tijd.js; re-exported for the resources.
+export { momentOp, nu, plusDagen, vandaag } from '../core/tijd.js';
 
 /**
  * The property and its building data, for the roof insulation flow. A property without

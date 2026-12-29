@@ -53,7 +53,7 @@ a small pull request into `acc` before the promotion:
 3. **Set it by hand in the root only**: `version` in `package.json`, and in
    `package-lock.json` both the top-level `version` and `packages[""].version`. Never
    `npm version`: it coerces the number to strict SemVer and writes `2026.08.3` as
-   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.4.0 today),
+   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.10.0 today),
    which the `API-Version` header sends and `npm run test:api` ties to `api/openapi.yaml`'s
    `info.version`. It follows its own SemVer policy (`api/README.md`, "Versiebeleid") and
    moves only with a change to the contract. The header shows the root's version.
@@ -126,6 +126,31 @@ Settings for local development go in `.env.local` (never committed):
 To use the public Operaton instead of a local one, set
 `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest` and leave the login empty.
 
+### Feedback in the test band (acc only)
+
+The `Feedback` button in the yellow band exists on the acceptance site only. A tester's message
+goes to the API (`POST /api/v1/feedback`), which creates an issue in the GitLab project
+`showcases/lvg` with the labels `Feedback` and `acc`, and uploads up to five screenshots as
+attachments. The tester first ticks an ALTCHA check, and the API refuses more than 10 messages in
+15 minutes from one address. Previews of pull requests into `acc` post too, labelled `acc`.
+The settings are in `api/README.md` ("Feedback (acc only)"); the owner sets them on the acceptance
+Static Web App, and the label `Feedback` must exist in `showcases/lvg`.
+
+To see the form locally, put this in `.env.local` and restart the dev server:
+
+```
+VITE_FEEDBACK=aan
+LVG_OMGEVING=lokaal
+ALTCHA_HMAC_KEY=any-long-test-string
+```
+
+`VITE_FEEDBACK=aan` shows the button, `LVG_OMGEVING=lokaal` lets the API answer, and
+`ALTCHA_HMAC_KEY` lets the check run. Locally, sending always ends in the error "Probeer het
+later opnieuw." (503) after the check, by design: the dev and preview API is given only the
+`OPERATON_`, `LVG_` and `ALTCHA_` settings, never `GITLAB_`, so it never posts to GitLab, even
+with a `GITLAB_TOKEN` in `.env.local`. `npm run test:e2e` builds with the form and expects that
+error.
+
 ### Checking against the real Azure Functions runtime (optional)
 
 The Vite plugin runs the same core handlers as Azure, but not the Azure runtime itself. To
@@ -150,16 +175,27 @@ and, since 20 November 2026, the stable release), for previews and locally. The 
 with the default. `TOON_SCENARIO_KEUZE` in `src/frame/StandInFrame.tsx` hides the switch when set
 to `false`.
 
-| Scenario        | What you see                                                              | Use it to check                         |
-| --------------- | ------------------------------------------------------------------------- | --------------------------------------- |
-| `drie-woningen` | The list with three properties; Voorbeeldlaan 73 B has the Operaton story | The list, all detail pages, Dakisolatie |
-| `een-woning`    | Koopwoningen goes straight to Voorbeeldlaan 73 B                          | The direct redirect and Back behaviour  |
-| `geen-woning`   | The empty list message                                                    | The empty state                         |
+| Scenario        | What you see                                                      | Use it to check                         |
+| --------------- | ----------------------------------------------------------------- | --------------------------------------- |
+| `drie-woningen` | The list with three properties, each with its own roof and advice | The list, all detail pages, Dakisolatie |
+| `een-woning`    | Koopwoningen goes straight to Voorbeeldlaan 73 B                  | The direct redirect and Back behaviour  |
+| `geen-woning`   | The empty list message                                            | The empty state                         |
 
 `?kader=uit` in any URL shows the content without the stand-in frame: what Logius receives.
 
 To add a scenario, add it to `api/src/mock/scenarios.js`, list it in the switch, and add a
 row here.
+
+### A sandbox per browser tab
+
+Each browser tab has its own sandbox (Task 30a): the API client creates a random id on the
+first request, keeps it in `sessionStorage` (`lvg-sessie`) and sends it as `X-LVG-Sessie`. The
+API keeps the consents given and withdrawn per session and scenario, so testers and demo
+visitors never see each other's changes. `Opnieuw beginnen` in the band starts a new session:
+the four history consents are back as delivered, the tab's own consents are gone, and the page
+goes to Wonen. A new tab, or a private window, starts its own session. Every Playwright test
+has its own browser context, so its own session. Requests without the header (`curl`,
+contract tests) share one sandbox.
 
 ## Checks
 
@@ -226,6 +262,9 @@ Walk through each changed page:
 | Editor access to the Figma file for steven.gort@ictu.nl               | Jan (G&B)   | Reading frames directly                                     |
 | Copy for placeholders, FAQ and info buttons                           | G&B         | Final copy                                                  |
 | Answers to the spec's open questions                                  | G&B, Logius | See the spec                                                |
+| A persistent consent store (Azure Table Storage), #56                 | Owner       | Consents that survive a restart (spec open question 13)     |
+| Copy for consent statuses, the log and the AVG text                   | G&B, DvTP   | Final copy for Toestemmingen (spec open question 15)        |
+| Confirmed saving assumptions (degree days, kWh per m³, gas price)     | G&B         | Final amounts; sandbox values for now (spec question 7)     |
 
 ## Iteration log
 
@@ -259,8 +298,63 @@ decisions.
   and a scenario change goes to Koopwoningen. Recorded in the plan under Task 23.
 - **Stable release:** `LVG_SCENARIOS=on` is set on the stable Static Web App, so the switch
   works there too (owner, 20 November 2026).
-- **Next:** Part 2b, a social card from the design team, before Part 3.
-- **Built:** (to be filled in when Part 3 merges)
+- **Part 2b shipped:** social cards (Task 23a); the link-preview check (Step 7) is still open.
+- **Part 3 designed (1 December 2026):** spec sections 7 and 8 and "Part 3, 1 December 2026";
+  DMN version 23 (saving from heat loss, ISDE 2026 subsidy, the cheapest option with subsidy is
+  recommended), consent texts from the API (1.5.0), and the old page removed. Plan: Tasks
+  23b, 23c and 24–27.
+- **Part 3 shipped to `acc`:** #53 merged on 1 December 2026: DMN version 23 (also on
+  `operaton.open-regels.nl`), API 1.5.0, Dakisolatie, the consent steps 8a to 8c, and the old
+  page removed. Differences from the design, decided while building: payback with one decimal
+  (`17,1 jaar`), `Geen besparing` when an option saves nothing, the column header `Isoleren
+tot`, and 8b restyled after wireframe 2b when the first build followed only the spec's text.
+  Recorded under Tasks 23b to 26.
+- **Review after Part 3 (1 December 2026):** the deployed pages compared with the wireframes
+  and the spec, on desktop and at 375 px. 8c did not follow wireframe 2c; 8b was cramped on
+  mobile and its duration did not follow 2b; Dakisolatie had a doubled heading above the table,
+  wrapping column headers, a long mobile list and a distant info button. All taken up in Part 4,
+  Task 28.
+- **Part 4 designed (1 December 2026):** Beheer gegevens as one page for all consents (no
+  tabs), a fixed mock history plus memory, withdrawing through a confirmation page, the log and
+  a CSV export (no PDF), and the design fixes. Spec "Part 4, 1 December 2026" and section 10;
+  reference designs in `docs/designs/part-4/`; plan Tasks 28 to 31.
+- **Part 4 shipped to `acc`:** #57 merged on 1 December 2026: the design fixes to Dakisolatie
+  and the consent steps (Task 28), API 1.6.0 with the consent overview, its CSV, withdrawal
+  and the log (Task 29), and Beheer gegevens: the overview, the detail, the withdrawal
+  confirmation and the withdrawn page with the AVG box (Task 30), reached from a fourth card on
+  Wonen, the property page and 8c. Differences from the reference designs, kept: at 375 px the
+  download button's label wraps to two lines (LUX's 18 px label does not fit the column); the
+  AVG box heading stays in the text colour (no LUX dark yellow reaches 4.5:1 on the box); a link
+  on the grey page background uses LUX's dark blue, as the brand blue reaches only 4.35:1 there.
+  Recorded under Task 30.
+- **A sandbox per browser tab (Task 30a):** after Part 4 reached `acc` the owner found that
+  consents given and withdrawn were shared by every visitor of an instance. #58 merged on
+  1 December 2026: API 1.7.0 keeps them per browser tab (`X-LVG-Sessie`) and scenario, and
+  `Opnieuw beginnen` in the band starts over. The owner confirmed it on `acc` the same day.
+- **Review after Part 4 (1 December 2026):** the owner walked the preview of #57 and checked
+  #58 on `acc`; no findings left.
+- **Release 2026.12.0 cut on `acc` (2 December 2026):** Parts 3 and 4 and API 1.7.0, after the
+  owner's acceptance test on the preview of #32 (Vite 8.3.8). That test found that only
+  Voorbeeldlaan 73 B offered the roof insulation advice with `Drie woningen`; #62 (Task 30b)
+  gave the other two properties a roof.
+- **Part 5 designed (29 December 2026):** Toestemmingen moves from Wonen to its own item in the
+  side menu and follows the consent pages of the GBO demo, so a resident who uses both services
+  meets one function under one name. Spec "Part 5, 29 December 2026" and sections 1, 3, 8b, 8c
+  and 10; reference designs in `docs/designs/part-5/`; plan Tasks 32 to 36.
+- **Part 5 built (29 December 2026):** on `feat/toestemmingen`, merged into `acc` as #72 after
+  the owner's walkthrough of the preview: API 1.9.0 with the group, use and history of a consent (Task 32), Toestemmingen in the
+  side menu, with the old addresses redirecting (Task 33), `Mijn toestemmingen` with its tabs,
+  the consent and withdrawing it (Task 34), and the consent screen and its confirmation after the
+  GBO demo (Task 35). Decided while building and recorded under Tasks 32 to 35.
+- **Follow-ups (29 December 2026):** #73, API 1.10.0: an expired energy label is marked, in
+  RVO's wording, and Regenboogweg 9 has one in `Drie woningen` (#45); language negotiation after
+  RFC 4647 and an explicit development host (#40). #77: the daily dependency audit no longer
+  counts a run that could not finish as clean (#70), and takes a list of accepted advisories
+  (#69).
+- **Release 2026.12.1 cut on `acc` (29 December 2026):** Part 5 and the follow-ups, API 1.10.0,
+  at the owner's request; the promotion to `main` follows it, taking 2026.12.0 with it.
+- **Built:** Parts 1b to 5 (Tasks 11 to 35), on `acc`; `main` has Parts 1b to 2b until the
+  promotion.
 
 ### Iteration 1 — started 19 November 2026
 

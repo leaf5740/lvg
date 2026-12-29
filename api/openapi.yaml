@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.4.0
+  version: 1.10.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -36,6 +36,11 @@ tags:
   - name: Registers
   - name: Dakisolatie
   - name: Toestemming
+  - name: Testomgeving
+    description: >-
+      Alleen beschikbaar in de acceptatieomgeving: feedback van testers op de pagina's. Hoort
+      niet bij de pagina's voor Logius. In elke andere omgeving antwoorden deze operaties met
+      404.
 paths:
   /openapi.json:
     get:
@@ -69,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.4.0
+                      version: 1.10.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -286,6 +291,10 @@ paths:
                       adresKort: Voorbeeldlaan 73 B
                       adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
                       overzicht: lijst
+                    acties:
+                      - type: beheer-gegevens
+                        href: /api/v1/toestemmingen
+                        tekst: Toestemmingen
                     bag:
                       status: beschikbaar
                       adres: Voorbeeldlaan 73 B, Rotterdam
@@ -617,6 +626,61 @@ paths:
                     acties:
                       - type: bekijk-dakisolatie
                         href: /api/v1/woningen/w-7f3a/dakisolatie
+                energielabelVerlopen:
+                  summary: Een energielabel dat niet meer geldig is (vanaf 1.10.0; klok op 7 december 2030)
+                  value:
+                    woning:
+                      id: w-7f3a
+                      adresKort: Voorbeeldlaan 73 B
+                      adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                      overzicht: lijst
+                    label:
+                      klasse: C
+                      naam: C
+                    objectAanduiding: woning
+                    registratiedatum: '2021-02-04'
+                    opnamedatum: '2020-12-06'
+                    geldigTot: '2030-12-06'
+                    geldigheid: verlopen
+                    geldigheidTekst: Niet meer geldig
+                    geldigheidMelding:
+                      titel: Dit energielabel is niet meer geldig.
+                      tekst: Verkoopt of verhuurt u uw woning? Dan heeft u een nieuw energielabel nodig. Een EP-adviseur maakt het nieuwe label voor u.
+                    labelDocument:
+                      tekst: Energielabel C 3000SS 73 B (pdf)
+                      href: '#nog-niet-beschikbaar'
+                      extern: false
+                    opnamegegevens:
+                      tekst: Opnamegegevens (pdf)
+                      href: '#nog-niet-beschikbaar'
+                      extern: false
+                    isde:
+                      link:
+                        tekst: Bekijk uw ISDE-gegevens
+                        href: https://www.rvo.nl/subsidies-financiering/isde
+                        extern: true
+                      uitleg: ISDE is een subsidie voor isolatie, warmtepompen en zonneboilers. Hier ziet u welke ISDE-subsidie u eerder voor deze woning hebt gekregen.
+                    contact:
+                      organisatie: Rijksdienst voor Ondernemend Nederland (RVO)
+                      website:
+                        tekst: www.rvo.nl
+                        href: https://www.rvo.nl/
+                        extern: true
+                    veelgesteldeVragen:
+                      vragen:
+                        - vraag: Hoe lang is een energielabel geldig?
+                          antwoord: Een energielabel is 10 jaar geldig. Bij de gegevens ziet u tot wanneer uw label geldt.
+                        - vraag: Hoe krijg ik een beter energielabel?
+                          antwoord: Maak uw woning zuiniger, bijvoorbeeld met isolatie of zonnepanelen. Laat daarna een nieuw label maken door een erkende energieadviseur.
+                        - vraag: Moet ik een energielabel hebben?
+                          antwoord: U hebt een energielabel nodig als u uw woning verkoopt of verhuurt. Het label moet dan geldig zijn.
+                      meer:
+                        tekst: Bekijk alle veelgestelde vragen
+                        href: '#nog-niet-beschikbaar'
+                        extern: false
+                    acties:
+                      - type: bekijk-dakisolatie
+                        href: /api/v1/woningen/w-7f3a/dakisolatie
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -685,38 +749,38 @@ paths:
                           extraDikteMm: 7
                           kostenEur: 277
                           kostenPerM2Eur: 2
-                          subsidieEur: 249
-                          nettoKostenEur: 28
-                          besparingPerJaarEur: 80
-                          terugverdientijdJaar: 0.4
+                          subsidieEur: 0
+                          nettoKostenEur: 277
+                          besparingPerJaarEur: 32
+                          terugverdientijdJaar: 8.7
                         - doelRWaarde: 4
                           aanbevolen: false
                           extraDikteMm: 42
                           kostenEur: 1663
                           kostenPerM2Eur: 14
-                          subsidieEur: 1552
-                          nettoKostenEur: 111
-                          besparingPerJaarEur: 320
-                          terugverdientijdJaar: 0.3
+                          subsidieEur: 0
+                          nettoKostenEur: 1663
+                          besparingPerJaarEur: 142
+                          terugverdientijdJaar: 11.7
                         - doelRWaarde: 6
-                          aanbevolen: true
+                          aanbevolen: false
                           extraDikteMm: 112
                           kostenEur: 4435
                           kostenPerM2Eur: 37
-                          subsidieEur: 2185
-                          nettoKostenEur: 2250
-                          besparingPerJaarEur: 640
-                          terugverdientijdJaar: 3.5
-                          toelichting: 'Aanbevolen: R-waarde 6.0 m²K/W (gemarkeerd in groen) biedt de beste balans tussen investering, subsidie en terugverdientijd.'
+                          subsidieEur: 0
+                          nettoKostenEur: 4435
+                          besparingPerJaarEur: 253
+                          terugverdientijdJaar: 17.5
                         - doelRWaarde: 8
-                          aanbevolen: false
+                          aanbevolen: true
                           extraDikteMm: 182
                           kostenEur: 7207
                           kostenPerM2Eur: 60
-                          subsidieEur: 3604
-                          nettoKostenEur: 3603
-                          besparingPerJaarEur: 780
-                          terugverdientijdJaar: 4.6
+                          subsidieEur: 1950
+                          nettoKostenEur: 5257
+                          besparingPerJaarEur: 308
+                          terugverdientijdJaar: 17.1
+                          toelichting: Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen.
                       uitgangspunten:
                         - label: Warmtegeleiding isolatiemateriaal
                           waarde: 0,035 W/m·K
@@ -724,6 +788,16 @@ paths:
                           waarde: € 80 per m³
                         - label: Arbeidsprijs
                           waarde: € 25 per m² per 100 mm
+                        - label: Subsidie ISDE
+                          waarde: € 16,25 per m²
+                        - label: Voorwaarde subsidie
+                          waarde: Extra isolatie minstens Rd 3,5; dak 20 tot 200 m²
+                        - label: Graaddagen per jaar
+                          waarde: '2.900'
+                        - label: Warmte per m³ gas
+                          waarde: 8,8 kWh
+                        - label: Gasprijs
+                          waarde: € 1,40 per m³
                       toelichting: Dit is een indicatie. De echte kosten hoort u van een aannemer.
                     contact:
                       organisatie: LVG
@@ -893,6 +967,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieGroep Rotterdam een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag IsolatieGroep Rotterdam de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij IsolatieGroep Rotterdam. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-4e07
                         naam: EcoTherm Isolatie
                         specialisme: Duurzame isolatie
@@ -941,6 +1029,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat EcoTherm Isolatie een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag EcoTherm Isolatie de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij EcoTherm Isolatie. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-c3b8
                         naam: DakTotaal B.V.
                         specialisme: Complete dakoplossingen
@@ -989,6 +1091,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat DakTotaal B.V. een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag DakTotaal B.V. de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij DakTotaal B.V.. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-17fa
                         naam: WarmteWerken
                         specialisme: Energiebesparing
@@ -1037,6 +1153,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat WarmteWerken een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag WarmteWerken de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij WarmteWerken. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-6d53
                         naam: IsolatieXpert
                         specialisme: Snelle service
@@ -1085,6 +1215,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieXpert een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag IsolatieXpert de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij IsolatieXpert. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-a820
                         naam: GreenRoof Solutions
                         specialisme: Groene daken & isolatie
@@ -1133,6 +1277,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat GreenRoof Solutions een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag GreenRoof Solutions de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij GreenRoof Solutions. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1155,6 +1313,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
         - $ref: '#/components/parameters/WoningId'
       requestBody:
         required: true
@@ -1207,13 +1366,31 @@ paths:
                       - Energiegegevens
                     geldigTot: '2026-12-03'
                     termijnDagen: 14
+                    status: actief
+                    statusTekst: Actief
+                    datum:
+                      label: Geldig tot
+                      waarde: '2026-12-03'
+                    gegevenOp: '2026-11-19T12:00:00+01:00'
+                    logboek:
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Toestemming gegeven
+                    groep: actief
+                    onderwerp: Gegevens over uw woning (LVG)
+                    gebruik: []
+                    geschiedenis:
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Uitgegeven
                     acties:
                       - type: terug-naar-woning
                         href: /api/v1/woningen/w-7f3a
                         tekst: Terug naar uw woning
                       - type: beheer-gegevens
-                        href: '#nog-niet-beschikbaar'
-                        tekst: Beheer gegevens
+                        href: /api/v1/toestemmingen
+                        tekst: Toestemmingen
+                      - type: trek-in
+                        href: /api/v1/toestemmingen/TS-2026-1119-0001/intrekking
+                        tekst: Toestemming intrekken
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1234,6 +1411,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
         - name: kenmerk
           in: path
           required: true
@@ -1257,7 +1435,7 @@ paths:
                 toestemming:
                   summary: Een eerder gegeven toestemming
                   value:
-                    kenmerk: TS-2026-1119-0001
+                    kenmerk: TS-2026-1114-9003
                     woning:
                       id: w-7f3a
                       adresKort: Voorbeeldlaan 73 B
@@ -1269,15 +1447,43 @@ paths:
                       - Woning en dak
                       - Huidige isolatie
                       - Energiegegevens
-                    geldigTot: '2026-12-03'
+                    geldigTot: '2026-11-28'
                     termijnDagen: 14
+                    status: opgehaald
+                    statusTekst: Actief
+                    datum:
+                      label: Geldig tot
+                      waarde: '2026-11-28'
+                    gegevenOp: '2026-11-14T10:12:00+01:00'
+                    logboek:
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: Gegevens opgehaald door IsolatieGroep Rotterdam
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Toestemming gegeven
+                    groep: actief
+                    onderwerp: Gegevens over uw woning (LVG)
+                    gebruik:
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: IsolatieGroep Rotterdam heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen en RVO.
+                    geschiedenis:
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Uitgegeven
+                    opgehaaldeGegevens:
+                      opgehaaldOp: '2026-11-14T10:14:00+01:00'
+                      uitleg: Op 14 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).
+                      contact:
+                        naam: Privacyfunctionaris
+                        email: privacy@isolatiegroep-rotterdam.example
                     acties:
                       - type: terug-naar-woning
                         href: /api/v1/woningen/w-7f3a
                         tekst: Terug naar uw woning
                       - type: beheer-gegevens
-                        href: '#nog-niet-beschikbaar'
-                        tekst: Beheer gegevens
+                        href: /api/v1/toestemmingen
+                        tekst: Toestemmingen
+                      - type: trek-in
+                        href: /api/v1/toestemmingen/TS-2026-1114-9003/intrekking
+                        tekst: Toestemming intrekken
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1288,6 +1494,364 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /toestemmingen:
+    get:
+      tags: [Toestemming]
+      operationId: listToestemmingen
+      summary: Alle toestemmingen van de burger
+      description: >-
+        Geeft alle toestemmingen die de burger aan bedrijven heeft gegeven, voor al zijn woningen,
+        de nieuwste bovenaan. In deze proefomgeving zijn dat een vaste nagebootste geschiedenis en
+        de toestemmingen die in deze instantie van de API zijn gegeven. Met `Accept: text/csv`
+        geeft dezelfde operatie het overzicht als CSV-bestand.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
+        - name: Accept
+          in: header
+          required: false
+          description: >-
+            `application/json` (standaard) of `text/csv`. Een waarde die geen van beide toestaat,
+            geeft 406.
+          schema:
+            type: string
+            example: text/csv
+      responses:
+        '200':
+          description: Het overzicht van de toestemmingen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+            Content-Disposition:
+              description: Alleen bij CSV, zodat de browser het bestand bewaart.
+              required: false
+              schema:
+                type: string
+                example: attachment; filename="toestemmingen.csv"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToestemmingenOverzicht'
+              examples:
+                overzicht:
+                  summary: De toestemmingen van de burger
+                  value:
+                    toestemmingen:
+                      - kenmerk: TS-2026-1117-9004
+                        woning:
+                          id: w-7f3a
+                          adresKort: Voorbeeldlaan 73 B
+                          adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                          overzicht: lijst
+                        gedeeldMet: EcoTherm Isolatie
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 2
+                        status: actief
+                        statusTekst: Actief
+                        datum:
+                          label: Geldig tot
+                          waarde: '2026-12-01'
+                        groep: actief
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Nog niet gebruikt
+                      - kenmerk: TS-2026-1114-9003
+                        woning:
+                          id: w-7f3a
+                          adresKort: Voorbeeldlaan 73 B
+                          adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                          overzicht: lijst
+                        gedeeldMet: IsolatieGroep Rotterdam
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 3
+                        status: opgehaald
+                        statusTekst: Actief
+                        datum:
+                          label: Geldig tot
+                          waarde: '2026-11-28'
+                        groep: actief
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Gebruikt
+                      - kenmerk: TS-2026-1025-9001
+                        woning:
+                          id: w-b04e
+                          adresKort: Regenboogweg 9
+                          adres: Regenboogweg 9, 6961 LL Nintendorp
+                          overzicht: lijst
+                        gedeeldMet: DakTotaal B.V.
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 2
+                        status: ingetrokken
+                        statusTekst: Ingetrokken
+                        datum:
+                          label: Ingetrokken op
+                          waarde: '2026-10-30'
+                        groep: verlopen
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Nog niet gebruikt
+                      - kenmerk: TS-2026-1010-9002
+                        woning:
+                          id: w-2c91
+                          adresKort: Straatnaam 23
+                          adres: Straatnaam 23, 3311 AB Drechtstad
+                          overzicht: lijst
+                        gedeeldMet: WarmteWerken
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 3
+                        status: verlopen
+                        statusTekst: Verlopen
+                        datum:
+                          label: Verlopen op
+                          waarde: '2026-11-09'
+                        groep: verlopen
+                        onderwerp: Gegevens over uw woning (LVG)
+                        gebruikTekst: Gebruikt
+                    acties:
+                      - type: download-overzicht
+                        href: /api/v1/toestemmingen
+                        tekst: Download overzicht (CSV)
+                    veelgesteldeVragen:
+                      vragen:
+                        - vraag: Wat is een toestemming?
+                          antwoord: Een toestemming geeft een organisatie het recht om bij een overheidsbron gegevens over u op te halen, zonder dat u die zelf hoeft op te sturen. U geeft per onderwerp aan welke gegevens gedeeld mogen worden en hoe lang.
+                        - vraag: Hoe trek ik een toestemming in?
+                          antwoord: Klik op de toestemming in het overzicht en kies "Toestemming intrekken". De organisatie kan vanaf dat moment uw gegevens niet meer ophalen.
+                        - vraag: Welke organisaties kunnen mij om toestemming vragen?
+                          antwoord: Alleen organisaties die zijn aangesloten op de Gemeenschappelijke Bronontsluiting (GBO) en die voldoen aan de voorwaarden van uw sector.
+                        - vraag: Ik heb een vraag over een toestemming.
+                          antwoord: Neem contact op met de helpdesk van MijnOverheid. Klik op "Contact" onderaan deze pagina.
+            text/csv:
+              schema:
+                type: string
+                description: >-
+                  UTF-8 met een byte order mark, `;` als scheidingsteken, een kopregel, datums als
+                  jjjj-mm-dd en de status als zijn tekst.
+              examples:
+                csv:
+                  summary: Het overzicht als CSV-bestand
+                  value: "\uFEFFKenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op;Gebruik\r\nTS-2026-1117-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief;2026-11-17;2026-12-01;;Nog niet gebruikt\r\nTS-2026-1114-9003;IsolatieGroep Rotterdam;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief;2026-11-14;2026-11-28;;Gebruikt\r\nTS-2026-1025-9001;DakTotaal B.V.;Offerte voor dakisolatie maken;Regenboogweg 9, 6961 LL Nintendorp;Ingetrokken;2026-10-25;2026-11-24;2026-10-30;Nog niet gebruikt\r\nTS-2026-1010-9002;WarmteWerken;Offerte voor dakisolatie maken;Straatnaam 23, 3311 AB Drechtstad;Verlopen;2026-10-10;2026-11-09;;Gebruikt\r\n"
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /toestemmingen/{kenmerk}/intrekking:
+    post:
+      tags: [Toestemming]
+      operationId: createIntrekking
+      summary: Een toestemming intrekken
+      description: >-
+        Trekt een toestemming in: het bedrijf kan vanaf nu geen gegevens meer ophalen. Heeft geen
+        body. Een toestemming die al is ingetrokken of verlopen is, kan niet worden ingetrokken
+        (409).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
+        - $ref: '#/components/parameters/Kenmerk'
+      responses:
+        '201':
+          description: De toestemming is ingetrokken.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+            Location:
+              description: Het adres van de toestemming.
+              schema:
+                type: string
+                example: /api/v1/toestemmingen/TS-2026-1114-9003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Toestemming'
+              examples:
+                ingetrokken:
+                  summary: De ingetrokken toestemming
+                  value:
+                    kenmerk: TS-2026-1114-9003
+                    woning:
+                      id: w-7f3a
+                      adresKort: Voorbeeldlaan 73 B
+                      adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                      overzicht: lijst
+                    gedeeldMet: IsolatieGroep Rotterdam
+                    doel: Offerte voor dakisolatie maken
+                    gegevenssets:
+                      - Woning en dak
+                      - Huidige isolatie
+                      - Energiegegevens
+                    geldigTot: '2026-11-28'
+                    termijnDagen: 14
+                    status: ingetrokken
+                    statusTekst: Ingetrokken
+                    datum:
+                      label: Ingetrokken op
+                      waarde: '2026-11-19'
+                    gegevenOp: '2026-11-14T10:12:00+01:00'
+                    ingetrokkenOp: '2026-11-19T12:00:00+01:00'
+                    logboek:
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Toestemming ingetrokken
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: Gegevens opgehaald door IsolatieGroep Rotterdam
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Toestemming gegeven
+                    groep: verlopen
+                    onderwerp: Gegevens over uw woning (LVG)
+                    gebruik:
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: IsolatieGroep Rotterdam heeft gegevens ontvangen van de Landelijke Voorziening Gebouwen en RVO.
+                    geschiedenis:
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Uitgegeven
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Ingetrokken
+                    opgehaaldeGegevens:
+                      opgehaaldOp: '2026-11-14T10:14:00+01:00'
+                      uitleg: Op 14 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).
+                      contact:
+                        naam: Privacyfunctionaris
+                        email: privacy@isolatiegroep-rotterdam.example
+                    acties:
+                      - type: terug-naar-woning
+                        href: /api/v1/woningen/w-7f3a
+                        tekst: Terug naar uw woning
+                      - type: beheer-gegevens
+                        href: /api/v1/toestemmingen
+                        tekst: Toestemmingen
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /feedback/uitdaging:
+    get:
+      tags: [Testomgeving]
+      operationId: getFeedbackUitdaging
+      summary: Een ALTCHA-uitdaging voor het feedbackformulier
+      description: >-
+        Alleen beschikbaar in de acceptatieomgeving. Geeft een ondertekende ALTCHA-uitdaging
+        (protocol v1) die de browser oplost voordat hij feedback verstuurt. Een uitdaging is
+        10 minuten geldig. In elke andere omgeving antwoordt deze operatie met 404. Is de
+        sleutel om uitdagingen te ondertekenen niet ingesteld, dan antwoordt zij met 503.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Een uitdaging om op te lossen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AltchaUitdaging'
+              examples:
+                uitdaging:
+                  summary: Een uitdaging met SHA-256
+                  value:
+                    algorithm: SHA-256
+                    challenge: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+                    maxnumber: 100000
+                    salt: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+                    signature: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/FeedbackNietBeschikbaar'
+  /feedback:
+    post:
+      tags: [Testomgeving]
+      operationId: createFeedback
+      summary: Feedback van een tester versturen
+      description: >-
+        Alleen beschikbaar in de acceptatieomgeving. Maakt van de feedback een issue in het
+        GitLab-project van LVG, met de schermafbeeldingen erin. Naam en e-mailadres komen
+        alleen in dat issue; de API schrijft ze niet in een log. Eerst lost de browser een
+        uitdaging op (`GET /feedback/uitdaging`) en stuurt de oplossing mee in `altcha`. Per
+        adres worden hooguit 10 berichten per 15 minuten aangenomen, per instantie van de API.
+        Dat is een rem, geen garantie. In elke andere omgeving antwoordt deze operatie met
+        404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackMelding'
+            examples:
+              met-schermafbeelding:
+                summary: Feedback met naam en een schermafbeelding
+                value:
+                  naam: Sanne de Vries
+                  email: sanne@voorbeeld.example
+                  beschrijving: De knop Volgende doet niets als ik een aannemer heb gekozen.
+                  schermafbeeldingen:
+                    - bestandsnaam: schermafbeelding.png
+                      mediatype: image/png
+                      inhoud: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+                  context:
+                    pagina: /wonen/woningen/w-7f3a/dakisolatie/aannemers
+                    scenario: een-woning
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.lvg.open-regels.nl
+                    browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+              alleen-tekst:
+                summary: Feedback zonder naam en zonder schermafbeelding
+                value:
+                  beschrijving: Ik zie mijn energielabel niet.
+                  context:
+                    pagina: /wonen/woningen/w-7f3a/energielabel
+                    scenario: drie-woningen
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.lvg.open-regels.nl
+                    browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+      responses:
+        '201':
+          description: De feedback is ontvangen. Het nummer is dat van het issue in GitLab.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackOntvangen'
+              examples:
+                ontvangen:
+                  summary: Feedback ontvangen als issue 12
+                  value:
+                    nummer: 12
+        '400':
+          $ref: '#/components/responses/FeedbackOngeldig'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/FeedbackTeGroot'
+        '429':
+          $ref: '#/components/responses/FeedbackGeweigerd'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/FeedbackNietBeschikbaar'
 components:
   parameters:
     AcceptLanguage:
@@ -1317,6 +1881,27 @@ components:
         type: string
         enum: [geen-woning, een-woning, drie-woningen]
         default: een-woning
+    Sessie:
+      name: X-LVG-Sessie
+      in: header
+      required: false
+      description: >-
+        Alleen voor de sandbox (vanaf 1.7.0): een willekeurige UUID per browsertabblad. De API
+        bewaart gegeven en ingetrokken toestemmingen per sessie en scenario, zodat bezoekers
+        elkaars toestemmingen niet zien. De UUID zegt niets over de burger. Zonder geldige
+        UUID gelden de toestemmingen van een gedeelde sandbox.
+      schema:
+        type: string
+        format: uuid
+      example: 3f2b8c1e-5d4a-4b7e-9c2f-0a1b2c3d4e5f
+    Kenmerk:
+      name: kenmerk
+      in: path
+      required: true
+      description: Het kenmerk van de toestemming.
+      schema:
+        type: string
+        example: TS-2026-1117-9004
     WoningId:
       name: woningId
       in: path
@@ -1330,7 +1915,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.4.0
+        example: 1.10.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:
@@ -1398,8 +1983,29 @@ components:
                 status: 404
                 burgerActie: Ga naar de pagina Wonen in MijnOverheid.
                 detail: Deze pagina bestaat niet (meer).
+    Conflict:
+      description: De actie past niet bij de huidige status van de toestemming.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            al-ingetrokken:
+              summary: De toestemming is al ingetrokken of verlopen
+              value:
+                type: about:blank
+                title: Toestemming niet in te trekken
+                status: 409
+                burgerActie: Deze toestemming is al ingetrokken of verlopen. Bekijk het overzicht.
     NotAcceptable:
-      description: De gevraagde taal wordt niet ondersteund.
+      description: >-
+        De gevraagde taal wordt niet ondersteund, of (bij het overzicht van toestemmingen) geen
+        van de gevraagde vormen.
       headers:
         API-Version:
           $ref: '#/components/headers/ApiVersion'
@@ -1456,7 +2062,217 @@ components:
                 title: Gegevens niet beschikbaar
                 status: 503
                 burgerActie: Probeer het later opnieuw.
+    FeedbackOngeldig:
+      description: De feedback is niet goed ingevuld, of de aanvraag is geen leesbaar JSON-object.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            ongeldig:
+              summary: Een veld ontbreekt, is te lang, of een schermafbeelding is geen PNG of JPEG
+              value:
+                type: about:blank
+                title: Feedback niet goed ingevuld
+                status: 400
+                burgerActie: Controleer wat u heeft ingevuld.
+    FeedbackTeGroot:
+      description: De aanvraag is groter dan 12.000.000 tekens.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            te-groot:
+              summary: De schermafbeeldingen zijn samen te groot
+              value:
+                type: about:blank
+                title: Feedback is te groot
+                status: 413
+                burgerActie: Verklein of verwijder een schermafbeelding.
+    FeedbackGeweigerd:
+      description: >-
+        De oplossing van de uitdaging klopt niet of is verlopen, of er kwam van dit adres te veel
+        feedback.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            controle:
+              summary: De oplossing van de uitdaging klopt niet of is verlopen
+              value:
+                type: about:blank
+                title: Controle niet gelukt
+                status: 429
+                burgerActie: Probeer het opnieuw.
+            te-vaak:
+              summary: Meer dan 10 berichten in 15 minuten van dit adres
+              value:
+                type: about:blank
+                title: Te veel feedback verstuurd
+                status: 429
+                burgerActie: Wacht een kwartier en probeer het dan opnieuw.
+    FeedbackNietBeschikbaar:
+      description: >-
+        Feedback is in deze omgeving niet ingesteld (de sleutel voor uitdagingen of de
+        GitLab-instellingen ontbreken), of GitLab is nu niet bereikbaar.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            feedback:
+              summary: Feedback is niet ingesteld, of GitLab is niet bereikbaar
+              value:
+                type: about:blank
+                title: Feedback is nu niet beschikbaar
+                status: 503
+                burgerActie: Probeer het later opnieuw.
   schemas:
+    AltchaUitdaging:
+      type: object
+      description: >-
+        Een ALTCHA-uitdaging (protocol v1), zoals de ALTCHA-widget die verwacht. De veldnamen
+        zijn die van ALTCHA, niet Nederlands, zodat de widget het antwoord zonder omzetting
+        leest.
+      required: [algorithm, challenge, salt, signature]
+      properties:
+        algorithm:
+          type: string
+          description: Het hash-algoritme.
+          example: SHA-256
+        challenge:
+          type: string
+          description: De hash van het zout en het gezochte getal.
+          example: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+        maxnumber:
+          type: integer
+          description: Het hoogste getal dat de browser hoeft te proberen.
+          example: 100000
+        salt:
+          type: string
+          description: Het zout, met de vervaltijd erin (`expires`, in seconden sinds 1970).
+          example: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+        signature:
+          type: string
+          description: De HMAC-handtekening van de uitdaging.
+          example: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+    FeedbackMelding:
+      type: object
+      description: >-
+        Feedback van een tester. Naam en e-mailadres zijn niet verplicht; laat een leeg veld
+        weg. De schermafbeeldingen zijn in de browser al verkleind.
+      required: [beschrijving, context]
+      properties:
+        naam:
+          type: string
+          maxLength: 100
+          example: Sanne de Vries
+        email:
+          type: string
+          format: email
+          maxLength: 200
+          example: sanne@voorbeeld.example
+        beschrijving:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          pattern: '\S'
+          description: Wat de tester wil laten weten, met meer dan alleen spaties of regeleinden.
+          example: De knop Volgende doet niets als ik een aannemer heb gekozen.
+        schermafbeeldingen:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/FeedbackSchermafbeelding'
+        context:
+          $ref: '#/components/schemas/FeedbackContext'
+        altcha:
+          type: string
+          description: >-
+            De opgeloste uitdaging van `GET /feedback/uitdaging`, als base64, zoals de
+            ALTCHA-widget die geeft.
+          example: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+    FeedbackSchermafbeelding:
+      type: object
+      description: >-
+        Een schermafbeelding als base64. De eerste bytes moeten passen bij het mediatype (PNG
+        of JPEG).
+      required: [bestandsnaam, mediatype, inhoud]
+      properties:
+        bestandsnaam:
+          type: string
+          maxLength: 200
+          example: schermafbeelding.png
+        mediatype:
+          type: string
+          enum: [image/png, image/jpeg]
+          example: image/png
+        inhoud:
+          type: string
+          format: byte
+          maxLength: 2800000
+          description: De afbeelding als base64, hooguit ongeveer 2 MB.
+          example: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+    FeedbackContext:
+      type: object
+      description: Waar de tester was. Om het probleem na te kunnen doen.
+      required: [pagina, scenario, build, site, browser]
+      properties:
+        pagina:
+          type: string
+          maxLength: 300
+          description: Het pad van de pagina, zonder zoekvraag.
+          example: /wonen/woningen/w-7f3a/dakisolatie
+        scenario:
+          type: string
+          maxLength: 300
+          example: een-woning
+        build:
+          type: string
+          maxLength: 300
+          example: acc 2026.12.0 (01dfa4b)
+        site:
+          type: string
+          maxLength: 300
+          description: >-
+            De host van de site, alleen ter informatie. De omgeving in het issue komt van de
+            API zelf.
+          example: acc.lvg.open-regels.nl
+        browser:
+          type: string
+          maxLength: 300
+          example: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+    FeedbackOntvangen:
+      type: object
+      description: De feedback is ontvangen.
+      required: [nummer]
+      properties:
+        nummer:
+          type: integer
+          description: Het nummer van het issue in GitLab.
+          example: 12
     Probleem:
       type: object
       description: Een fout volgens RFC 9457, met wat de burger kan doen.
@@ -1659,10 +2475,15 @@ components:
       enum: [beschikbaar, niet-beschikbaar]
     Woning:
       type: object
-      required: [woning, bag, kadaster, woz, energielabel]
+      required: [woning, bag, kadaster, woz, energielabel, acties]
       properties:
         woning:
           $ref: '#/components/schemas/WoningVerwijzing'
+        acties:
+          type: array
+          description: Acties voor de hele woning, zoals `beheer-gegevens` (vanaf 1.6.0).
+          items:
+            $ref: '#/components/schemas/Actie'
         bag:
           type: object
           required: [status]
@@ -1888,6 +2709,22 @@ components:
           type: string
           enum: [geldig, verlopen]
           description: Door de API bepaald uit de datums. De pagina vergelijkt geen datums.
+        geldigheidTekst:
+          type: string
+          description: >-
+            Alleen bij `geldigheid` `verlopen` (vanaf 1.10.0): de tekst van het label naast de
+            datum, `Niet meer geldig`.
+        geldigheidMelding:
+          type: object
+          description: >-
+            Alleen bij `geldigheid` `verlopen` (vanaf 1.10.0): wat de pagina boven de gegevens
+            meldt, en wat de eigenaar kan doen.
+          required: [titel, tekst]
+          properties:
+            titel:
+              type: string
+            tekst:
+              type: string
         labelDocument:
           $ref: '#/components/schemas/Link'
         opnamegegevens:
@@ -2051,7 +2888,11 @@ components:
           example: 350
         terugverdientijdJaar:
           type: number
-          example: 8.8
+          nullable: true
+          description: >-
+            Kosten na subsidie gedeeld door de besparing per jaar, op één decimaal. Leeg (`null`)
+            als de keuze niets bespaart (vanaf 1.5.0).
+          example: 8.7
         toelichting:
           type: string
           description: De aanbeveling uit de beslissing, als die er is.
@@ -2070,7 +2911,7 @@ components:
             $ref: '#/components/schemas/Aannemer'
     Aannemer:
       type: object
-      required: [id, naam, specialisme, gegevenssets, termijnen]
+      required: [id, naam, specialisme, gegevenssets, termijnen, toestemmingstekst]
       properties:
         id:
           type: string
@@ -2089,6 +2930,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Termijn'
+        toestemmingstekst:
+          $ref: '#/components/schemas/Toestemmingstekst'
+    Toestemmingstekst:
+      type: object
+      description: >-
+        De tekst waarmee de burger toestemming geeft om gegevens met deze aannemer te delen, met
+        de naam van de aannemer al ingevuld.
+      required: [kort, juridisch]
+      properties:
+        kort:
+          type: string
+          description: Een samenvatting in één of twee zinnen, boven de knop.
+          example: >-
+            U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieGroep Rotterdam een
+            offerte kan maken. U kunt deze toestemming later intrekken.
+        juridisch:
+          type: string
+          description: >-
+            De volledige tekst: wie welke gegevens ontvangt en waarom, hoe lang, dat delen
+            vrijwillig is, hoe de burger de toestemming intrekt, en de rechten van de burger
+            onder de AVG. Alinea's zijn gescheiden door een lege regel.
     Gegevensset:
       type: object
       required: [id, naam, bron, elementen, verplicht, standaardAan]
@@ -2141,7 +3003,24 @@ components:
           example: 14
     Toestemming:
       type: object
-      required: [kenmerk, woning, gedeeldMet, doel, gegevenssets, geldigTot, termijnDagen, acties]
+      required:
+        - kenmerk
+        - woning
+        - gedeeldMet
+        - doel
+        - gegevenssets
+        - geldigTot
+        - termijnDagen
+        - status
+        - statusTekst
+        - datum
+        - gegevenOp
+        - logboek
+        - groep
+        - onderwerp
+        - gebruik
+        - geschiedenis
+        - acties
       properties:
         kenmerk:
           type: string
@@ -2164,7 +3043,183 @@ components:
           format: date
         termijnDagen:
           type: integer
+        status:
+          $ref: '#/components/schemas/ToestemmingStatus'
+        statusTekst:
+          type: string
+          example: Actief
+        datum:
+          $ref: '#/components/schemas/ToestemmingDatum'
+        gegevenOp:
+          type: string
+          format: date-time
+          description: Wanneer de burger de toestemming gaf.
+        ingetrokkenOp:
+          type: string
+          format: date-time
+          description: Alleen als de toestemming is ingetrokken.
+        logboek:
+          type: array
+          deprecated: true
+          description: >-
+            Wat er met de toestemming is gebeurd, de nieuwste bovenaan (FR-31). Vervangen door
+            `gebruik` en `geschiedenis`; blijft bestaan voor bestaande afnemers.
+          items:
+            $ref: '#/components/schemas/Logregel'
+        groep:
+          $ref: '#/components/schemas/ToestemmingGroep'
+        onderwerp:
+          type: string
+          description: Waar de toestemming over gaat.
+          example: Gegevens over uw woning (LVG)
+        gebruik:
+          type: array
+          description: Elke keer dat het bedrijf gegevens ophaalde, de nieuwste bovenaan.
+          items:
+            $ref: '#/components/schemas/Logregel'
+        geschiedenis:
+          type: array
+          description: >-
+            Wat er met de toestemming zelf is gebeurd (`Uitgegeven`, `Ingetrokken`, `Verlopen`),
+            de oudste bovenaan.
+          items:
+            $ref: '#/components/schemas/Logregel'
+        opgehaaldeGegevens:
+          $ref: '#/components/schemas/OpgehaaldeGegevens'
         acties:
           type: array
+          description: >-
+            `terug-naar-woning`, `beheer-gegevens` (het overzicht) en, zolang de toestemming
+            actief of opgehaald is, `trek-in`.
           items:
             $ref: '#/components/schemas/Actie'
+    ToestemmingStatus:
+      type: string
+      enum: [actief, opgehaald, verlopen, ingetrokken]
+      description: >-
+        Bepaald door de API, in deze volgorde: `ingetrokken` als de burger de toestemming heeft
+        ingetrokken; `verlopen` als de einddatum voorbij is; `opgehaald` als het bedrijf al
+        gegevens heeft opgehaald; anders `actief`. De pagina leidt geen status af uit datums.
+      example: actief
+    ToestemmingGroep:
+      type: string
+      enum: [actief, verlopen]
+      description: >-
+        De groep waarin het overzicht de toestemming toont, bepaald door de API: `actief` bij de
+        statussen `actief` en `opgehaald`, `verlopen` bij `verlopen` en `ingetrokken`.
+      example: actief
+    ToestemmingDatum:
+      type: object
+      description: De datum die bij de status hoort, met zijn label.
+      required: [label, waarde]
+      properties:
+        label:
+          type: string
+          description: '`Geldig tot`, `Verlopen op` of `Ingetrokken op`.'
+          example: Geldig tot
+        waarde:
+          type: string
+          format: date
+          example: '2026-12-01'
+    Logregel:
+      type: object
+      description: Een gebeurtenis rond de toestemming (FR-31).
+      required: [moment, tekst]
+      properties:
+        moment:
+          type: string
+          format: date-time
+          example: '2026-11-17T09:12:00+01:00'
+        tekst:
+          type: string
+          example: Toestemming gegeven
+    OpgehaaldeGegevens:
+      type: object
+      description: >-
+        Alleen als het bedrijf al gegevens heeft opgehaald: wat de burger dan kan doen, en bij wie
+        (de rechten onder de AVG).
+      required: [opgehaaldOp, uitleg, contact]
+      properties:
+        opgehaaldOp:
+          type: string
+          format: date-time
+          example: '2026-11-14T10:14:00+01:00'
+        uitleg:
+          type: string
+          description: Uitleg in B1, met de datum en de naam van het bedrijf al ingevuld.
+        contact:
+          type: object
+          required: [naam, email]
+          properties:
+            naam:
+              type: string
+              example: Privacyfunctionaris
+            email:
+              type: string
+              format: email
+              description: Een nagebootst adres op het gereserveerde domein `.example`.
+              example: privacy@isolatiegroep-rotterdam.example
+    ToestemmingInLijst:
+      type: object
+      required:
+        - kenmerk
+        - woning
+        - gedeeldMet
+        - doel
+        - aantalGegevenssets
+        - status
+        - statusTekst
+        - datum
+        - groep
+        - onderwerp
+        - gebruikTekst
+      properties:
+        kenmerk:
+          type: string
+          example: TS-2026-1117-9004
+        woning:
+          $ref: '#/components/schemas/WoningVerwijzing'
+        gedeeldMet:
+          type: string
+          example: EcoTherm Isolatie
+        doel:
+          type: string
+          example: Offerte voor dakisolatie maken
+        aantalGegevenssets:
+          type: integer
+          minimum: 1
+          example: 2
+        status:
+          $ref: '#/components/schemas/ToestemmingStatus'
+        statusTekst:
+          type: string
+          description: De tekst van de status, zoals de pagina en het CSV-bestand die tonen.
+          example: Actief
+        datum:
+          $ref: '#/components/schemas/ToestemmingDatum'
+        groep:
+          $ref: '#/components/schemas/ToestemmingGroep'
+        onderwerp:
+          type: string
+          description: Waar de toestemming over gaat.
+          example: Gegevens over uw woning (LVG)
+        gebruikTekst:
+          type: string
+          description: '`Gebruikt` als het bedrijf gegevens ophaalde, anders `Nog niet gebruikt`.'
+          example: Nog niet gebruikt
+    ToestemmingenOverzicht:
+      type: object
+      required: [toestemmingen, acties, veelgesteldeVragen]
+      properties:
+        toestemmingen:
+          type: array
+          description: De nieuwste bovenaan, op het moment van geven.
+          items:
+            $ref: '#/components/schemas/ToestemmingInLijst'
+        acties:
+          type: array
+          description: '`download-overzicht` als er toestemmingen zijn.'
+          items:
+            $ref: '#/components/schemas/Actie'
+        veelgesteldeVragen:
+          $ref: '#/components/schemas/VeelgesteldeVragen'

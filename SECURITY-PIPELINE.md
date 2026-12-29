@@ -6,9 +6,13 @@ or exact version wherever one exists. `lvg` is a sandbox, so this follows
 
 ## Manual prerequisites
 
-- The Renovate GitHub App must have access to `sgort/lvg`.
+- The Renovate GitHub App must have access to `open-regels/lvg`. The
+  repository moved from `sgort/lvg` on 5 December 2026; the organisation's
+  Renovate installation covers all its repositories.
 - Dependabot alerts must be enabled. Renovate's fast route for security fixes
   depends on them.
+- Secret scanning and push protection must be enabled. Transferring the
+  repository to another owner switches both off, so check them after any move.
 - `SEMGREP_APP_TOKEN` must be set as a repository secret.
 - The issue labels `security` and `ci` must exist for the daily dependency audit, and
   `dependencies` for the quarterly dependency review.
@@ -43,7 +47,7 @@ same branch before merging.
 | `audit`                | `zizmor.yml`            | Workflow analysis, Renovate config, lockfile, format, signatures, pins                                                                                   |
 | `scan`                 | `semgrep.yml`           | Semgrep Code and Supply Chain                                                                                                                            |
 | `Build and deploy ACC` | `azure-lvg-acc.yml`     | Lint, type-check, tests, the API contract and tests, the build and the bundle check, the Playwright walkthroughs, skipped for documentation-only changes |
-| `lockfile-review`      | `zizmor.yml`            | What a pull request changes in either lockfile, and the dependency register gate on it; see "New dependencies: the register gate"                        |
+| `lockfile-review`      | `zizmor.yml`            | What a pull request changes in either lockfile or `package.json`, and the dependency register gate on it; see "New dependencies: the register gate"      |
 | `release-sbom`         | `sbom.yml`              | The release SBOMs of both projects: strict on the release pull request, present on a promotion; not a merge check                                        |
 | `dependency-audit`     | `dependency-audit.yml`  | Daily audit of `acc` and `main`; not a merge check                                                                                                       |
 | `dependency-review`    | `dependency-review.yml` | Quarterly maintenance review of both projects' direct dependencies, as an issue labelled `dependencies`; never fails, not a merge check                  |
@@ -81,6 +85,21 @@ Required checks match by job name, so renaming a job means updating the rulesets
 - **Both lockfiles.** Since 28 November 2026 the lockfile review, the register gate, the
   quarterly review and the release SBOM each handle `api/package-lock.json` as a project of
   its own, with its own register (`api/dependency-register.json`) and its own SBOM.
+- **Feedback, on acc only** (contract 1.8.0). The test band's feedback form creates an issue in
+  the GitLab project `showcases/lvg`. Two dependencies came with it, each in its register:
+  `altcha` (front-end, the proof-of-work widget, loaded from the feedback chunk only, so the
+  stable build does not contain it) and `altcha-lib` (API, verifies the signed challenge,
+  from `altcha-lib/v1`). The API calls GitLab (`GITLAB_BASE_URL`, default
+  `https://git.open-regels.nl`) with a project access token, Reporter role and scope `api`,
+  kept in the app setting `GITLAB_TOKEN`; it never reaches the browser. `npm run
+check-bundle` fails when `dist/` contains `git.open-regels.nl` or `GITLAB_` in any build,
+  and `Feedback geven`, `/feedback` or `altcha` in the stable build. The operations answer
+  404 unless `LVG_OMGEVING` is `acc` or `lokaal`. The CSP is unchanged: the widget
+  and its worker load from `'self'`, and previews of screenshots use `data:` URLs. The API
+  logs status codes and error names only, never a name, address or description, and neutralises
+  GitLab quick actions and mentions in the tester's text, because the token has the rights to
+  run them: a zero-width space goes before a `/` that starts a line and right after every `@`
+  (GitLab's user reference needs a name character directly after the `@`).
 - **Not yet covered.** The daily dependency audit and `audit:signatures` read the root
   lockfile only. For those two, the API's lockfile is covered by Renovate, Dependabot alerts
   and Semgrep Supply Chain.
@@ -122,6 +141,26 @@ because retargeting does not trigger that workflow. If the check stays on
 The audit fails on a high or critical advisory in shipped dependencies.
 Development-only findings are reported without failing it.
 
+**A run that could not finish is not clean** (#70). When npm cannot reach the registry, gets an
+HTTP error or an HTML page, or prints a report without `vulnerabilities` or `metadata`,
+`scripts/audit-tree.mjs` exits 2 ("could not run") with npm's reason. Only exit 0 closes the
+tracking issue, so a failed request can no longer close an issue about an advisory that is
+still there.
+
+**Accepted advisories** (#69). An advisory that was assessed and accepted, because there is no
+fix yet or it does not apply to how the package is used here, goes in
+`scripts/npm-audit-accepted.txt`: its id (`GHSA-…`), a `#`, and the reason. The audit lists it
+under its own heading and does not fail on it. Accepting is by id, so another advisory in the
+same package fails as usual. A line without a valid id or a reason, or a missing file, stops the
+audit with exit 2. An accepted id that the audit no longer finds is reported, so its line and its
+row below can go. The workflow audits `acc` and `main` with the script and the list from the
+branch it runs on, and a change to either runs it on the pull request. The format is the one
+open-regels/norm-editor uses.
+
+| Advisory | Package | Reason | Accepted on | Look again |
+| -------- | ------- | ------ | ----------- | ---------- |
+| _None._  |         |        |             |            |
+
 On 18 November 2026 the development tree carries GHSA-fc5q-39xc-vjpf in
 `picomatch`, through Vite, Tailwind and `lint-staged`. No patched release exists
 yet.
@@ -158,22 +197,43 @@ used before the gate, so there was no dependency that had arrived "unassessed un
 checklist" to record afterwards; what was already here is covered by the quarterly review.
 
 **What runs.** The `lockfile-review` job in `zizmor.yml` makes two passes, one per project.
-Each first checks its register, even when its lockfile is unchanged, so a broken register
+Each first checks its register, even when its project is unchanged, so a broken register
 fails at once rather than at the next dependency change. Then `scripts/lockfile-diff.mjs`
-compares the lockfile with the base (new packages, new origins, integrity, install scripts,
-licences off the allow-list), and `scripts/dependency-gate.mjs` checks every new direct
-dependency against its register entry and every added or changed version against the
-cooldown. The gate gathers its own evidence from the npm registry, the GitHub API and the
-lockfile: an entry may not claim a criterion holds that the evidence says does not, every
-unmet criterion and `needed` need a sentence, the assessed major must match the locked one,
-and a cited issue must be open. A pass whose lockfile is unchanged ends there. The job fails
-on the worse of the two passes, so neither lockfile can get through while the other blocks.
+compares the lockfile with the base and with `package.json`, and
+`scripts/dependency-gate.mjs` checks every new direct dependency in `package.json` against
+its register entry, and every added or changed version against the cooldown and the hash the
+registry publishes. The gate gathers its own evidence from the npm registry, the GitHub API
+and the lockfile: an entry may not claim a criterion holds that the evidence says does not,
+every unmet criterion and `needed` need a sentence, the assessed major must match the locked
+one, and a cited issue must be open. A pass whose lockfile and `package.json` are unchanged
+ends there. The job fails on the worse of the two passes, so neither lockfile can get
+through while the other blocks.
+
+Besides the register and the cooldown, the job fails on the following, and no override
+covers these:
+
+- a package whose address is not the npm registry's tarball of exactly that name and
+  version, or that has no integrity hash. Only a package inside the tarball of another one,
+  which lists it in `bundleDependencies`, may be without both;
+- another address, hash or `bundleDependencies` for a version that was already there, or a
+  hash or `bundleDependencies` of a new version that differs from what the registry
+  publishes;
+- a link to anything but a directory of the project that the lockfile describes, or a
+  package with a lockfile of its own;
+- a third npm lockfile, or an `npm-shrinkwrap.json`, anywhere in the repository;
+- a `package.json`, lockfile, register or `lockfile-review.json` that is not a regular file
+  in git, but a symbolic link for example;
+- dependencies in a `package.json` that differ from the copy of them in the lockfile.
+
+New install scripts, new aliases (a package under another name), new links and downgrades
+are listed for the reviewer and do not fail the check.
 
 The results go into one pull-request comment (`<!-- lockfile-review -->`), posted by a
 separate `lockfile-review-comment` job that holds the write token and runs no repository
 code. The comment opens with one verdict line per project, then a section for each project
-whose lockfile changed. A long comment is cut from the end, so the verdicts at the top always
-survive. The licence allow-list only prompts a review; it does not fail the check.
+that changed. When the job stops before it has a report, the comment says that the review
+could not run and links to the job log. A long comment is cut from the end, so the verdicts
+at the top always survive. The licence allow-list only prompts a review; it does not fail the check.
 
 **The ways through.** There is no label a person can set and no bypass.
 
@@ -197,10 +257,9 @@ Proof: throwaway pull request #50 added a dependency to `api/` without an entry 
 check.
 
 **Known limits.** The job runs the pull request's own copy of the gate, and the rulesets
-require no approvals, so a pull request can weaken the gate by editing it. A lockfile entry
-hand-marked `"inBundle": true` skips the origin, integrity and cooldown checks. Both show in
-the diff. The job reviews exactly two lockfiles, `.` and `api/`: a third `package-lock.json`
-would go unreviewed until it is added to the loop.
+require no approvals, so a pull request can weaken the gate by editing it; the diff shows
+that. The job reviews exactly two lockfiles, `.` and `api/`, and fails on a third until it is
+added to the loop.
 
 ## Release SBOM
 
@@ -217,7 +276,7 @@ the product version, and the yellow stand-in header shows it as
 which build of it. Never `npm version`: it coerces the number to strict SemVer and writes
 `2026.08.3` as `2026.8.3`.
 
-`api/` keeps its own SemVer. Its version (1.4.0 today) is the API contract version: the
+`api/` keeps its own SemVer. Its version (1.10.0 today) is the API contract version: the
 `API-Version` header sends it, `npm run test:api` requires it to equal `api/openapi.yaml`'s
 `info.version`, and `api/README.md` ("Versiebeleid") governs it. Writing a CalVer number into it
 would tell API clients the contract had changed when it had not, so a release leaves it alone.

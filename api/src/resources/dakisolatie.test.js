@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectValidResponse } from '../../test/contract.js';
+import { withoutRoofData } from '../../test/roofData.js';
 import { handle } from '../core/router.js';
 import { resetOperatonWarningForTests } from './dakisolatie.js';
 
@@ -73,6 +74,46 @@ describe('GET /woningen/{id}/dakisolatie', () => {
     ]);
   });
 
+  it('recommends nothing when the DMN recommends no option', async () => {
+    vi.stubGlobal('fetch', operaton({ aanbevolen: 0 }));
+
+    const response = await get();
+
+    expectValidResponse('getDakisolatie', response);
+    expect(response.body.advies.opties.map((o) => o.aanbevolen)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('gives no payback time for an option that saves nothing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url, init) => {
+        const doelR = JSON.parse(init.body).variables.doel_r_waarde.value;
+        const result = {
+          ...dmnResult(doelR, { aanbevolen: 0 }),
+          besparing_jaar: { value: 0 },
+          terugverdientijd: { value: null },
+        };
+        return { ok: true, status: 200, json: async () => [result] };
+      })
+    );
+
+    const response = await get();
+
+    expectValidResponse('getDakisolatie', response);
+    expect(response.body.advies.status).toBe('berekend');
+    expect(response.body.advies.opties.map((o) => o.terugverdientijdJaar)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
   it('sends the roof area to Operaton, not the floor area', async () => {
     const fetch = operaton({ aanbevolen: 6 });
     vi.stubGlobal('fetch', fetch);
@@ -120,12 +161,20 @@ describe('GET /woningen/{id}/dakisolatie', () => {
       daktype: 'Zadeldak',
       bronnen: ['Kadaster', 'BAG', 'LVG'],
     });
-    expect(body.advies.uitgangspunten.map((u) => u.label)).toEqual([
-      'Warmtegeleiding isolatiemateriaal',
-      'Materiaalprijs',
-      'Arbeidsprijs',
+    // Intl puts a no-break space after €; a whitespace class matches it, so it is compared as
+    // an ordinary space.
+    expect(
+      body.advies.uitgangspunten.map(({ label, waarde }) => [label, waarde.replace(/\s/g, ' ')])
+    ).toEqual([
+      ['Warmtegeleiding isolatiemateriaal', '0,035 W/m·K'],
+      ['Materiaalprijs', '€ 80 per m³'],
+      ['Arbeidsprijs', '€ 25 per m² per 100 mm'],
+      ['Subsidie ISDE', '€ 16,25 per m²'],
+      ['Voorwaarde subsidie', 'Extra isolatie minstens Rd 3,5; dak 20 tot 200 m²'],
+      ['Graaddagen per jaar', '2.900'],
+      ['Warmte per m³ gas', '8,8 kWh'],
+      ['Gasprijs', '€ 1,40 per m³'],
     ]);
-    expect(body.advies.uitgangspunten[0].waarde).toBe('0,035 W/m·K');
     expect(body.advies.toelichting).toBe(
       'Dit is een indicatie. De echte kosten hoort u van een aannemer.'
     );
@@ -177,10 +226,28 @@ describe('GET /woningen/{id}/dakisolatie', () => {
     const fetch = operaton({ aanbevolen: 6 });
     vi.stubGlobal('fetch', fetch);
 
-    const response = await handle({ method: 'GET', path: PATH, headers: {}, env: {} });
+    const response = await handle({
+      method: 'GET',
+      path: PATH,
+      headers: {},
+      env: {},
+      devHost: true,
+    });
 
     expect(response.body.advies.status).toBe('berekend');
     expect(fetch.mock.calls[0][0]).toMatch(/^http:\/\/localhost:8081\/engine-rest\//);
+  });
+
+  it('gives a host that passes settings, but is no development host, no local default (#40)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubEnv('OPERATON_BASE_URL', '');
+    const fetch = operaton({ aanbevolen: 6 });
+    vi.stubGlobal('fetch', fetch);
+
+    const response = await handle({ method: 'GET', path: PATH, headers: {}, env: {} });
+
+    expect(response.body.advies.status).not.toBe('berekend');
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('keeps the roof and explains what to do when Operaton fails', async () => {
@@ -224,9 +291,11 @@ describe('GET /woningen/{id}/dakisolatie', () => {
   });
 
   it('answers 404 for a property without building data', async () => {
-    const response = await get('/api/v1/woningen/w-2c91/dakisolatie');
+    withoutRoofData('w-7f3a');
+    const response = await get();
 
     expect(response.status).toBe(404);
+    expect(response.body.title).toBe('Geen advies voor deze woning');
     expectValidResponse('getDakisolatie', response);
   });
 });

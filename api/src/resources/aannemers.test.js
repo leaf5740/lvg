@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectValidResponse } from '../../test/contract.js';
+import { withoutRoofData } from '../../test/roofData.js';
 import { handle } from '../core/router.js';
 
 const get = (path) => handle({ method: 'GET', path, headers: {} });
@@ -74,10 +75,32 @@ describe('GET /woningen/{id}/aannemers', () => {
     ]);
   });
 
+  it('gives every contractor its own consent text, short and in full', async () => {
+    const { aannemers } = (await get('/api/v1/woningen/w-7f3a/aannemers')).body;
+
+    expect(aannemers.length).toBeGreaterThan(1);
+    for (const { naam, toestemmingstekst } of aannemers) {
+      expect(toestemmingstekst.kort).toBe(
+        `U deelt eenmalig gegevens over uw woning en dak, zodat ${naam} een offerte kan maken. U kunt deze toestemming later intrekken.`
+      );
+      expect(toestemmingstekst.juridisch).toContain(naam);
+      // Who receives what and why, how long, voluntary, withdrawal, and the AVG rights.
+      for (const onderwerp of ['Voorbeeldtekst', 'vrijwillig', 'intrekken', 'AVG', 'dagen']) {
+        expect(toestemmingstekst.juridisch).toContain(onderwerp);
+      }
+      // Part 5: withdrawing is done under the menu item Toestemmingen.
+      expect(toestemmingstekst.juridisch).toContain(
+        'U kunt deze toestemming altijd intrekken onder Toestemmingen.'
+      );
+    }
+  });
+
   it('answers 404 for a property without roof insulation advice', async () => {
-    const response = await get('/api/v1/woningen/w-2c91/aannemers');
+    withoutRoofData('w-7f3a');
+    const response = await get('/api/v1/woningen/w-7f3a/aannemers');
 
     expect(response.status).toBe(404);
+    expect(response.body.title).toBe('Geen advies voor deze woning');
     expectValidResponse('listAannemers', response);
   });
 });

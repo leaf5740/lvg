@@ -5,7 +5,8 @@ import { handle } from '../core/router.js';
 import { WONEN_KAARTEN } from '../mock/teksten.js';
 
 describe('GET /wonen', () => {
-  it('returns the three landing cards with their actions', async () => {
+  // Part 5 (1.9.0): Toestemmingen is an item in the side menu, so its card (1.6.0) goes.
+  it('returns the three landing cards with their actions, without one for the consents', async () => {
     const response = await handle({ method: 'GET', path: '/api/v1/wonen', headers: {} });
 
     expect(response.status).toBe(200);
@@ -15,6 +16,7 @@ describe('GET /wonen', () => {
       'Ik ben woningeigenaar',
       'Ik ben huurder',
     ]);
+    expect(response.body.kaarten.map((k) => k.actie.type)).not.toContain('beheer-gegevens');
     const [buurt, eigenaar, huurder] = response.body.kaarten;
     expect(buurt).toMatchObject({
       bron: 'Officiële Bekendmakingen',

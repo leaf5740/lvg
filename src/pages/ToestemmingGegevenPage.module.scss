@@ -1,0 +1,50 @@
+@use '../styles/mixins' as *;
+
+// 8c after wireframe 2c (reference designs gegeven-desktop.png, Part 4, and
+// toestemming-geregistreerd-desktop.png, Part 5).
+
+// A green check mark in a circle, then the lead sentence, centred.
+.bevestiging {
+  display: grid;
+  gap: var(--lux-space-200);
+  justify-items: center;
+  text-align: center;
+}
+
+.vinkje {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--lux-color-groen-500);
+}
+
+.zin {
+  margin: 0;
+}
+
+// The summary in a light grey, rounded box, like 8b's summary.
+.samenvatting {
+  padding: var(--lux-space-150) var(--lux-space-200);
+  background-color: var(--lux-color-grijs-100);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+  border-radius: var(--lux-border-radius-default);
+}
+
+// The shared data sets inside the data list: a plain list without bullets.
+.sets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The way back as a primary button, full width on mobile (spec, 8c). LUX's button keeps
+// max-inline-size: fit-content; two classes lift it.
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  .knop {
+    display: grid;
+  }
+
+  .knop.knop > a {
+    justify-content: center;
+    max-inline-size: none;
+  }
+}

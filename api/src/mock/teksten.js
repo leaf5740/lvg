@@ -25,6 +25,17 @@ export const ISDE = {
     'ISDE is een subsidie voor isolatie, warmtepompen en zonneboilers. Hier ziet u welke ISDE-subsidie u eerder voor deze woning hebt gekregen.',
 };
 
+// An energy label that is no longer valid (spec, section 6; #45), in RVO's wording: "niet meer
+// geldig", and a new label when the home is sold or let (RVO, "Energielabel woningen").
+export const LABEL_VERLOPEN = {
+  tekst: 'Niet meer geldig',
+  melding: {
+    titel: 'Dit energielabel is niet meer geldig.',
+    tekst:
+      'Verkoopt of verhuurt u uw woning? Dan heeft u een nieuw energielabel nodig. Een EP-adviseur maakt het nieuwe label voor u.',
+  },
+};
+
 // Kadaster products that cost money; the link leads to the Kadaster's website.
 export const KADASTER_PRODUCTEN = [
   'Beperkte rechten',
@@ -41,3 +52,89 @@ export const GEMEENTE_WEBSITES = {
 };
 
 export const LVG_WEBSITE = { tekst: 'lvg.open-regels.nl', href: 'https://lvg.open-regels.nl/' };
+
+const opsomming = (woorden) =>
+  woorden.length < 2 ? woorden.join('') : `${woorden.slice(0, -1).join(', ')} of ${woorden.at(-1)}`;
+
+/**
+ * The consent text per contractor (spec, "Contract additions for Part 3"): a short summary,
+ * and the full text in paragraphs separated by a blank line. Sample text, owner's decision of
+ * 1 December 2026; not reviewed by a lawyer, G&B or Logius.
+ */
+export const toestemmingstekst = (naam, termijnDagen) => ({
+  kort: `U deelt eenmalig gegevens over uw woning en dak, zodat ${naam} een offerte kan maken. U kunt deze toestemming later intrekken.`,
+  juridisch: [
+    'Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.',
+    `Met deze toestemming mag ${naam} de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.`,
+    `U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: ${opsomming(termijnDagen.map(String))} dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.`,
+    'Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.',
+    'U kunt deze toestemming altijd intrekken onder Toestemmingen. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.',
+    `Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij ${naam}. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.`,
+  ].join('\n\n'),
+});
+
+// Toestemmingen (Part 4). The texts of the four statuses, as the pages and the CSV show them;
+// the API decides the status itself (resources/toestemmingen.js). Since Part 5 `actief` and
+// `opgehaald` read the same, as in the GBO demo: whether data was fetched is in `gebruikTekst`.
+export const STATUS_TEKSTEN = {
+  actief: 'Actief',
+  opgehaald: 'Actief',
+  verlopen: 'Verlopen',
+  ingetrokken: 'Ingetrokken',
+};
+
+export const DATUM_LABELS = {
+  actief: 'Geldig tot',
+  opgehaald: 'Geldig tot',
+  verlopen: 'Verlopen op',
+  ingetrokken: 'Ingetrokken op',
+};
+
+// What a consent is about, as the list and the consent show it (API 1.9.0).
+export const ONDERWERP = 'Gegevens over uw woning (LVG)';
+
+export const GEBRUIK_TEKSTEN = { gebruikt: 'Gebruikt', ongebruikt: 'Nog niet gebruikt' };
+
+// Where the data of each data set comes from, as the use of a consent names it.
+const LVG = 'de Landelijke Voorziening Gebouwen';
+export const SET_BRONNEN = {
+  'woning-en-dak': LVG,
+  'huidige-isolatie': LVG,
+  energiegegevens: 'RVO',
+  'advies-dakisolatie': LVG,
+};
+
+export const gebruikRegel = (naam, bronnen) => `${naam} heeft gegevens ontvangen van ${bronnen}.`;
+
+export const GESCHIEDENIS_TEKSTEN = {
+  uitgegeven: 'Uitgegeven',
+  ingetrokken: 'Ingetrokken',
+  verlopen: 'Verlopen',
+};
+
+// The log of a consent (FR-31).
+export const LOG_TEKSTEN = {
+  gegeven: 'Toestemming gegeven',
+  opgehaald: (naam) => `Gegevens opgehaald door ${naam}`,
+  verlopen: 'Toestemming verlopen',
+  ingetrokken: 'Toestemming ingetrokken',
+};
+
+/** After data was fetched: what the citizen can do about it, under the AVG (FR-24, FR-25). */
+export const opgehaaldUitleg = (naam, datumTekst) =>
+  `Op ${datumTekst} heeft ${naam} al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).`;
+
+/**
+ * A mock privacy contact per contractor, on the reserved .example domain, so no real address is
+ * ever shown: "DakTotaal B.V." gives privacy@daktotaal-b-v.example.
+ */
+export const privacyContact = (naam) => ({
+  naam: 'Privacyfunctionaris',
+  email: `privacy@${naam
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')}.example`,
+});
+
+export const AL_INGETROKKEN =
+  'Deze toestemming is al ingetrokken of verlopen. Bekijk het overzicht.';

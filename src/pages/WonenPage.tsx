@@ -30,7 +30,7 @@ export function WonenPage() {
       <PageTitle
         titel="Wonen"
         kruimelpad={{ label: KRUIMELPAD_LABEL, items: [HOME, { tekst: 'Wonen' }] }}
-        terug={{ tekst: 'Home', naar: HOME.naar ?? '/nl/wonen' }}
+        terug={HOME}
       />
       <WonenKaarten kaarten={resolved} />
     </>

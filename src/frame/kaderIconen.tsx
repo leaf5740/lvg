@@ -34,6 +34,12 @@ export const KaderIconen: Record<string, (props: Props) => ReactElement> = {
       <path d="m12 2 10 5-10 5L2 7l10-5Zm-7.8 8.4L12 14.3l7.8-3.9L22 11.5l-10 5-10-5 2.2-1.1Zm0 4.5L12 18.8l7.8-3.9L22 16l-10 5-10-5 2.2-1.1Z" />
     </Icoon>
   ),
+  // Not in the G&B design (Part 5): a square with a check mark, drawn filled like the others.
+  Toestemmingen: (p) => (
+    <Icoon {...p}>
+      <path d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm4.6 10-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6Z" />
+    </Icoon>
+  ),
   Identiteit: (p) => (
     <Icoon {...p}>
       <path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM3 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5H3Zm15-9h4v2h-4v-2Zm0 4h4v2h-4v-2Z" />

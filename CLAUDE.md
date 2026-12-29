@@ -13,8 +13,10 @@ to `acc.lvg.open-regels.nl`, `main` (the "stable release", never "production") t
 
 ## Current work
 
-Iteration 2 of the MijnOverheid Wonen redesign: Part 1b (API changes for Logius's conditions
-of 11 November 2026 and issue #35), then Parts 2 and 3 (the pages). Parts 0 and 1 are done.
+Iteration 2 of the MijnOverheid Wonen redesign is built: Parts 0 to 5, Tasks 30a and 30b, and
+the follow-ups of #40 and #45 are on `acc` as release 2026.12.1 (API 1.10.0). What is left is its
+promotion to `main` (plan, Task 31, Step 3, and Task 36, Step 3). Feedback from the test band (acc only) has its own pair: `docs/superpowers/specs/2026-12-05-feedback-design.md`
+and `docs/superpowers/plans/2026-12-05-feedback.md`.
 Three documents govern the work; read all three before changing anything:
 
 | Document                                                            | Role                                         |
@@ -30,8 +32,10 @@ they are done, in the same commit as the work.
 
 The design source is the Figma exports in `docs/LVG - Wonen - MijnOverheid - Web - G&B/`
 (desktop and mobile PDF per page; the desktop landing page is missing, see the spec). The
-consent screens follow `docs/Wireframes/toestemming-wireframes.html`. The spec is leading
-where it deliberately differs from the exports.
+consent screens follow `docs/Wireframes/toestemming-wireframes.html`, in layout as well as
+content. Part 4's fixes and new pages have reference designs in `docs/designs/part-4/`
+(`reference.html`, a PNG per screen), Part 5's in `docs/designs/part-5/`. The spec is leading where it deliberately differs from
+the exports, the wireframes or the reference designs.
 
 Logius's conditions are in the LVG claude.ai project under `logius/` (code v34, databron v15,
 authentication v2). This prototype stays on React, Vite and React Router; the port to the
@@ -109,33 +113,34 @@ SCSS modules on LUX tokens (`--lux-*`), so LUX could take them over.
 
 ## Commands
 
-| Command                            | Purpose                                                      |
-| ---------------------------------- | ------------------------------------------------------------ |
-| `npm run dev`                      | Front-end and API together on localhost:5173 (owner runs it) |
-| `npm test`                         | Front-end tests                                              |
-| `npm run test:api`                 | API tests, responses validated against the contract          |
-| `npm run lint:contract`            | ADR linter on `api/openapi.yaml`                             |
-| `npm run lint`                     | ESLint, `--max-warnings 0` from Task 15                      |
-| `npm run typecheck`                | TypeScript, strict (from Task 15)                            |
-| `npm run test:e2e`                 | Playwright walkthroughs, on their own preview server (4173)  |
-| `npm run check-format`             | Prettier check                                               |
-| `npm run build`                    | Production build                                             |
-| `npm run check-bundle`             | Forbidden strings in `dist/`                                 |
-| `bash scripts/deploy-dmn-local.sh` | Deploy `dmn/` to local Operaton only                         |
+| Command                              | Purpose                                                      |
+| ------------------------------------ | ------------------------------------------------------------ |
+| `npm run dev`                        | Front-end and API together on localhost:5173 (owner runs it) |
+| `npm test`                           | Front-end tests                                              |
+| `npm run test:api`                   | API tests, responses validated against the contract          |
+| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                             |
+| `npm run lint`                       | ESLint, `--max-warnings 0` from Task 15                      |
+| `npm run typecheck`                  | TypeScript, strict (from Task 15)                            |
+| `npm run test:e2e`                   | Playwright walkthroughs, on their own preview server (4173)  |
+| `npm run check-format`               | Prettier check                                               |
+| `npm run build`                      | Production build                                             |
+| `npm run check-bundle`               | Forbidden strings in `dist/`                                 |
+| `bash scripts/deploy-dmn-local.sh`   | Deploy `dmn/` to local Operaton only                         |
+| `bash scripts/evaluate-dmn-local.sh` | Evaluate the demo roof on local Operaton (from Task 23b)     |
 
-`typecheck` and `test:e2e` are added by the plan; until their task is done they do not exist. Before reporting a task done, run every command that exists and show the
-result.
+Before reporting a task done, run every command and show the result.
 
 ## Repository map
 
-| Path                   | Contents                                                          |
-| ---------------------- | ----------------------------------------------------------------- |
-| `src/`                 | React front-end (being replaced by the plan, Parts 2 and 3)       |
-| `e2e/`                 | Playwright walkthroughs (from Task 20)                            |
-| `api/`                 | LVG API: contract, core handlers, mock sources, Operaton (Part 1) |
-| `dmn/`                 | DMN source for local Operaton (Part 1, Task 5)                    |
-| `vite/`                | Dev-only Vite plugin serving the API locally                      |
-| `docs/superpowers/`    | Specs and plans, one pair per design decision                     |
-| `docs/Wireframes/`     | Consent wireframes, published as is to toestemming.open-regels.nl |
-| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps              |
-| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change    |
+| Path                   | Contents                                                                    |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `src/`                 | React front-end in TypeScript: pages, features, components, API client      |
+| `e2e/`                 | Playwright walkthroughs (from Task 20)                                      |
+| `api/`                 | LVG API: contract, core handlers, mock sources, Operaton (Part 1)           |
+| `dmn/`                 | DMN source for local Operaton (Part 1, Task 5)                              |
+| `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, social meta, SWA headers |
+| `docs/superpowers/`    | Specs and plans, one pair per design decision                               |
+| `docs/Wireframes/`     | Consent wireframes, published as is to toestemming.open-regels.nl           |
+| `docs/designs/`        | Reference designs per part, with a script that renders the PNGs             |
+| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps                        |
+| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change              |

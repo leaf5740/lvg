@@ -12,6 +12,8 @@ on:
     paths:
       - '.github/workflows/dependency-audit.yml'
       - 'scripts/audit-tree.mjs'
+      - 'scripts/audit-tree.test.mjs'
+      - 'scripts/npm-audit-accepted.txt'
 
 permissions:
   contents: read
@@ -37,21 +39,28 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.22.2'
+      - name: Test the audit script
+        run: node --test scripts/audit-tree.test.mjs
       - name: Audit acc and main
         id: audit
         env:
           AUDIT_REPORT_FILE: ${{ runner.temp }}/audit.md
         run: |
-          # Checking out each branch replaces this script, so run a copy.
+          # Checking out each branch replaces this script and the list of accepted
+          # advisories, so both audits use copies from the branch this workflow runs on.
           script="$RUNNER_TEMP/audit-tree.mjs"
           cp scripts/audit-tree.mjs "$script"
+          cp scripts/npm-audit-accepted.txt "$RUNNER_TEMP/npm-audit-accepted.txt"
+          export NPM_AUDIT_ACCEPTED="$RUNNER_TEMP/npm-audit-accepted.txt"
           git fetch --no-tags --quiet origin acc main
           status=0
           for ref in acc main; do
             git checkout --force --quiet "origin/$ref"
             rc=0
             node "$script" "$ref ($(git rev-parse --short HEAD))" || rc=$?
-            # 0 clean, 1 a shipped high or critical, 2 the audit could not run.
+            # 0 clean, 1 a shipped high or critical that is not accepted, 2 the audit
+            # could not run (npm failed, or the list of accepted advisories is wrong).
+            # Only 0 closes the tracking issue (#70).
             if [ "$rc" -gt 2 ]; then rc=2; fi
             if [ "$rc" -gt "$status" ]; then status=$rc; fi
           done

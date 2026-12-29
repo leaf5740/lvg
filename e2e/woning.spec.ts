@@ -3,7 +3,7 @@
 // Playwright's role locators skip hidden elements, so one locator covers both.
 import type { Page } from '@playwright/test';
 
-import { expect, expectAccessible, test } from './support';
+import { ADVIES_BEREKEND, expect, expectAccessible, test } from './support';
 
 const ADRES_KORT = 'Voorbeeldlaan 73 B';
 
@@ -36,9 +36,43 @@ test('the property summary and its three detail pages, accessibly', async ({ pag
   }
 });
 
-test('the energy label page offers the roof insulation advice', async ({ page }) => {
+// Each property has its own roof, so its own outcome of the decision (version 23).
+for (const [id, adres, advies] of [
+  ['w-7f3a', 'Voorbeeldlaan 73 B', 'R 8,0'],
+  ['w-2c91', 'Straatnaam 23', 'R 8,0'],
+  ['w-b04e', 'Regenboogweg 9', 'R 6,0'],
+] as const) {
+  test(`the energy label page of ${adres} leads to its roof insulation advice`, async ({
+    page,
+  }) => {
+    await page.goto(`/nl/wonen/koopwoningen/${id}/energielabel`);
+
+    await expect(page.getByRole('heading', { name: 'Uw woning verduurzamen' })).toBeVisible();
+    await page.getByRole('link', { name: /Bekijk advies dakisolatie/ }).click();
+
+    await expect(
+      page.getByRole('heading', { level: 3, name: `Wij adviseren isolatie tot ${advies}.` })
+    ).toBeVisible(ADVIES_BEREKEND);
+    await expect(
+      page.getByRole('link', { name: 'Offerte aanvragen bij een aannemer' })
+    ).toBeVisible();
+    await expectAccessible(page);
+  });
+}
+
+test('an expired energy label says so in words, with what the owner can do (#45)', async ({
+  page,
+}) => {
+  await page.goto('/nl/wonen/koopwoningen/w-b04e/energielabel');
+
+  await expect(page.getByText('Dit energielabel is niet meer geldig.')).toBeVisible();
+  await expect(page.locator('dl')).toContainText('Geldig tot30 april 2025Niet meer geldig');
+  await expectAccessible(page);
+});
+
+test('a valid energy label has no such message', async ({ page }) => {
   await page.goto('/nl/wonen/koopwoningen/w-7f3a/energielabel');
 
-  await expect(page.getByRole('heading', { name: 'Uw woning verduurzamen' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Bekijk advies dakisolatie/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Energielabel' })).toBeVisible();
+  await expect(page.getByText('Niet meer geldig')).toHaveCount(0);
 });

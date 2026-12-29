@@ -1,0 +1,95 @@
+@use '../../styles/mixins' as *;
+
+// Reference design 10a: a brand-blue line under the column names, very light lines between the
+// rows, a blue chevron at the right. Below 768 px the header line goes and the cells stack.
+.kop {
+  display: none;
+}
+
+.lijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 3px solid var(--lux-color-brand-default);
+}
+
+.rij {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'naam pijl'
+    'onderwerp pijl'
+    'datum pijl';
+  gap: var(--lux-space-100) var(--lux-space-200);
+  align-items: center;
+  padding: var(--lux-space-200) var(--lux-space-100);
+  color: var(--lux-color-foreground-default);
+  text-decoration: none;
+  border-block-end: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+}
+
+.rij:hover .naam {
+  text-decoration-line: underline;
+}
+
+.rij:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid) currentColor;
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+.naam {
+  grid-area: naam;
+  color: var(--lux-color-brand-default);
+  font-weight: var(--lux-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.onderwerp {
+  display: grid;
+  grid-area: onderwerp;
+  gap: var(--lux-space-50);
+}
+
+.regel {
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}
+
+.datum {
+  grid-area: datum;
+}
+
+.labelMobiel {
+  color: var(--lux-color-foreground-subdued);
+}
+
+.pijl {
+  grid-area: pijl;
+  flex-shrink: 0;
+  color: var(--lux-color-brand-default);
+  font-size: 1.25rem;
+}
+
+@media (min-width: $breekpunt-desktop) {
+  // The same proportions in the header line and the rows, so the columns line up.
+  .kop,
+  .rij {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2.5fr) 1.5rem;
+    gap: var(--lux-space-200);
+    padding-inline: var(--lux-space-100);
+  }
+
+  .kop {
+    padding-block: var(--lux-space-200) var(--lux-space-150);
+    font-weight: var(--lux-font-weight-bold);
+  }
+
+  .rij {
+    grid-template-areas: 'naam onderwerp datum pijl';
+  }
+
+  .labelMobiel {
+    @include visueel-verborgen;
+  }
+}

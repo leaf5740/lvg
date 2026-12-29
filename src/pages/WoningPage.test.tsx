@@ -30,6 +30,16 @@ afterEach(() => {
 });
 
 describe('WoningPage', () => {
+  it('leads to Toestemmingen below the main card', async () => {
+    toon();
+
+    const link = await screen.findByRole('link', { name: 'Toestemmingen' });
+    expect(link).toHaveAttribute('href', '/nl/toestemmingen');
+    expect(
+      screen.getByText('Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.')
+    ).toBeInTheDocument();
+  });
+
   it('is titled with the short address, under the list', async () => {
     toon();
 

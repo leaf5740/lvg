@@ -1,0 +1,9 @@
+// Below the main card: the way to Toestemmingen, with a line of explanation.
+.toestemmingen {
+  display: grid;
+  gap: var(--lux-space-50);
+
+  p {
+    margin: 0;
+  }
+}

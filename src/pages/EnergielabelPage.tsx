@@ -12,9 +12,11 @@ import { InfoToggle } from '../components/InfoToggle';
 import { Koppeling } from '../components/Koppeling';
 import { Melding } from '../components/Melding';
 import { PageTitle } from '../components/PageTitle';
+import { StatusLabel } from '../components/StatusLabel';
 import { Sectie } from '../features/woning/Sectie';
 import { formatDatum } from '../lib/format';
 import { KRUIMELPAD_LABEL, kruimelsWoning, woningPad } from './paginaKader';
+import styles from './EnergielabelPage.module.scss';
 import { ApiLink, Contactkaart, Vragenkaart } from './paginaOnderdelen';
 
 const TITEL = 'Energielabel';
@@ -38,6 +40,14 @@ export function EnergielabelPage() {
         terug={{ tekst: woning.adresKort, naar: woningPad(woning.id) }}
       />
       <ContentCard titel={woning.adres}>
+        {/* Only for an expired label; the API decides that and gives the words (#45). */}
+        {data.geldigheidMelding && (
+          <Melding type="warning">
+            <LuxParagraph>
+              <strong>{data.geldigheidMelding.titel}</strong> {data.geldigheidMelding.tekst}
+            </LuxParagraph>
+          </Melding>
+        )}
         <Sectie kop={`Energielabel van uw ${object}`} niveau={3}>
           <EnergielabelSchaal tekst="Energielabel" label={label} />
           <LuxParagraph>{`Uw ${object} heeft energielabel ${label.naam}`}</LuxParagraph>
@@ -58,7 +68,17 @@ export function EnergielabelPage() {
             items={[
               { label: 'Registratiedatum', waarde: formatDatum(data.registratiedatum) },
               { label: 'Opnamedatum', waarde: formatDatum(data.opnamedatum) },
-              { label: 'Geldig tot', waarde: formatDatum(data.geldigTot) },
+              {
+                label: 'Geldig tot',
+                waarde: data.geldigheidTekst ? (
+                  <span className={styles.geldigTot}>
+                    {formatDatum(data.geldigTot)}
+                    <StatusLabel status="verlopen" tekst={data.geldigheidTekst} />
+                  </span>
+                ) : (
+                  formatDatum(data.geldigTot)
+                ),
+              },
               ...(data.isde
                 ? [
                     {
