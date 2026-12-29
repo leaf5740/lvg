@@ -19,8 +19,10 @@ const BOM = String.fromCharCode(0xfeff);
 async function geefToestemming(page: Page): Promise<string> {
   await page.goto(`${DAK}/toestemming?aannemer=a-91d2`);
   await page.getByRole('checkbox', { name: /Ik heb gelezen/ }).check();
-  await page.getByRole('button', { name: 'Toestemming geven' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Toestemming gegeven' })).toBeVisible();
+  await page.getByRole('button', { name: 'Geef toestemming' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Toestemming geregistreerd' })
+  ).toBeVisible();
   const kenmerk = new URL(page.url()).pathname.split('/').pop()!;
   expect(kenmerk).toMatch(/^TS-/);
   return kenmerk;

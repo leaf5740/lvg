@@ -80,7 +80,7 @@ describe('ToestemmingPage', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Toestemming voor het delen van uw gegevens',
+        name: 'Welke gegevens mag IsolatieGroep Rotterdam opvragen?',
       })
     ).toBeInTheDocument();
     const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
@@ -88,21 +88,54 @@ describe('ToestemmingPage', () => {
       'href',
       DAK
     );
-    expect(kruimelpad).toHaveTextContent(/Dakisolatie.*Toestemming$/);
+    expect(kruimelpad).toHaveTextContent(/Dakisolatie.*Toestemming geven$/);
     expect(screen.getByRole('link', { name: 'Aannemer kiezen' })).toHaveAttribute(
       'href',
       `${DAK}/aannemer`
     );
   });
 
-  it('says who asks and why', async () => {
+  it('says who asks, why and until when, and where to withdraw', async () => {
     toon();
 
-    const samenvatting = (await screen.findByText('Aanvrager')).closest('dl')!;
+    const samenvatting = (await screen.findByText('Wie vraagt')).closest('dl')!;
     expect(samenvatting).toHaveTextContent(
-      'AanvragerIsolatieGroep Rotterdam — het bedrijf ontvangt de gegevens'
+      'Wie vraagtIsolatieGroep RotterdamVooraf gecontroleerde organisatie'
     );
     expect(samenvatting).toHaveTextContent('DoelOfferte voor dakisolatie maken');
+    expect(samenvatting).toHaveTextContent('Geldig tot3 december 2026');
+    const intro = screen.getByText(/^Kies welke gegevens u wilt delen\./);
+    expect(intro).toHaveTextContent(
+      'Kies welke gegevens u wilt delen. U kunt uw toestemming later intrekken onder Toestemmingen.'
+    );
+    // Bold, not a link: a link would lose the citizen's choices.
+    expect(within(intro).getByText('Toestemmingen').tagName).toBe('STRONG');
+    expect(within(intro).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('shows in the summary until when the duration chosen in step 2 holds', async () => {
+    const user = userEvent.setup();
+    toon();
+
+    const samenvatting = (await screen.findByText('Wie vraagt')).closest('dl')!;
+    await user.click(screen.getByRole('button', { name: 'Aanpassen' }));
+    await user.click(screen.getByRole('radio', { name: '30 dagen' }));
+
+    expect(samenvatting).toHaveTextContent('Geldig tot19 december 2026');
+    expect(samenvatting).not.toHaveTextContent('3 december 2026');
+  });
+
+  it('counts the selected sets, the required ones included', async () => {
+    const user = userEvent.setup();
+    toon();
+
+    const teller = await screen.findByText('3 van 4 onderdelen geselecteerd');
+    // Announced politely when it changes, after the checkbox's own state.
+    expect(teller).toHaveAttribute('role', 'status');
+    await user.click(screen.getByRole('checkbox', { name: 'Delen Advies dakisolatie' }));
+    expect(teller).toHaveTextContent('4 van 4 onderdelen geselecteerd');
+    await user.click(screen.getByRole('checkbox', { name: 'Delen Energiegegevens' }));
+    expect(teller).toHaveTextContent('3 van 4 onderdelen geselecteerd');
   });
 
   it('lists the data sets, fixed when required and a checkbox when optional', async () => {
@@ -185,7 +218,7 @@ describe('ToestemmingPage', () => {
     );
 
     await user.click(await screen.findByRole('checkbox', { name: /Ik heb gelezen/ }));
-    await user.click(screen.getByRole('button', { name: 'Toestemming geven' }));
+    await user.click(screen.getByRole('button', { name: 'Geef toestemming' }));
     await screen.findByRole('alert');
 
     // The page opens the choices in an effect after the alert renders, so wait for the group.
@@ -219,19 +252,24 @@ describe('ToestemmingPage', () => {
   it('lets the citizen consent only after ticking that they have read it', async () => {
     const user = userEvent.setup();
     toon();
+    const HINT =
+      'Bevestig eerst dat u de informatie hebt gelezen. Daarna kunt u toestemming geven.';
 
-    const geven = await screen.findByRole('button', { name: 'Toestemming geven' });
+    const geven = await screen.findByRole('button', { name: 'Geef toestemming' });
     expect(geven).toBeDisabled();
-    expect(geven).toHaveAccessibleDescription('Vink eerst aan dat u alles hebt gelezen.');
+    expect(geven).toHaveAccessibleDescription(HINT);
+    const vinkje = screen.getByRole('checkbox', {
+      name: 'Ik heb gelezen wie mijn gegevens opvraagt, met welk doel, welke gegevens dat zijn en tot wanneer de toestemming geldt.',
+    });
+    // In the DOM the hint follows the checkbox, on every width.
+    expect(
+      vinkje.compareDocumentPosition(screen.getByText(HINT)) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
 
-    await user.click(
-      screen.getByRole('checkbox', {
-        name: 'Ik heb gelezen welke gegevens worden gedeeld, met wie en waarvoor.',
-      })
-    );
+    await user.click(vinkje);
 
     expect(geven).toBeEnabled();
-    expect(screen.queryByText('Vink eerst aan dat u alles hebt gelezen.')).not.toBeInTheDocument();
+    expect(screen.queryByText(HINT)).not.toBeInTheDocument();
     expect(
       screen.getByText('Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.')
     ).toBeInTheDocument();
@@ -243,7 +281,7 @@ describe('ToestemmingPage', () => {
     const router = toon(geef);
 
     await user.click(await screen.findByRole('checkbox', { name: /Ik heb gelezen/ }));
-    await user.click(screen.getByRole('button', { name: 'Toestemming geven' }));
+    await user.click(screen.getByRole('button', { name: 'Geef toestemming' }));
 
     await vi.waitFor(() =>
       expect(router.state.location.pathname).toBe(`${DAK}/toestemming/TS-2026-1119-0001`)
@@ -272,7 +310,7 @@ describe('ToestemmingPage', () => {
     await user.click(screen.getByRole('button', { name: 'Aanpassen' }));
     await user.click(screen.getByRole('radio', { name: '30 dagen' }));
     await user.click(screen.getByRole('checkbox', { name: /Ik heb gelezen/ }));
-    await user.click(screen.getByRole('button', { name: 'Toestemming geven' }));
+    await user.click(screen.getByRole('button', { name: 'Geef toestemming' }));
 
     const melding = await screen.findByRole('alert');
     expect(melding).toHaveTextContent('Kies een termijn uit de lijst en probeer het opnieuw.');
@@ -292,7 +330,7 @@ describe('ToestemmingPage', () => {
     const geef = vi.fn(() => Promise.resolve(toestemming()));
     const router = toon(geef);
 
-    await user.click(await screen.findByRole('button', { name: 'Weigeren' }));
+    await user.click(await screen.findByRole('button', { name: 'Weiger' }));
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe(DAK));
     expect(router.state.location.state).toEqual({ geweigerd: true });

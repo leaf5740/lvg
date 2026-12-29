@@ -36,10 +36,10 @@ describe('ToestemmingGegevenPage', () => {
     toon();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Toestemming gegeven' })
+      await screen.findByRole('heading', { level: 1, name: 'Toestemming geregistreerd' })
     ).toBeInTheDocument();
     const kruimelpad = screen.getByRole('navigation', { name: 'Kruimelpad' });
-    expect(kruimelpad).toHaveTextContent(/Dakisolatie.*Toestemming gegeven$/);
+    expect(kruimelpad).toHaveTextContent(/Dakisolatie.*Bevestiging$/);
     const terug = screen
       .getAllByRole('link', { name: 'Dakisolatie' })
       .filter((link) => !kruimelpad.contains(link));
@@ -50,19 +50,21 @@ describe('ToestemmingGegevenPage', () => {
     toon();
 
     // Wireframe 2c: a lead sentence under a check mark, no alert box, no second heading.
-    const zin = await screen.findByText(
-      'IsolatieGroep Rotterdam kan uw gegevens nu ophalen om een offerte te maken.'
+    const zin = await screen.findByText(/^U gaf toestemming aan /);
+    expect(zin).toHaveTextContent(
+      'U gaf toestemming aan IsolatieGroep Rotterdam. U kunt deze later intrekken onder Toestemmingen.'
     );
     expect(zin).toHaveClass('utrecht-paragraph--lead');
     expect(document.querySelector('.utrecht-alert')).toBeNull();
-    expect(screen.getAllByRole('heading', { name: 'Toestemming gegeven' })).toHaveLength(1);
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
 
     const lijst = document.querySelector<HTMLElement>('main dl')!;
     expect(lijst.parentElement!.className).toMatch(/samenvatting/);
     expect(lijst).toHaveTextContent('Gedeeld metIsolatieGroep Rotterdam');
     expect(lijst).toHaveTextContent('VoorOfferte voor dakisolatie maken');
     expect(lijst).toHaveTextContent('Geldig tot3 december 2026 (14 dagen)');
-    expect(lijst).toHaveTextContent('KenmerkTS-2026-1119-0001');
+    expect(lijst).toHaveTextContent('Toestemmings-IDTS-2026-1119-0001');
+    expect(lijst).not.toHaveTextContent('Kenmerk');
     expect(
       within(lijst)
         .getAllByRole('listitem')
@@ -70,16 +72,17 @@ describe('ToestemmingGegevenPage', () => {
     ).toEqual(['Woning en dak', 'Huidige isolatie', 'Energiegegevens']);
   });
 
-  it('tells how to withdraw, and leads back to the property', async () => {
+  it('links to Toestemmingen in the lead sentence, and leads back to the property', async () => {
     toon();
 
-    expect(
-      await screen.findByText(/U kunt deze toestemming altijd intrekken via/)
-    ).toHaveTextContent('U kunt deze toestemming altijd intrekken via Toestemmingen.');
-    expect(screen.getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
+    const zin = await screen.findByText(/^U gaf toestemming aan /);
+    expect(within(zin).getByRole('link', { name: 'Toestemmingen' })).toHaveAttribute(
       'href',
       '/nl/toestemmingen'
     );
+    // The lead sentence replaces Part 4's last line about withdrawing.
+    expect(screen.getAllByRole('link', { name: 'Toestemmingen' })).toHaveLength(1);
+    expect(screen.queryByText(/altijd intrekken/)).not.toBeInTheDocument();
     const terug = screen.getByRole('link', { name: 'Terug naar uw woning' });
     expect(terug).toHaveAttribute('href', WONING);
     expect(terug).toHaveClass('utrecht-button--primary-action');

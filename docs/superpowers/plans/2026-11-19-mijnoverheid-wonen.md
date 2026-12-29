@@ -1448,15 +1448,20 @@ the grey page. `ContentCard` lost its now unused `bijTitel`. The overview route 
 - The hint stays after the checkbox in the DOM; only its place on desktop changes.
 - Unchanged: the three steps, `TermijnKeuze`, `JuridischeTekst`, what is posted, the 400.
 
-- [ ] **Step 1: Write failing tests:** title, breadcrumb and labels of both pages; choosing 30 days
+- [x] **Step 1: Write failing tests:** title, breadcrumb and labels of both pages; choosing 30 days
       changes `Geldig tot`; ticking a set changes the counter from `3 van 4` to `4 van 4`; the
       button waits for the confirmation; 8c links to `/nl/toestemmingen`; the message after
       `Weiger`.
-- [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement, and update the walkthroughs.
-- [ ] **Step 4:** All checks; compare with the three `toestemming-ge*` references at 1280 px and
+- [x] **Step 2:** Run the tests. Expected: FAIL.
+- [x] **Step 3:** Implement, and update the walkthroughs.
+- [x] **Step 4:** All checks; compare with the three `toestemming-ge*` references at 1280 px and
       375 px.
 - [ ] **Step 5:** After owner go-ahead, commit `feat: the consent screen after the GBO demo`.
+
+Notes, 29 December 2026: the counter is a polite live region (`role="status"`): it changes
+only when the resident ticks a set, and is read after the checkbox's own state. Without the action
+`beheer-gegevens`, 8c's lead sentence keeps `Toestemmingen` as plain text. 8c's button is full
+width below 768 px only, as the spec says (Part 4 had it full width at every width).
 
 ### Task 36: Ship Part 5
 

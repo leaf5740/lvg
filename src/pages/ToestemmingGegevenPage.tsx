@@ -1,8 +1,8 @@
-// 8c. Toestemming gegeven (spec, section 8; wireframe 2c): a check mark and one lead sentence,
-// what was shared with whom and until when in a shaded summary, the way back to the property as
-// a button, and how to withdraw (Toestemmingen, in the side menu from Part 5). The H1 already
-// says "Toestemming gegeven", so the card repeats no heading.
-import { LuxParagraph } from '@lux-design-system/components-react';
+// 8c. Toestemming geregistreerd (spec, section 8; wireframe 2c, with the GBO demo's title and
+// sentence from Part 5): a check mark and one lead sentence that says where to withdraw
+// (Toestemmingen, in the side menu), what was shared with whom and until when in a shaded
+// summary, and the way back to the property as a button. The H1 is the heading; the card
+// repeats none.
 import { useLoaderData } from 'react-router';
 
 import { routeVoorActie } from '../api/acties';
@@ -17,7 +17,7 @@ import { formatDatum } from '../lib/format';
 import { dakisolatiePad, KRUIMELPAD_LABEL, kruimelsDakisolatie } from './paginaKader';
 import styles from './ToestemmingGegevenPage.module.scss';
 
-const TITEL = 'Toestemming gegeven';
+const TITEL = 'Toestemming geregistreerd';
 
 export function ToestemmingGegevenPage() {
   const data = useLoaderData<Toestemming>();
@@ -33,14 +33,20 @@ export function ToestemmingGegevenPage() {
     <>
       <PageTitle
         titel={TITEL}
-        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsDakisolatie(woning, TITEL) }}
+        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsDakisolatie(woning, 'Bevestiging') }}
         terug={{ tekst: 'Dakisolatie', naar: dakisolatiePad(woning.id) }}
       />
       <ContentCard>
         <div className={styles.bevestiging}>
           <Vinkje className={styles.vinkje} />
           <p className={`utrecht-paragraph utrecht-paragraph--lead ${styles.zin}`}>
-            {`${data.gedeeldMet} kan uw gegevens nu ophalen om een offerte te maken.`}
+            {`U gaf toestemming aan ${data.gedeeldMet}. U kunt deze later intrekken onder `}
+            {toestemmingen ? (
+              <Koppeling doel={toestemmingen}>Toestemmingen</Koppeling>
+            ) : (
+              'Toestemmingen'
+            )}
+            .
           </p>
         </div>
         <div className={styles.samenvatting}>
@@ -62,7 +68,7 @@ export function ToestemmingGegevenPage() {
                 label: 'Geldig tot',
                 waarde: `${formatDatum(data.geldigTot)} (${data.termijnDagen} dagen)`,
               },
-              { label: 'Kenmerk', waarde: data.kenmerk },
+              { label: 'Toestemmings-ID', waarde: data.kenmerk },
             ]}
           />
         </div>
@@ -70,12 +76,6 @@ export function ToestemmingGegevenPage() {
           <div className={styles.knop}>
             <KnopLink naar={terug.naar}>Terug naar uw woning</KnopLink>
           </div>
-        )}
-        {toestemmingen && (
-          <LuxParagraph className={styles.intrekken}>
-            U kunt deze toestemming altijd intrekken via{' '}
-            <Koppeling doel={toestemmingen}>Toestemmingen</Koppeling>.
-          </LuxParagraph>
         )}
       </ContentCard>
     </>

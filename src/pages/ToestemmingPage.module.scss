@@ -1,14 +1,38 @@
 @use '../styles/mixins' as *;
 
-// The consent form after wireframe 2b: one card, a shaded summary, numbered steps, and the
-// read checkbox with the buttons below a dashed line.
+// The consent form after wireframe 2b in the GBO demo's frame (Part 5): one card, a grey summary
+// with who asks, why and until when, numbered steps, and the read checkbox in a bordered block
+// above the buttons and the counter.
 
+// Label above value; one column on mobile, two from 768 px.
 .samenvatting {
-  margin-block-end: var(--lux-space-300);
-  padding: var(--lux-space-100) var(--lux-space-200);
-  background-color: var(--lux-color-lichtblauw-50, var(--lux-color-grijs-100));
-  border: var(--lux-border-width-default, 1px) solid var(--lux-color-lichtblauw-200);
+  display: grid;
+  gap: var(--lux-space-200);
+  margin: 0 0 var(--lux-space-200);
+  padding: var(--lux-space-200);
+  background-color: var(--lux-color-grijs-100);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
   border-radius: var(--lux-border-radius-default);
+
+  dt {
+    margin-block-end: var(--lux-space-25);
+    color: var(--lux-color-foreground-subdued);
+  }
+
+  dd {
+    display: grid;
+    gap: var(--lux-space-25);
+    margin: 0;
+  }
+}
+
+.gecontroleerd {
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}
+
+.intro.intro {
+  margin: 0 0 var(--lux-space-300);
 }
 
 .stap {
@@ -50,14 +74,11 @@
   font-size: var(--lux-font-size-body-small);
 }
 
-// The read checkbox, the hint and the buttons, below a dashed line. In the DOM the hint follows
-// the checkbox; on desktop it sits beside the buttons (wireframe 2b), on mobile under the
-// checkbox.
+// The read checkbox in a bordered block, the hint, the buttons and the counter. In the DOM the
+// hint follows the checkbox; on desktop it sits under the buttons, on mobile under the checkbox.
 .afronden {
   display: grid;
   gap: var(--lux-space-150);
-  padding-block-start: var(--lux-space-200);
-  border-block-start: var(--lux-border-width-default, 1px) dashed var(--lux-color-grijs-400);
 
   > .uitleg {
     margin-block: var(--lux-space-50) 0;
@@ -65,18 +86,32 @@
 }
 
 .vinkje {
-  display: inline-flex;
-  gap: var(--lux-space-100);
-  align-items: center;
+  display: flex;
+  gap: var(--lux-space-150);
+  align-items: flex-start;
+  padding: var(--lux-space-200);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+  border-radius: var(--lux-border-radius-default);
+
+  > input {
+    flex-shrink: 0;
+  }
+}
+
+// "[n] van [m] onderdelen geselecteerd", small; on desktop at the right of the buttons.
+.teller {
+  margin: 0;
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
 }
 
 .knoppen.knoppen {
   margin-block-start: 0;
 }
 
-// The hint beside the disabled button, linked to it with aria-describedby.
+// The hint for the disabled button, linked to it with aria-describedby.
 .hint {
-  align-self: center;
+  margin: 0;
   color: var(--lux-color-foreground-subdued);
   font-size: var(--lux-font-size-body-small);
   font-style: italic;
@@ -99,23 +134,44 @@
     margin-inline-start: calc(1.5rem + var(--lux-space-100));
   }
 
+  .samenvatting {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .afronden {
     grid-template-columns: auto 1fr;
+    // The hint's row exists only while the hint does, so ticking the box moves nothing else.
     grid-template-areas:
       'vinkje vinkje'
-      'knoppen hint'
+      'knoppen teller'
       'uitleg uitleg';
+
+    &:has(> .hint) {
+      grid-template-areas:
+        'vinkje vinkje'
+        'knoppen teller'
+        'hint hint'
+        'uitleg uitleg';
+    }
 
     > .vinkje {
       grid-area: vinkje;
+      margin-block-end: var(--lux-space-100);
     }
 
     > .hint {
       grid-area: hint;
+      margin-block-start: calc(-1 * var(--lux-space-50));
     }
 
     > .knoppen {
       grid-area: knoppen;
+    }
+
+    > .teller {
+      grid-area: teller;
+      align-self: center;
+      text-align: end;
     }
 
     > .uitleg {
@@ -136,7 +192,7 @@
     max-inline-size: none;
   }
 
-  .hint {
-    padding-inline-start: calc(1.5rem + var(--lux-space-100));
+  .vinkje {
+    padding: var(--lux-space-150);
   }
 }

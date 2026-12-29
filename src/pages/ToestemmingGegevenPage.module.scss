@@ -1,4 +1,7 @@
-// 8c after wireframe 2c (reference design gegeven-desktop.png).
+@use '../styles/mixins' as *;
+
+// 8c after wireframe 2c (reference designs gegeven-desktop.png, Part 4, and
+// toestemming-geregistreerd-desktop.png, Part 5).
 
 // A green check mark in a circle, then the lead sentence, centred.
 .bevestiging {
@@ -33,20 +36,15 @@
   list-style: none;
 }
 
-// The way back as a full-width primary button, as in wireframe 2c. LUX's button keeps
+// The way back as a primary button, full width on mobile (spec, 8c). LUX's button keeps
 // max-inline-size: fit-content; two classes lift it.
-.knop {
-  display: grid;
-}
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  .knop {
+    display: grid;
+  }
 
-.knop.knop > a {
-  justify-content: center;
-  max-inline-size: none;
-}
-
-.intrekken {
-  margin: 0;
-  color: var(--lux-color-foreground-subdued);
-  font-size: var(--lux-font-size-body-small);
-  text-align: center;
+  .knop.knop > a {
+    justify-content: center;
+    max-inline-size: none;
+  }
 }

@@ -264,7 +264,9 @@ describe('DakisolatiePage', () => {
   it('confirms above the roof that nothing was shared after the citizen refused', async () => {
     toon(voorbeeld('berekend'), { geweigerd: true });
 
-    const bericht = await screen.findByText('U heeft geen gegevens gedeeld.');
+    const bericht = await screen.findByText(
+      'U gaf geen toestemming. Er zijn geen gegevens gedeeld.'
+    );
     const dak = screen.getByRole('heading', { level: 3, name: 'Uw dak nu' });
     expect(bericht.compareDocumentPosition(dak) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(bericht.closest('.utrecht-alert')).toHaveClass('utrecht-alert--info');
@@ -274,7 +276,9 @@ describe('DakisolatiePage', () => {
     toon();
     await screen.findByRole('heading', { level: 1 });
 
-    expect(screen.queryByText('U heeft geen gegevens gedeeld.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('U gaf geen toestemming. Er zijn geen gegevens gedeeld.')
+    ).not.toBeInTheDocument();
   });
 
   it('ends with the contact and the frequently asked questions', async () => {

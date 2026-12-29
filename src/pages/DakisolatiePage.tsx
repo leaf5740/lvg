@@ -45,7 +45,7 @@ export function DakisolatiePage() {
       />
       {isGeweigerd(state) && (
         <Melding type="info">
-          <LuxParagraph>U heeft geen gegevens gedeeld.</LuxParagraph>
+          <LuxParagraph>U gaf geen toestemming. Er zijn geen gegevens gedeeld.</LuxParagraph>
         </Melding>
       )}
       <ContentCard titel={woning.adres}>

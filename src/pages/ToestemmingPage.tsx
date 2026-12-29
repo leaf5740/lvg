@@ -1,7 +1,7 @@
-// 8b. Toestemming voor het delen van uw gegevens (spec, section 8; wireframe 2b). The loader
-// finds the chosen contractor in the API's list; the form posts the consent through the route's
-// action. Which sets are required, the default duration and the end dates all come from the API;
-// the API stays the authority on the request (its 400). Refusing sends nothing.
+// 8b. Toestemming geven (spec, section 8; wireframe 2b, in the GBO demo's frame from Part 5). The
+// loader finds the chosen contractor in the API's list; the form posts the consent through the
+// route's action. Which sets are required, the default duration and the end dates all come from
+// the API; the API stays the authority on the request (its 400). Refusing sends nothing.
 import { LuxButton, LuxCheckbox, LuxParagraph } from '@lux-design-system/components-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Form, redirect, useActionData, useLoaderData, useNavigate } from 'react-router';
@@ -15,19 +15,21 @@ import type {
 } from '../api/schemas';
 import { geefToestemming, haalAannemers } from '../api/wonen';
 import { ContentCard } from '../components/ContentCard';
-import { DataList } from '../components/DataList';
 import { Melding } from '../components/Melding';
 import { PageTitle } from '../components/PageTitle';
 import { Gegevenssets } from '../features/toestemming/Gegevenssets';
 import { JuridischeTekst } from '../features/toestemming/JuridischeTekst';
 import { TermijnKeuze } from '../features/toestemming/TermijnKeuze';
+import { formatDatum } from '../lib/format';
 import formulier from './Formulier.module.scss';
 import styles from './ToestemmingPage.module.scss';
 import { dakisolatiePad, KRUIMELPAD_LABEL, kruimelsDakisolatie } from './paginaKader';
 
-const TITEL = 'Toestemming voor het delen van uw gegevens';
-const GELEZEN = 'Ik heb gelezen welke gegevens worden gedeeld, met wie en waarvoor.';
-const EERST_AANVINKEN = 'Vink eerst aan dat u alles hebt gelezen.';
+const titel = (naam: string) => `Welke gegevens mag ${naam} opvragen?`;
+const GELEZEN =
+  'Ik heb gelezen wie mijn gegevens opvraagt, met welk doel, welke gegevens dat zijn en tot wanneer de toestemming geldt.';
+const EERST_AANVINKEN =
+  'Bevestig eerst dat u de informatie hebt gelezen. Daarna kunt u toestemming geven.';
 
 type ToestemmingData = Pick<AannemersOverzicht, 'woning' | 'doel'> & { aannemer: Aannemer };
 
@@ -116,6 +118,12 @@ export function ToestemmingPage() {
   const [termijnOpen, setTermijnOpen] = useState(false);
   const termijnKop = useId();
   const [gelezen, setGelezen] = useState(false);
+  // Looked up, not calculated: the API gives each duration its end date.
+  const geldigTot = aannemer.termijnen.find((kandidaat) => String(kandidaat.dagen) === termijn);
+  // The sets that will be shared, required ones included, of all sets (presentation only).
+  const geselecteerd = aannemer.gegevenssets.filter(
+    (set) => set.verplicht || gekozen.has(set.id)
+  ).length;
 
   useEffect(() => {
     // After a refused request the choices are open, with the citizen's choice in them.
@@ -136,19 +144,42 @@ export function ToestemmingPage() {
   return (
     <>
       <PageTitle
-        titel={TITEL}
-        kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsDakisolatie(woning, 'Toestemming') }}
+        titel={titel(aannemer.naam)}
+        kruimelpad={{
+          label: KRUIMELPAD_LABEL,
+          items: kruimelsDakisolatie(woning, 'Toestemming geven'),
+        }}
         terug={{ tekst: 'Aannemer kiezen', naar: `${dakisolatie}/aannemer` }}
       />
       <ContentCard className={styles.kaart}>
-        <div className={styles.samenvatting}>
-          <DataList
-            items={[
-              { label: 'Aanvrager', waarde: `${aannemer.naam} — het bedrijf ontvangt de gegevens` },
-              { label: 'Doel', waarde: doel },
-            ]}
-          />
-        </div>
+        {/* The GBO demo's summary: label above value, two columns from 768 px. */}
+        <dl className={styles.samenvatting}>
+          <div>
+            <dt>Wie vraagt</dt>
+            <dd>
+              <strong>{aannemer.naam}</strong>
+              <span className={styles.gecontroleerd}>Vooraf gecontroleerde organisatie</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Doel</dt>
+            <dd>
+              <strong>{doel}</strong>
+            </dd>
+          </div>
+          {geldigTot && (
+            <div>
+              <dt>Geldig tot</dt>
+              <dd>
+                <strong>{formatDatum(geldigTot.verlooptOp)}</strong>
+              </dd>
+            </div>
+          )}
+        </dl>
+        <LuxParagraph className={styles.intro}>
+          Kies welke gegevens u wilt delen. U kunt uw toestemming later intrekken onder{' '}
+          <strong>Toestemmingen</strong>.
+        </LuxParagraph>
         <Form method="post">
           {fout && (
             <div ref={foutRef} tabIndex={-1} className={styles.fout}>
@@ -183,7 +214,7 @@ export function ToestemmingPage() {
             />
           </Stap>
           <div className={styles.afronden}>
-            <span className={styles.vinkje}>
+            <div className={styles.vinkje}>
               <LuxCheckbox
                 id={gelezenId}
                 checked={gelezen}
@@ -195,13 +226,13 @@ export function ToestemmingPage() {
               >
                 {GELEZEN}
               </label>
-            </span>
-            {/* After the checkbox in the DOM: beside the buttons on desktop, under the checkbox
+            </div>
+            {/* After the checkbox in the DOM: under the buttons on desktop, under the checkbox
                 on mobile. */}
             {!gelezen && (
-              <span id={hintId} className={styles.hint}>
+              <p id={hintId} className={styles.hint}>
                 {EERST_AANVINKEN}
-              </span>
+              </p>
             )}
             <div className={`${formulier.knoppen} ${styles.knoppen}`}>
               <LuxButton
@@ -210,16 +241,21 @@ export function ToestemmingPage() {
                 disabled={!gelezen}
                 aria-describedby={gelezen ? undefined : hintId}
               >
-                Toestemming geven
+                Geef toestemming
               </LuxButton>
               <LuxButton
                 type="button"
                 appearance="secondary-action-button"
                 onClick={() => void navigate(dakisolatie, { state: { geweigerd: true } })}
               >
-                Weigeren
+                Weiger
               </LuxButton>
             </div>
+            {/* A polite status: after ticking a set, the checkbox's own state is announced
+                first, then the new count. */}
+            <p role="status" className={styles.teller}>
+              {`${geselecteerd} van ${aannemer.gegevenssets.length} onderdelen geselecteerd`}
+            </p>
             <p className={styles.uitleg}>
               Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.
             </p>
